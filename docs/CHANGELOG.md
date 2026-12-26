@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.4
+
+Identify muscles by hovering or holding and sliding on the map in Progress and exercise assignment. Pinch or use the zoom controls to enlarge the map up to 400%. Drag to pan and tap the percentage to reset.
+
 ## 2.0.3
 
 Progress and exercise muscle assignment share the new local SVG map. Choose Both, Front or Back to change the scale. Each theme has matching map colors, heatmap keys and assignment swatches. All 30 group IDs, scoring and saved assignments stay the same.

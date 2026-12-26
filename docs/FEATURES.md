@@ -4,6 +4,8 @@ The muscle map and list cover 30 groups. Quadratus lumborum is a deep muscle sho
 
 In Progress → Muscles and the exercise editor, Both shows the two figures together. Choose Front or Back for a larger target. For example, assign Hip abductors on Front, switch to Back to see the same assignment and tap again with the same role to clear it. Wrist flexors are on the front and extensors on the back. Either side selects the same group. Upper chest and Chest are separate. The color key and assignment swatches follow Auto, Light, Dark, Strawberry Matcha and Intense Red. The list remains available for small targets.
 
+Hover to see a muscle name. On a touchscreen hold for about 0.4 seconds, then slide to identify muscles. Release to dismiss without opening details or changing assignments. A quick tap still selects. Pinch or use − and + to zoom between 100% and 400%. Drag to pan while enlarged. Tap the percentage or change views to reset. At 100% a quick swipe scrolls the page.
+
 The overview supports Weighted, Direct, Indirect and Stabilizer counts over 7, 14, 30 or 90 days or all time. Detail always shows six weekly **weighted** bars, regardless of overview metric and period. See [calculation rules](CALCULATIONS.md).
 
 Upgrades refresh original built-in labels while retaining user-edited names and muscle overrides. Both the original and current labels of the 2.0.1 additions are recognized when checking for matching custom exercises.

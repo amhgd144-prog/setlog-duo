@@ -6,6 +6,8 @@ For release parity compare `setlog/index.html`, `setlog/sw.js`, `setlog/manifest
 
 For artwork changes, check Both, Front and Back at 360 and 412 CSS pixels in Light, Dark, Auto (both system appearances), Strawberry Matcha and Intense Red. Confirm a hip abductor assignment survives switching views and clears from either side. Confirm all 30 group IDs are reachable across the two figures, both sides select the same group, and each selection matches the list in Progress and the editor. Check small adjacent regions, ordinary scrolling and offline reload. Automated seed coverage alone cannot verify anatomical alignment.
 
+In both muscle maps, hover and move away. Hold on Chest and slide to Lats, then release. Check the name follows the finger, clears on release and leaves assignments and navigation unchanged. Check a normal tap, a quick swipe at 100%, pinch, zoom buttons, panning, reset and switching views while enlarged.
+
 Restore a 2.0.1 catalog and verify the renamed Y-raise retains its ID. Check lower traps, serratus anterior and quadratus lumborum in both the editor and Progress. Confirm the Kelso shrug shows lower traps as secondary. Check a hidden legacy movement still appears in history after re-export.
 
 For catalog upgrades, check an empty install and a schema 2 restore with a custom Reverse Crunch. Verify the custom ID survives, then check a different logging category stays separate. In Exercises, edit Kelso Shrug (T-Bar) and verify Mid back is primary and Grip is stabilizing. Reopen offline and find Supported Split Squat (Dumbbell).

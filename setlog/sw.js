@@ -1,7 +1,7 @@
 // Offline support. Everything the app needs is cached on install, so it opens
 // instantly and works in a basement gym with no signal.
 // When you change any file, bump VERSION so phones pick up the update.
-const VERSION = 'setlog-v2.0.3';
+const VERSION = 'setlog-v2.0.4';
 const ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const ASSETS = [
   './js/screens/muscles.js',
   './js/anatomy.js',
   './js/anatomy-paths.js',
+  './js/map-controls.js',
   './js/workout-controls.js',
 
   './js/screens/progress.js',
