@@ -245,6 +245,24 @@ export function duoEntryHasCompletedSets(entry, profileId) {
   return !!(lane && Array.isArray(lane.sets) && lane.sets.some((s) => s.done));
 }
 
+export function exerciseComplete(entry) {
+  const participants = entry.byProfile
+    ? Object.values(entry.byProfile).filter(lane => !lane.skipped)
+    : [entry];
+  return participants.length > 0 && participants.every(lane =>
+    lane.sets.length > 0 && lane.sets.every(set => set.done));
+}
+
+// Keep the original draft order for supersets, template updates and history.
+export function unfinishedFirst(entries, finishedIds) {
+  const pending = [], finished = [];
+  for (const entry of entries) {
+    const move = finishedIds.has(entry.id) && exerciseComplete(entry);
+    (move ? finished : pending).push(entry);
+  }
+  return pending.concat(finished);
+}
+
 /** Count completed and typed-but-unchecked sets for Solo or Duo active drafts. */
 export function countActiveProgress(active) {
   const countSets = (exercises, getSets, skipFn = () => false) => {

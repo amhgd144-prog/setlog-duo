@@ -1,3 +1,4 @@
+import { exerciseComplete } from './core/duo.js';
 import { html, useState, useEffect } from './lib.js';
 import { S, profileLabel, getProfile, stats } from './store.js';
 import { fmt, parseNum, numToInput } from './util.js';
@@ -29,19 +30,29 @@ export function ProgressBars({ a }) {
     </div>`;
   });
 }
-export function useFold(entry, pid, enabled) {
+export function useFold(entry, pid, enabled, setFinishedIds) {
   const list = lanes(entry, pid);
-  const complete =
-    enabled && list.length > 0 && list.every(([, l]) => l.sets.length && l.sets.every((s) => s.done));
+  const complete = enabled && exerciseComplete(entry);
   const [closed, set] = useState(complete);
   useEffect(() => {
+    if (!enabled) return;
+    const update = () => {
+      set(complete);
+      setFinishedIds(ids => {
+        if (ids.has(entry.id) === complete) return ids;
+        const next = new Set(ids);
+        if (complete) next.add(entry.id);
+        else next.delete(entry.id);
+        return next;
+      });
+    };
     if (!complete) {
-      set(false);
+      update();
       return;
     }
-    const t = setTimeout(() => set(true), 850);
+    const t = setTimeout(update, 850);
     return () => clearTimeout(t);
-  }, [complete]);
+  }, [enabled, complete, entry.id, setFinishedIds]);
   const summary = list
     .map(([id, l]) => profileLabel(id) + ' ' + l.sets.filter((s) => s.done).length + '/' + l.sets.length)
     .join(' · ');

@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.6
+
+Finished exercises fold at the bottom of active Solo and Duo workouts. Unfinished exercises keep their relative order, so a machine you skipped stays easy to find.
+
 ## 2.0.5
 
 Solo and Duo now show live changes in reps, time or load beneath Previous during workouts. The GitHub README includes a quick start.

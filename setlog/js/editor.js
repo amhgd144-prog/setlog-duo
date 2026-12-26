@@ -12,7 +12,7 @@ import {
   usesWeight, setIsValid, warmupSets, countsVolume, setVolume, isWorking, loggedFields, newRecords,
 } from './calc.js';
 import { liveChange, newSetDraft, setToDraft, draftToSet } from './core/drafts.js';
-import { duoEntryHasCompletedSets } from './core/duo.js';
+import { duoEntryHasCompletedSets, exerciseComplete, unfinishedFirst } from './core/duo.js';
 import {
   setText, setLabels, SET_TYPE_NAME, wUnit, dUnit, volume as fmtVolume, w as fmtW,
 } from './format.js';
@@ -119,6 +119,11 @@ export function WorkoutEditor({
   const duo = mode === 'active' && isDuoActive(draft);
   const soloPid = profileId ? validProfileId(profileId) : (draft.kind === 'workout' ? validProfileId(draft.profileId) : S.activeProfile);
 
+  const [finishedIds, setFinishedIds] = useState(() => new Set(
+    mode === 'active' ? draft.exercises.filter(exerciseComplete).map(e => e.id) : []
+  ));
+  const displayed = mode === 'active' ? unfinishedFirst(draft.exercises, finishedIds) : draft.exercises;
+
   const [target,assign]=useState('both');
   const addExercises = async () => {
     const ids = await pickExercises({ multi: true });
@@ -134,15 +139,15 @@ export function WorkoutEditor({
 
   return html`<div class="editor">
     ${header}
-    ${draft.exercises.map((entry, i) => {
+    ${displayed.map(entry => {
       const ssColor = entry.supersetId ? SS_COLORS[ssIndex.get(entry.supersetId) % SS_COLORS.length] : null;
       const ssLetter = entry.supersetId ? String.fromCharCode(65 + ssIndex.get(entry.supersetId)) : null;
       if (duo) {
-        return html`<${DuoExerciseBlock} key=${entry.id} entry=${entry} index=${i} draft=${draft}
+        return html`<${DuoExerciseBlock} key=${entry.id} entry=${entry} setFinishedIds=${setFinishedIds} draft=${draft}
           onChange=${onChange} before=${before} excludeWorkoutId=${excludeWorkoutId}
           ssColor=${ssColor} ssLetter=${ssLetter} />`;
       }
-      return html`<${ExerciseBlock} key=${entry.id} entry=${entry} index=${i} draft=${draft} mode=${mode}
+      return html`<${ExerciseBlock} key=${entry.id} entry=${entry} setFinishedIds=${setFinishedIds} draft=${draft} mode=${mode}
         profileId=${soloPid} onChange=${onChange} before=${before} excludeWorkoutId=${excludeWorkoutId}
         ssColor=${ssColor} ssLetter=${ssLetter} />`;
     })}
@@ -215,13 +220,13 @@ function replaceSharedExercise(entry, ex, id, onChange) {
 
 // ---------- Duo Mode exercise card (both users stacked inside one card) ----------
 function DuoExerciseBlock({
-  entry, draft, onChange, before, excludeWorkoutId, ssColor, ssLetter,
+  entry, draft, onChange, before, excludeWorkoutId, ssColor, ssLetter, setFinishedIds,
 }) {
   const ex = exerciseView(draft, entry.exerciseId);
   if (!ex) return null;
   const cat = entry.category || ex.category;
   const rest = restFor(entry, ex);
-  const fold=useFold(entry,null,true);
+  const fold=useFold(entry, null, true, setFinishedIds);
   const pIds = draft.profileIds || ['p1', 'p2'];
 
   const sharedMenu = async () => {
@@ -520,7 +525,7 @@ function DuoLane({ pid, entry, ex, draft, onChange, before, excludeWorkoutId }) 
 
 // ---------- Solo / Template / Edit Workout exercise block ----------
 function ExerciseBlock({
-  entry, draft, mode, profileId, onChange, before, excludeWorkoutId, ssColor, ssLetter,
+  entry, draft, mode, profileId, onChange, before, excludeWorkoutId, ssColor, ssLetter, setFinishedIds,
 }) {
   const ex = exerciseView(draft, entry.exerciseId);
   const [shakeId, setShakeId] = useState(null);
@@ -531,7 +536,7 @@ function ExerciseBlock({
   const rows = computePrev(entry.sets, prevSets);
   const labels = setLabels(entry.sets);
   const showCheck = mode === 'active';
-  const fold=useFold(entry,pid,showCheck);
+  const fold=useFold(entry, pid, showCheck, setFinishedIds);
   const fields = fieldsFor(cat);
   const one = fields.length === 1;
   const bests = stats(pid).bests.get(entry.exerciseId);
