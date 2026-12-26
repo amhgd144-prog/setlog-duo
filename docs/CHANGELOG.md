@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.7
+
+Copy the last completed set into an unchecked row in Solo or Duo. Rest timers now show elapsed time and keep counting past the target with a single alert.
+
 ## 2.0.6
 
 Finished exercises fold at the bottom of active Solo and Duo workouts. Unfinished exercises keep their relative order, so a machine you skipped stays easy to find.

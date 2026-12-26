@@ -199,11 +199,21 @@ export function activeRestFor(active, profileId) {
   return active.rest || null;
 }
 
-/** Does a Duo draft contain any running rest timer? */
+export function restTiming(timer, now) {
+  const start = timer.start ?? (timer.end - timer.total * 1000);
+  return {
+    elapsed: Math.max(0, Math.floor((now - start) / 1000)),
+    remaining: Math.max(0, Math.ceil((timer.end - now) / 1000)),
+    overtime: Math.max(0, Math.floor((now - timer.end) / 1000)),
+  };
+}
+
+// Expired timers remain visible until dismissed or replaced, without repeating the alert.
+
 export function hasAnyRunningRest(active) {
   if (!active) return false;
-  if (isDuoActive(active)) return !!(active.rests && (active.rests.p1 || active.rests.p2));
-  return !!active.rest;
+  const running = timer => !!timer && !timer.expired;
+  return isDuoActive(active) ? PROFILE_IDS.some(pid => running(active.rests?.[pid])) : running(active.rest);
 }
 
 /** Extract a Solo-shaped workout draft view for one person from a Duo draft. */

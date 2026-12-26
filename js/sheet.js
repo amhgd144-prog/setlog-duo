@@ -70,6 +70,16 @@ export async function beginWorkout(opts = {}) {
 }
 
 // ---------- rest timers (Solo pill + dual Duo pills) ----------
+import { restTiming } from './core/duo.js';
+
+function restText(timer, now) {
+  const { remaining, elapsed, overtime } = restTiming(timer, now);
+  const clock = remaining ? fmtClock(remaining) : '+' + fmtClock(overtime);
+  const rested = fmtClock(elapsed) + ' rest';
+  const label = rested + ', ' + clock + (remaining ? ' left' : ' over');
+  return { clock, rested, label };
+}
+
 function RestPill() {
   useStore('active');
   const r = S.active?.rest;
@@ -79,8 +89,9 @@ function RestPill() {
   }
   const left = Math.max(0, (r.end - now) / 1000);
   const pct = Math.max(0, Math.min(100, (left / r.total) * 100));
-  return html`<button class="rest-pill" onClick=${() => openRestModal(null)} aria-label=${tr('Rest timer, {n} seconds left', { n: Math.ceil(left) })}>
-    <div class="fill" style=${`width:${pct}%`}></div><${Icon} name="timer" /><span>${fmtClock(Math.ceil(left))}</span></button>`;
+  const { clock, rested, label } = restText(r, now);
+  return html`<button class="rest-pill" onClick=${() => openRestModal(null)} aria-label=${label}>
+    <div class="fill" style=${`width:${pct}%`}></div><${Icon} name="timer" /><span class="rest-readout">${clock}<small>${rested}</small></span></button>`;
 }
 
 function DuoRestPill({ profileId }) {
@@ -98,11 +109,12 @@ function DuoRestPill({ profileId }) {
   }
   const left = Math.max(0, (r.end - now) / 1000);
   const pct = Math.max(0, Math.min(100, (left / r.total) * 100));
+  const { clock, rested, label } = restText(r, now);
   return html`<button class="rest-pill running" id=${'rest-pill-' + profileId} style=${`--user-color:${prof.color}`}
-    onClick=${() => openRestModal(profileId)} aria-label=${tr('{name} rest timer, {n} seconds left', { name, n: Math.ceil(left) })}>
+    onClick=${() => openRestModal(profileId)} aria-label=${name + ', ' + label}>
     <div class="fill" style=${`width:${pct}%`}></div>
     <span class="who"><span class="profile-dot" aria-hidden="true"></span><span>${name}</span></span>
-    <span class="clock tnum">${fmtClock(Math.ceil(left))}</span>
+    <span class="rest-readout tnum">${clock}<small>${rested}</small></span>
   </button>`;
 }
 
@@ -124,12 +136,14 @@ function RestModal({ close, profileId }) {
   const C = 2 * Math.PI * R;
   const ringColor = prof ? prof.color : 'var(--accent)';
 
-  if (!r) {
+  if (!r || r.expired) {
     const presets = [30, 60, 90, 120, 150, 180, 240, 300, 0];
     return html`<div class="dialog">
       ${duo && html`<div class="center"><${ProfileBadge} id=${pid} small /></div>`}
       <h3>${duo ? tr('Rest timer ({name})', { name }) : tr('Rest timer')}</h3>
-      <p>${tr('Starts on its own when you check off a set. Start one by hand:')}</p>
+      ${r ? html`<p class="tnum">Rested ${fmtClock(restTiming(r, now).elapsed)} · ${fmtClock(restTiming(r, now).overtime)} over</p>
+        <button class="btn btn-block" onClick=${() => { skipRest(pid); close(); }}>Clear timer</button>`
+        : html`<p>${tr('Starts on its own when you check off a set. Start one by hand:')}</p>`}
       <div class="preset-grid">${presets.filter(Boolean).map((s) => html`<button class="btn" key=${s} onClick=${() => startRest(s, tr('Rest'), pid)}>${fmtClock(s)}</button>`)}</div>
       <button class="btn btn-ghost" onClick=${() => close()}>${tr('Close')}</button>
     </div>`;
@@ -144,6 +158,7 @@ function RestModal({ close, profileId }) {
           stroke-dasharray=${C} stroke-dashoffset=${C * (1 - frac)} style="transition:stroke-dashoffset .2s linear" /></svg>
       <div><div class="t">${fmtClock(Math.ceil(left))}</div><div class="of">${tr('of {time}', { time: fmtClock(r.total) })}${r.label ? html`<br />${r.label}` : ''}</div></div>
     </div>
+    <p class="center tnum">Rested ${fmtClock(restTiming(r, now).elapsed)}</p>
     <div class="btns two">
       <button class="btn" onClick=${() => adjustRest(-15, pid)}>${tr('−15 s')}</button>
       <button class="btn" onClick=${() => adjustRest(15, pid)}>${tr('+15 s')}</button>
@@ -244,8 +259,8 @@ export function MiniBar() {
       <span class="dot"></span>
       <div class="grow" style="min-width:0"><div class="title ellipsis">${a.name} · ${tr('Duo')}</div><div class="time tnum">${fmtClock((now - a.startedAt) / 1000)}</div></div>
       ${(r1 || r2) && html`<div class="duo-rests">
-        ${r1 && html`<span class="duo-rest-chip" style=${`--user-color:${getProfile('p1').color}`}>${profileInitial('p1')} ${fmtClock(Math.max(0, Math.ceil((r1.end - now) / 1000)))}</span>`}
-        ${r2 && html`<span class="duo-rest-chip" style=${`--user-color:${getProfile('p2').color}`}>${profileInitial('p2')} ${fmtClock(Math.max(0, Math.ceil((r2.end - now) / 1000)))}</span>`}
+        ${r1 && html`<span class="duo-rest-chip" style=${`--user-color:${getProfile('p1').color}`}>${profileInitial('p1')} ${restText(r1, now).clock}</span>`}
+        ${r2 && html`<span class="duo-rest-chip" style=${`--user-color:${getProfile('p2').color}`}>${profileInitial('p2')} ${restText(r2, now).clock}</span>`}
       </div>`}
       <${Icon} name="chevronRight" size=${18} />
     </button>`;
@@ -254,7 +269,7 @@ export function MiniBar() {
   return html`<button class="mini-bar" onClick=${openSheet} aria-label=${tr('Open current workout')}>
     <span class="dot"></span>
     <div class="grow"><div class="title ellipsis">${a.name}</div><div class="time tnum">${fmtClock((now - a.startedAt) / 1000)}</div></div>
-    ${r && html`<span class="rest tnum"><${Icon} name="timer" size=${14} /> ${fmtClock(Math.max(0, Math.ceil((r.end - now) / 1000)))}</span>`}
+    ${r && html`<span class="rest tnum"><${Icon} name="timer" size=${14} /> ${restText(r, now).clock}</span>`}
     <${Icon} name="chevronRight" size=${18} />
   </button>`;
 }

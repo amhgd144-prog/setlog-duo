@@ -4,10 +4,35 @@
 import {
   uid, parseNum, numToInput, kgTo, toKg, kmTo, toKm, roundW, digitsToSec, secToDigits,
 } from './units.js';
-import { setIsValid, usesWeight } from './calc.js';
+import { loggedFields, setIsValid, usesWeight } from './calc.js';
 
 export function newSetDraft(type = 'normal', extra = {}) {
   return { id: uid(), type, w: '', r: '', d: '', t: '', rpe: '', done: false, ...extra };
+}
+
+// Use row order, including when sets were checked out of sequence.
+export function copyCandidate(sets, cat, settings) {
+  const index = sets.findLastIndex(set => set.done);
+  if (index < 0) return null;
+  const source = sets[index], target = sets[index + 1];
+  const fields = loggedFields(cat);
+  if (target && fields.some(field => target[field])) return null;
+  if (!setIsValid(draftToSet(source, settings), cat)) return null;
+  return { source, target, fields };
+}
+
+export function copyLastSet(sets, cat, settings) {
+  const candidate = copyCandidate(sets, cat, settings);
+  if (!candidate) return false;
+  const { source, target, fields } = candidate;
+  const row = target || newSetDraft(source.type === 'drop' ? 'drop' : 'normal');
+  for (const field of fields) {
+    row[field] = source[field] || '';
+    if (row.orig) delete row.orig[field];
+    if (source.orig?.[field]) row.orig = { ...row.orig, [field]: [...source.orig[field]] };
+  }
+  if (!target) sets.push(row);
+  return true;
 }
 
 export function weightToInput(kg, st) {

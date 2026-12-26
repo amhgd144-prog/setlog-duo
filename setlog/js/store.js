@@ -32,7 +32,7 @@ export {
   validProfileId,
 } from './core/duo.js';
 
-export const APP_VERSION = '2.0.6';
+export const APP_VERSION = '2.0.7';
 
 export const DEFAULT_SETTINGS = {
   unit: 'kg',
@@ -927,14 +927,14 @@ function checkRest() {
   if (isDuoActive(a)) {
     for (const pid of PROFILE_IDS) {
       const r = a.rests && a.rests[pid];
-      if (r && now >= r.end) {
+      if (r && !r.expired && now >= r.end) {
         expired.push({ pid, late: now - r.end });
-        a.rests[pid] = null;
+        r.expired = true;
       }
     }
-  } else if (a.rest && now >= a.rest.end) {
+  } else if (a.rest && !a.rest.expired && now >= a.rest.end) {
     expired.push({ pid: validProfileId(a.profileId), late: now - a.rest.end });
-    a.rest = null;
+    a.rest.expired = true;
   }
   if (!expired.length) return;
   touchActive();
@@ -960,7 +960,7 @@ export function adjustRest(deltaSec, profileId = null) {
   const a = S.active;
   if (!a) return;
   const r = activeRestFor(a, isDuoActive(a) ? validProfileId(profileId) : null);
-  if (!r) return;
+  if (!r || r.expired) return;
   r.end += deltaSec * 1000;
   r.total = Math.max(1, r.total + deltaSec);
   if (r.end <= Date.now()) { skipRest(profileId); return; }

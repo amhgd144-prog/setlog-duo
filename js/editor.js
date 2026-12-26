@@ -11,7 +11,7 @@ import {
 import {
   usesWeight, setIsValid, warmupSets, countsVolume, setVolume, isWorking, loggedFields, newRecords,
 } from './calc.js';
-import { liveChange, newSetDraft, setToDraft, draftToSet } from './core/drafts.js';
+import { copyCandidate, copyLastSet, liveChange, newSetDraft, setToDraft, draftToSet } from './core/drafts.js';
 import { duoEntryHasCompletedSets, exerciseComplete, unfinishedFirst } from './core/duo.js';
 import {
   setText, setLabels, SET_TYPE_NAME, wUnit, dUnit, volume as fmtVolume, w as fmtW,
@@ -519,7 +519,7 @@ function DuoLane({ pid, entry, ex, draft, onChange, before, excludeWorkoutId }) 
         onInput=${onChange} onToggle=${() => toggleDone(set, i)} onMenu=${() => setMenu(set, i)}
         onPrev=${() => copyPrev(set, i)} onDelete=${() => removeSet(set)} />`)}
     </div>
-    <button class="btn btn-sm btn-block add-set" onClick=${addSet}><${Icon} name="plus" />${tr('Add set')}</button>
+    <${SetActions} sets=${lane.sets} cat=${cat} addSet=${addSet} onChange=${onChange} name=${name} />
   </div>`;
 }
 
@@ -736,7 +736,7 @@ function ExerciseBlock({
         onInput=${onChange} onToggle=${() => toggleDone(set, i)} onMenu=${() => setMenu(set, i)}
         onPrev=${() => copyPrev(set, i)} onDelete=${() => removeSet(set)} />`)}
     </div>
-    <button class="btn btn-sm btn-block add-set" onClick=${addSet}><${Icon} name="plus" />${tr('Add set')}</button>
+    <${SetActions} sets=${entry.sets} cat=${cat} addSet=${addSet} onChange=${onChange} active=${showCheck} />
     </div>`}
   </section>`;
 }
@@ -796,6 +796,19 @@ function FocusDialog({ close, options, values, current }) {
 function isPR(set, cat, bests, profileId) {
   if (!bests || !set.done || set.type === 'warmup') return false;
   return withProfileCalc(profileId, () => newRecords(draftToSet(set, S.settings), cat, bests, S.settings.formula, Date.now()).length > 0);
+}
+
+function SetActions({ sets, cat, addSet, onChange, name, active = true }) {
+  const copy = () => {
+    if (copyLastSet(sets, cat, S.settings)) onChange();
+  };
+  return html`<div class="add-set set-actions">
+    <button class="btn btn-sm" onClick=${addSet}><${Icon} name="plus" />${tr('Add set')}</button>
+    ${active && html`<button class="btn btn-sm" onClick=${copy}
+      disabled=${!copyCandidate(sets, cat, S.settings)}
+      aria-label=${name ? 'Copy last set (' + name + ')' : 'Copy last set'}>
+      <${Icon} name="copy" />Copy last set</button>`}
+  </div>`;
 }
 
 function SetRow({

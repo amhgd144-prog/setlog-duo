@@ -9,3 +9,5 @@ IndexedDB holds exercise definitions, templates, workouts, measurements and key-
 - Saved weights use kg, distance km and durations seconds. Date fields are epoch milliseconds. CSV uses local time to seconds. Use JSON for a full restore. A saved category on a historical entry preserves the original logging format.
 - Optional exercise.muscles maps group IDs to 0 primary, 1 secondary or 2 stabilizer. Missing uses built-in defaults by ID. An empty object intentionally clears all roles. Optional increment is a positive number in the displayed weight unit, default 2.5. These fields are shared. Session notes belong to individual entries.
 - Validate before replacing. Keep fixtures for both schemas. Test old categories, unknown exercises, invalid roles, missing fields and round-trip export. Changes in classification affect derived views only.
+
+Active rest timers may include expired=true after the one-time alert. Older timers without this flag still count down. Elapsed time uses the original start timestamp. No rest measurements are added to completed workout records.
