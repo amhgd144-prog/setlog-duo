@@ -971,6 +971,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 0.85; 
 .mus details p,.mus small,.mhistory small {color:var(--ink-2);font-size:13px;line-height:1.45}
 .mrow {justify-content:space-between;width:100%;padding:12px 2px;border-bottom:1px solid var(--line);font-size:14px;text-align:left}
 .mrow span:last-child {text-align:right;color:var(--ink-2)}
+.muscle-trend small { display: block; margin-top: 3px; }
+.muscle-trend .tnum { flex: none; white-space: nowrap; }
 .mrow b {color:var(--accent-text);white-space:nowrap}
 .muscle-plot {padding:0 0 1px}
 .anatomy {padding:10px 0;background:var(--surface);border-radius:14px}

@@ -1,3 +1,4 @@
+import { startOfDay, addDays } from './units.js';
 import { targets } from './targets.js';
 export const groups = {
   upper: 'Upper chest',
@@ -64,4 +65,40 @@ export function totals(workouts, exercises, since, until = Infinity, factor = 0.
     }
   }
   return { result, missing };
+}
+
+// Input is one person's finished workouts. Preserve the full role breakdown
+// for session history while applying the selected metric to every trend.
+export function muscleTrends(workouts, exercises, { days, metric = 'weighted', factor = 0.5, now = Date.now() }) {
+  const today = startOfDay(now);
+  const since = days ? addDays(today, 1 - days) : 0;
+  const prior = days ? addDays(since, -days) : 0;
+  const current = totals(workouts, exercises, since, now + 1, factor);
+  const history = days ? totals(workouts, exercises, 0, since, factor).result : null;
+  const starts = Array.from({ length: 6 }, (_, i) => addDays(today, i * 7 - 41));
+  const weights = metric === 'weighted' ? [1, factor, 0] : roles.map((_, i) => Number(i === +metric));
+  for (const [key, group] of Object.entries(current.result)) {
+    const dates = new Set();
+    const weeks = starts.map(start => ({ start, n: 0 }));
+    let last = null, previous = days ? 0 : null;
+    function count({ w, r, sets }) {
+      const n = weights[r] * sets.length;
+      if (!n) return;
+      const time = w.startedAt;
+      if (last === null || time > last) last = time;
+      if (time >= since) dates.add(startOfDay(time));
+      else if (time >= prior) previous += n;
+      for (let i = weeks.length - 1; i >= 0; i--) {
+        if (time >= weeks[i].start) {
+          weeks[i].n += n;
+          break;
+        }
+      }
+    }
+    group.rows.forEach(count);
+    history?.[key].rows.forEach(count);
+    const value = metric === 'weighted' ? group.weighted : group.counts[+metric];
+    Object.assign(group, { value, previous, trainingDays: dates.size, last, weeks });
+  }
+  return current;
 }

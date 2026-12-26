@@ -6,7 +6,7 @@ In Progress → Muscles and the exercise editor, Both shows the two figures toge
 
 Hover to see a muscle name. On a touchscreen hold for about 0.4 seconds, then slide to identify muscles. Release to dismiss without opening details or changing assignments. A quick tap still selects. Pinch or use − and + to zoom between 100% and 400%. Drag to pan while enlarged. Tap the percentage or change views to reset. At 100% a quick swipe scrolls the page.
 
-The overview supports Weighted, Direct, Indirect and Stabilizer counts over 7, 14, 30 or 90 days or all time. Detail always shows six weekly **weighted** bars, regardless of overview metric and period. See [calculation rules](CALCULATIONS.md).
+The overview supports Weighted, Direct, Indirect and Stabilizer counts over 7, 14, 30 or 90 days or all time. The ranked list and detail show the preceding period, change in sets, distinct training days and last trained date. All time omits the comparison. Six weekly bars follow the selected counting method and indirect factor, independently of the overview period. Exercise and session lists include all roles. See [calculation rules](CALCULATIONS.md).
 
 Upgrades refresh original built-in labels while retaining user-edited names and muscle overrides. Both the original and current labels of the 2.0.1 additions are recognized when checking for matching custom exercises.
 

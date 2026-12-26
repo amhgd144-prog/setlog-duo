@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.8
+
+Compare each muscle with the previous period and see training days and last trained dates in Progress → Muscles. The six-week chart follows the selected set type and indirect factor.
+
 ## 2.0.7
 
 Copy the last completed set into an unchecked row in Solo or Duo. Rest timers now show elapsed time and keep counting past the target with a single alert.

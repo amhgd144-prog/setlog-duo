@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SEED_EXERCISES, missingSeeds } from '../setlog/js/core/seed.js';
 import { targets } from '../setlog/js/core/targets.js';
-import { groups, mapping, totals } from '../setlog/js/core/muscles.js';
+import { groups, mapping, totals, muscleTrends } from '../setlog/js/core/muscles.js';
 import { makeBackup, parseBackup } from '../setlog/js/core/backup.js';
 import { figures } from '../setlog/js/anatomy-paths.js';
 
@@ -146,4 +146,32 @@ test('timed holds count working rows independently for each profile after legacy
     assert.equal(result.abs.counts[2], n);
     assert.equal(result.abs.weighted, 0);
   }
+});
+
+test('muscle trends count distinct local days and selected roles across period boundaries', () => {
+  const at = days => new Date(2026, 2, 10 - days, 12).getTime();
+  const db = new Map([0, 1, 2].map(r => [r, { muscles: { chest: r } }]));
+  const row = (days, role, type = 'normal') => ({
+    startedAt: at(days), exercises: [{ exerciseId: role, sets: [{ type }] }],
+  });
+  const ws = [row(0, 0), row(0, 0), row(6, 1), row(7, 2), row(13, 1), row(14, 0),
+    row(41, 0), row(42, 0), row(-1, 0), row(1, 0, 'warmup')].reverse();
+  const view = (metric, days = 7, factor = 0.5) =>
+    muscleTrends(ws, db, { days, metric, factor, now: at(0) }).result.chest;
+  const weighted = view('weighted');
+  assert.equal(weighted.value, 2.5);
+  assert.equal(weighted.previous, 0.5);
+  assert.equal(weighted.trainingDays, 2);
+  assert.equal(weighted.last, at(0));
+  assert.deepEqual(weighted.weeks.map(w => w.n), [1, 0, 0, 1, 0.5, 2.5]);
+  assert.equal(view('0').trainingDays, 1);
+  assert.equal(view('1').last, at(6));
+  assert.equal(view('2').last, at(7));
+  assert.equal(view('2').trainingDays, 0);
+  assert.equal(view('2').weeks[4].n, 1);
+  assert.equal(view('weighted', 7, 0).trainingDays, 1);
+  assert.equal(view('weighted', 14, 0.25).weeks[5].n, 2.25);
+  assert.equal(view('1', 0).previous, null);
+  assert.equal(view('1', 0).weeks[5].n, 1);
+  assert.equal(muscleTrends([], db, { days: 7 }).result.chest.last, null);
 });
