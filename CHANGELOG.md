@@ -1,0 +1,58 @@
+# Setlog Duo change history
+
+Use this file to find when a change happened and where to inspect it. For current behavior see [Features](docs/FEATURES.md), for release highlights see [Release notes](docs/CHANGELOG.md), and for validation see [Testing](docs/TESTING.md).
+
+Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
+
+## Working folder observed on 2026-12-27
+
+The following changes were outside the last reviewed commit, `e48beb0`. Check Git before relying on them in a fresh checkout. Move entries into committed history as their patches land.
+
+| Version | What changed | Implementation and regression coverage |
+| --- | --- | --- |
+| 2.0.9 in progress | Solo and Duo recovery work includes checking draft structure, choosing the newest usable local copy, falling back to a previous draft and excluding closed or saved sessions. Database changes group history writes and draft removal in one transaction. Integration and device recovery were still unverified at this review. | `core/recovery.js`, `db.js`, `store.js` |
+| 2.0.8 | Muscle totals compare with the preceding period and show distinct training days and last trained date. All time has no preceding period. Six weekly bars follow the selected count and indirect factor independently of the overview range. | `core/muscles.js`, `screens/muscles.js`, `tests/muscles.test.mjs`, [formulas](docs/CALCULATIONS.md) |
+| 2.0.7 | Copy the last checked set in one person's exercise into the next empty row or append an unchecked row. Preserve populated rows and leave effort behind. Rest shows elapsed time and overtime with one alert. Changing the target preserves elapsed time. | `core/drafts.js`, `core/duo.js`, `editor.js`, `sheet.js`, `store.js`, `tests/copy-rest.test.mjs`, [data model](docs/DATA_MODEL.md) |
+| 2.0.6 | After 850 ms, fold and move a card below unfinished exercises when every participating person finishes. Reopening a set restores relative order. Manual folding, template order and saved order stay independent. | `core/duo.js`, `workout-controls.js`, `editor.js`, `tests/exercise-order.test.mjs` |
+| 2.0.5 | Compare valid entries against that person's Previous row. Show load change first, otherwise reps or time. Match normal with normal and failure with failure. Exclude warm-ups, drops, cardio and unmatched sets. Added a README quick start. | `core/drafts.js`, `editor.js`, `tests/live-change.test.mjs` |
+
+Other local changes at review included Pages deployment from `setlog/`, Node 22 test workflows under `.github/workflows/` and removal of the old CLAUDE file, developer notes and screenshots. Workflow execution was unverified.
+
+## Committed app and maintenance history
+
+Dates follow Git author dates. The first import is the earliest available baseline. Versions 2.0.1 and 2.0.2 share one commit.
+
+| Date | Version and commit | Implemented change |
+| --- | --- | --- |
+| 2026-12-26 | 2.0.4 - `e48beb0` | Both muscle maps support hover, hold and slide to identify without selecting, pinch and button zoom from 100% to 400%, pan and reset. See `map-controls.js` and `tests/map-controls.test.mjs`. |
+| 2026-12-26 | 2.0.3 - `132f4c2` | Progress and exercise assignment share local SVG figures with Both, Front and Back views, theme colors, keys and role swatches. Preserved 30 group IDs, scoring and assignments. See `anatomy.js`, `anatomy-paths.js`, `pickers.js` and `screens/muscles.js`. |
+| 2026-12-26 | Maintenance - `e22c2f3` | Documented runtime ownership, root mirroring, artwork review and testing. Added focused source exports via `scripts/context.mjs`. |
+| 2026-12-26 | 2.0.2 - `a317170` | Synchronized Pages and source. Standardized names while retaining IDs and custom edits. Added lower traps, serratus anterior and quadratus lumborum. Revised incline machine press, grip, carry and calf assignments. See `core/seed.js`, `core/targets.js` and `tests/muscles.test.mjs`. |
+| 2026-12-26 | 2.0.1 - `a317170` | Added 20 movements for 210 built-ins, including weighted timed carries and holds. Upgrade and restore recognize same-category custom matches, preserve IDs and overrides, and supply referenced built-ins. See `core/backup.js` and `tests/duo.test.mjs`. |
+| 2026-12-26 | Maintenance - `ca4230f` | Recorded GitHub publishing instructions and ignored local exports. |
+| 2026-12-26 | 2.0.0 - `2b777eb` | Updated `setlog/` while root remained at 1.8.0. Added individual Duo add, replace, remove and restore actions, drag adjustments, collapsible cards, completion counters, extra previous sets and recent notes. Added front and back muscle selection, history and editable roles. Kept schema 2. Added tests and project references. See `editor.js`, `workout-controls.js`, `core/duo.js` and `core/muscles.js`. |
+| 2026-12-21 | 1.8.0 - `41ec86e` | Root app added two profiles and shared-phone Duo, exercise charts, Weight + Time, past workouts, linked timing edits, profile-aware imports, second-precision CSV and discard confirmation. Nested source remained at 1.7.0. See [historical notes](DUO-1.8.md). |
+| 2026-12-19 | Documentation - `c3a1134` | Cleared the imported root README. |
+| 2026-12-19 | 1.7.0 - `381a956` | Imported upstream Setlog in `setlog/` with offline caching, local storage and draft mirroring, workout logging, set types, notes, supersets, templates, rest timers, plate calculator, history, measurements, import, backup, tests and scripts. |
+
+## Artwork studies on 2026-12-26
+
+These commits changed [prototypes](docs/prototypes/) only. The shared runtime map arrived in 2.0.3.
+
+| Commit | Review change |
+| --- | --- |
+| `3248a1a` | Compared two front and back SVG styles. |
+| `6ea3b6c` | Refined Sculpted proportions, boundaries and fiber shading. |
+| `7c950a1` | Added a standalone front and back anatomy plate. |
+| `3d0969f` | Previewed a simplified phone-size map. |
+| `3888c04` | Reviewed leg alignment and bilateral placement of all 30 groups. |
+| `989193a` | Compared paired upper-back regions. |
+| `b10e6fc` | Refined shoulder blades, rotator cuff and torso. |
+| `e3edee1` | Added themeable interaction for all 30 groups. |
+| `b229853` | Refined limb and hip targets and enlarged single views. |
+
+## Maintaining this history
+
+On 2026-12-27 the root changelog was added to [agent instructions](AGENTS.md) and all three [context exports](scripts/context.mjs). No app behavior changed.
+
+For each update record the date, version or scope, observable change, affected modules, relevant tests and any unverified paths. Add a commit reference once available. Keep planned work in the [roadmap](docs/ROADMAP.md). Keep personal data and exports out of examples.

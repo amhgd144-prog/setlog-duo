@@ -1,5 +1,7 @@
 # Working on Setlog Duo
 
+Read CHANGELOG.md before planning work. Update it with every change, including fixes, tests, tooling and documentation. Record the date, version if applicable, behavior, affected files and verification gaps. Keep local work and prototypes separate from committed app changes. Keep docs/CHANGELOG.md as the short release summary.
+
 For each completed update, run the checks below, review the diff, commit only the requested changes, and push to origin (amhgd144-prog/setlog-duo) unless the user asks to hold. Verify the remote commit and report any failed push. Never force-push or include personal exports.
 
 Read README.md and docs/FEATURES.md. Identify the requested behavior, affected modules and tests before editing. Only implement the current request. Roadmap ideas need an explicit request. Preserve all unrelated features. Treat docs/upstream/, any older docs/dev/ files and DUO-1.8.md as historical material.
