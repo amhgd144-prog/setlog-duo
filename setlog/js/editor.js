@@ -11,7 +11,7 @@ import {
 import {
   usesWeight, setIsValid, warmupSets, countsVolume, setVolume, isWorking, loggedFields, newRecords,
 } from './calc.js';
-import { newSetDraft, setToDraft, draftToSet } from './core/drafts.js';
+import { liveChange, newSetDraft, setToDraft, draftToSet } from './core/drafts.js';
 import { duoEntryHasCompletedSets } from './core/duo.js';
 import {
   setText, setLabels, SET_TYPE_NAME, wUnit, dUnit, volume as fmtVolume, w as fmtW,
@@ -814,6 +814,10 @@ function SetRow({
     setDx(0);
   };
   const pr = isPR(set, cat, bests, profileId);
+  const change = showCheck && liveChange(set, row.prev, cat, S.settings);
+  const delta = change && change.delta;
+  const unit = change && (change.unit === 'reps' && Math.abs(delta) === 1 ? 'rep' : change.unit);
+  const comparison = change && (delta === 0 ? 'Same' : (delta > 0 ? '+' : '') + numToInput(delta) + ' ' + unit);
   const prevTxt = row.prev ? setText(row.prev, cat, { short: true }) : '—';
   const ph = row.ph;
   const inputFor = (f) => {
@@ -844,7 +848,10 @@ function SetRow({
       style=${dx ? `transform:translateX(${dx}px)` : (t.current ? '' : 'transition:transform .2s, background .18s')}
       onTouchStart=${onTouchStart} onTouchMove=${onTouchMove} onTouchEnd=${onTouchEnd} onTouchCancel=${onTouchEnd}>
       <button class=${'set-label ' + set.type} onClick=${onMenu} aria-label=${labelAria}>${label}${sub}</button>
-      <button class="prev tnum" onClick=${onPrev} aria-label=${prevAria}>${prevTxt}</button>
+      <button class="prev tnum" onClick=${onPrev} aria-label=${comparison ? prevAria + ', change: ' + comparison : prevAria}>
+        <span>${prevTxt}</span>
+        ${comparison && html`<small>${comparison}</small>`}
+      </button>
       ${fields.map((f) => html`<div key=${f}>${inputFor(f)}</div>`)}
       ${showCheck && html`<button class=${'check' + (set.done ? ' on' : '') + (bump ? ' bump' : '')} aria-pressed=${set.done}
         aria-label=${doneAria}

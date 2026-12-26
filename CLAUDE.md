@@ -1,1 +1,0 @@
-Follow the root AGENTS.md for Setlog Duo. Read README.md and docs/FEATURES.md first. For the muscle artwork handoff, see docs/ROADMAP.md and docs/ARCHITECTURE.md. Keep the existing muscle IDs and calculations intact.

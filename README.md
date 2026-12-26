@@ -1,6 +1,18 @@
-# Setlog Duo 2.0.4
+# Setlog Duo 2.0.5
 
-An offline workout tracker for one or two people sharing a phone. This fork builds on [Setlog](https://github.com/laurinlibossek/setlog). The static app lives in setlog/. No accounts, API, database server or build step. See LICENSE.
+An offline workout tracker for one or two people sharing a phone. This fork builds on [Setlog](https://github.com/laurinlibossek/setlog).
+
+[Open Setlog Duo](https://amhgd144-prog.github.io/setlog-duo/)
+
+## Your first workout
+
+1. Start a workout in Solo or Duo. Choose a template or add exercises as you go.
+2. Enter weight and reps or time, then tap the checkmark after each set. In Duo, each person has their own sets and rest timer on the same phone.
+3. Finish the workout to save it. Open History to review it or Progress to see exercise trends and muscle activity.
+
+Next time, look under **Previous** as you log. Going from 60 kg × 10 to 60 kg × 12 shows **+2 reps**. If the weight changes, you’ll see the weight difference instead.
+
+Your workouts stay in this browser on this device. Export a JSON backup in Profile → Settings before changing phones or clearing browser data.
 
 ## Android and updates
 
@@ -14,12 +26,14 @@ For desktop testing run `node scripts/preview.mjs` and visit http://localhost:80
 
 ## Project guide
 
+The static app lives in `setlog/`. No build step is needed. See [LICENSE](LICENSE).
+
 Start with AGENTS.md and docs/FEATURES.md. Read docs/ARCHITECTURE.md for module ownership, docs/DATA_MODEL.md for compatibility and docs/CALCULATIONS.md for scoring. See docs/TESTING.md, docs/CHANGELOG.md and docs/ROADMAP.md. DUO-1.8.md covers the prior release. docs/upstream/ contains historical reference material only.
 
 ## Starting a new session
 
 The source of truth for runtime edits is `setlog/`. Tests and preview use it. Mirror runtime changes to the corresponding root paths for Pages. Keep this README separate from `setlog/README.md`. A local ZIP or generated text export can be stale. Check the working tree and remote before editing.
 
-For the next artwork discussion, read the [artwork brief](docs/ROADMAP.md) and [component guide](docs/ARCHITECTURE.md). No personal export is needed. The current release has 210 built-ins and 30 muscle groups.
+The current release has 210 built-ins and 30 muscle groups.
 
 For a portable subset run `node scripts/context.mjs muscles > Setlog_Source.txt` from the project root. Substitute `workout` or `backup` for those topics. Regenerate after changes. The script prints selected files only. Keep the generated copy out of Git.

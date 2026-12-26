@@ -4,7 +4,7 @@
 import {
   uid, parseNum, numToInput, kgTo, toKg, kmTo, toKm, roundW, digitsToSec, secToDigits,
 } from './units.js';
-import { setIsValid } from './calc.js';
+import { setIsValid, usesWeight } from './calc.js';
 
 export function newSetDraft(type = 'normal', extra = {}) {
   return { id: uid(), type, w: '', r: '', d: '', t: '', rpe: '', done: false, ...extra };
@@ -13,6 +13,24 @@ export function newSetDraft(type = 'normal', extra = {}) {
 export function weightToInput(kg, st) {
   if (kg === null || kg === undefined) return '';
   return numToInput(roundW(kgTo(kg, st.unit), st.unit));
+}
+
+// Only compare entered values, never placeholders or template targets.
+export function liveChange(draft, prev, cat, settings) {
+  const type = draft.type || 'normal';
+  if (!prev || cat === 'cardio' || !['normal', 'failure'].includes(type)
+      || type !== (prev.type || 'normal')) return null;
+  const current = draftToSet(draft, settings);
+  if (!setIsValid(current, cat) || !setIsValid(prev, cat)) return null;
+
+  // A retyped lb value should match the displayed converted weight.
+  if (usesWeight(cat)) {
+    const display = kg => roundW(kgTo(kg, settings.unit), settings.unit);
+    const delta = roundW(display(current.w) - display(prev.w), settings.unit);
+    if (delta) return { delta, unit: settings.unit };
+  }
+  if (cat === 'duration' || cat === 'weight_time') return { delta: current.t - prev.t, unit: 's' };
+  return { delta: current.r - prev.r, unit: 'reps' };
 }
 
 export function setToDraft(s, st, keepId = true) {

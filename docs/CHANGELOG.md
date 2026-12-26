@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.5
+
+Solo and Duo now show live changes in reps, time or load beneath Previous during workouts. The GitHub README includes a quick start.
+
 ## 2.0.4
 
 Identify muscles by hovering or holding and sliding on the map in Progress and exercise assignment. Pinch or use the zoom controls to enlarge the map up to 400%. Drag to pan and tap the percentage to reset.
