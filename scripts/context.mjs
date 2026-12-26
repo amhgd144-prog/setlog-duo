@@ -9,6 +9,7 @@ const scope = process.argv[2];
 if (!Object.hasOwn(scopes, scope)) throw Error('Choose muscles, workout or backup');
 for (const path of [
   'AGENTS.md',
+  'CHANGELOG.md',
   'README.md',
   'docs/FEATURES.md',
   'docs/ARCHITECTURE.md',
