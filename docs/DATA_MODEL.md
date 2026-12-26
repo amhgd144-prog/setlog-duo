@@ -11,3 +11,9 @@ IndexedDB holds exercise definitions, templates, workouts, measurements and key-
 - Validate before replacing. Keep fixtures for both schemas. Test old categories, unknown exercises, invalid roles, missing fields and round-trip export. Changes in classification affect derived views only.
 
 Active rest timers may include expired=true after the one-time alert. Older timers without this flag still count down. Elapsed time uses the original start timestamp. No rest measurements are added to completed workout records.
+
+## Active workout recovery (2.0.9)
+
+The current draft uses IndexedDB kv.active and localStorage setlog.active. Validate before normalizing, choose the newest usable updatedAt and keep the typed strings. If both fail, try kv.activePrevious, the last valid snapshot for the same workout. Legacy Solo defaults to p1. Older partial Duo lanes can be filled only after intact copies have been tried.
+
+Draft writes wait for previous retries. Finish writes all eligible profiles and removes both database snapshots in one transaction. Discard uses the same transaction without adding history. The most recently closed ID in kv.closedActive and existing history IDs exclude stale mirrors after a crash during cleanup. These keys stay local and are excluded from JSON exports. Clearing site data removes recovery copies.

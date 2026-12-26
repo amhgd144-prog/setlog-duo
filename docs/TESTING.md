@@ -20,3 +20,11 @@ Run npm test on Node 20+. Tests cover core calculations, seed coverage, CSV, bac
 4. Drag weight and reps in both directions, type a decimal, scroll vertically, then try row deletion outside the field. Add, replace and remove for one person. Restore through Add back. Check independent timers, folding, progress and cancel discard.
 5. Use the example in CALCULATIONS.md. Switch profile, open a muscle, open the workout, edit its date. Assign a custom movement, clear it, and check old session totals.
 6. After the service worker activates, reload offline with a Duo session in progress. Check draft recovery, muscle views and completion. Repeat after updating from the prior release at the same URL.
+
+## Workout recovery
+
+Use a disposable browser profile with sample data only. Repeat in Solo as p2 and in Duo with unequal set counts and distinct notes and timers.
+
+1. Check a set and inspect setlog.active immediately. Type an unfinished decimal, wait 250 ms, close and reopen. Verify the resume counts, text, start time, notes and timers.
+2. Damage one copy, then both current copies. Verify the intact copy wins first, then the previous snapshot. Block one storage write and verify the warning clears after a successful edit.
+3. Force a transaction failure on the p2 history write. Verify no partial history, retry once and check each profile. Restore a stale mirror after finish and discard separately. Verify neither reopens.

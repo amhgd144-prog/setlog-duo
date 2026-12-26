@@ -4,7 +4,7 @@ import { Icon } from '../icons.js';
 import {
   S, useStore, setSetting, getTemplate, saveTemplate, deleteTemplate, copyTemplate, templateFolders, getWorkout,
   addFolder, renameFolder, removeFolder, setTemplateArchived, suggestTemplate, applyExercisePatches,
-  workoutsFor, profileLabel, isDuoActive,
+  workoutsFor, profileLabel, isDuoActive, countActiveProgress,
 } from '../store.js';
 import { EXAMPLE_TEMPLATES } from '../seed.js';
 import { WorkoutEditor } from '../editor.js';
@@ -240,6 +240,12 @@ export function WorkoutTab() {
           ? html`<${ProfileBadge} id="p1" small /><${ProfileBadge} id="p2" small />`
           : html`<${ProfileBadge} id=${a.profileId || 'p1'} small />`}
       </div>
+      ${S.recoveredAt && html`<div class="small">
+        <strong>Workout recovered</strong> · Saved ${fmt.time(S.recoveredAt)}
+        ${Object.entries(countActiveProgress(a).byProfile).map(([pid, c]) =>
+          html`<div>${profileLabel(pid)} · ${plural(c.done, 'set')} completed</div>`)}
+      </div>`}
+      ${S.draftWarning && html`<p role="alert">${S.draftWarning}</p>`}
       <button class="btn btn-done btn-block btn-lg" id="resume-workout" onClick=${openSheet}><${Icon} name="play" />${tr('Resume workout')}</button>
     </div>` : html`<div class="start-card">
       <${Seg} id="start-mode" value=${startMode} onChange=${setStartMode}

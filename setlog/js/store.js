@@ -2,6 +2,7 @@
 // UI components subscribe to "topics" so a keystroke in the active workout
 // doesn't re-render History.
 import { tr } from './i18n.js';
+import { recoverDraft, validDraft } from './core/recovery.js';
 import * as db from './db.js';
 import { useEffect, useReducer } from './lib.js';
 import { SEED_EXERCISES, SEED_VERSION } from './seed.js';
@@ -32,7 +33,7 @@ export {
   validProfileId,
 } from './core/duo.js';
 
-export const APP_VERSION = '2.0.8';
+export const APP_VERSION = '2.0.9';
 
 export const DEFAULT_SETTINGS = {
   unit: 'kg',
@@ -76,6 +77,9 @@ export const S = {
   activeProfile: 'p1',
   meta: {},
   active: null, // Solo or Duo running workout
+  closing: false,
+  recoveredAt: null,
+  draftWarning: '',
   v: {},
 };
 
@@ -178,17 +182,40 @@ const remove = (store, id) => persist(db.del(store, id));
 const saveKV = (k, v) => persist(db.kvSet(k, v));
 
 const LS_ACTIVE = 'setlog.active';
-function mirrorActive() {
-  try {
-    if (S.active) localStorage.setItem(LS_ACTIVE, JSON.stringify(S.active));
-    else localStorage.removeItem(LS_ACTIVE);
-  } catch (e) { /* storage may be unavailable */ }
+let lastDraft = null;
+let writes = Promise.resolve();
+function draftWarning(message) {
+  if (S.draftWarning === message) return;
+  S.draftWarning = message;
+  if (message) ui.toast(message);
+  emit('active');
 }
+
 const persistActive = debounce(() => {
-  mirrorActive();
-  saveKV('active', S.active ? JSON.parse(JSON.stringify(S.active)) : null);
+  if (!S.active || S.closing) return;
+  const json = JSON.stringify(S.active);
+  const draft = JSON.parse(json);
+  if (!validDraft(draft)) {
+    draftWarning('Workout could not be saved. Keep Setlog open.');
+    return;
+  }
+  let mirrored = true;
+  try { localStorage.setItem(LS_ACTIVE, json); } catch { mirrored = false; }
+  const previous = lastDraft;
+  lastDraft = draft;
+  // Serialize reconnect retries so an older write cannot undo a finish.
+  writes = writes.then(async () => {
+    let stored = false;
+    if (S.storage === 'ok') {
+      try { await db.saveDraft(draft, previous); stored = true; } catch { /* report below */ }
+    }
+    if (lastDraft !== draft) return;
+    draftWarning(stored && mirrored ? '' : stored || mirrored
+      ? 'Only one workout copy saved. Check device storage.'
+      : 'Workout could not be saved. Keep Setlog open.');
+  });
 }, 250);
-export function flushActive() { persistActive.flush(); }
+export function flushActive() { persistActive.flush(); return writes; }
 
 // ---------- loading ----------
 export async function load() {
@@ -201,6 +228,11 @@ export async function load() {
     data = { exercises: [], workouts: [], templates: [], measurements: [], kv: {} };
   }
 
+  let mirror = null;
+  try { mirror = JSON.parse(localStorage.getItem(LS_ACTIVE)); } catch { /* damaged or unavailable */ }
+  data.kv.active = recoverDraft(data.kv, mirror, data.workouts);
+  S.recoveredAt = data.kv.active?.updatedAt || data.kv.active?.startedAt;
+  lastDraft = data.kv.active && JSON.parse(JSON.stringify(data.kv.active));
   const migrated = migrateDataForDuo(data);
   applyData(migrated.data);
 
@@ -230,13 +262,6 @@ export async function load() {
     } catch (e) { /* ignore */ }
   }
   mirrorActiveProfile();
-
-  // recover the active workout from whichever copy is newer
-  let lsActive = null;
-  try { lsActive = JSON.parse(localStorage.getItem(LS_ACTIVE) || 'null'); } catch (e) { lsActive = null; }
-  if (lsActive && (!S.active || (lsActive.updatedAt || 0) > (S.active.updatedAt || 0))) {
-    S.active = normalizeActiveDraft(lsActive);
-  }
 
   await ensureSeed();
   if (isPreview() && !S.meta.sampleLoaded && !S.workouts.length) await loadSampleData();
@@ -568,13 +593,18 @@ export const pairedDuoWorkout = (w) => {
 };
 
 export function saveWorkout(w) {
+  const saved = rememberWorkout(w);
+  save('workouts', saved);
+}
+
+function rememberWorkout(w) {
   const saved = { ...w, profileId: profileOfRecord(w) };
   const i = S.workouts.findIndex((x) => x.id === saved.id);
   if (i >= 0) S.workouts.splice(i, 1);
   S.workouts.push(saved);
   S.workouts.sort((a, b) => b.startedAt - a.startedAt);
-  save('workouts', saved);
   emit('workouts');
+  return saved;
 }
 /** Fill in notes on stored workouts: [{ id, notes?, entries: [[index, note]] }]. */
 export function addWorkoutNotes(updates) {
@@ -688,7 +718,9 @@ export const measurementsOf = (type, profileId = S.activeProfile) => measurement
 
 // ---------- active workout (Solo + Duo) ----------
 export function touchActive() {
-  if (S.active) S.active.updatedAt = Date.now();
+  if (!S.active || S.closing) return;
+  S.recoveredAt = null;
+  S.active.updatedAt = Math.max(Date.now(), (S.active.updatedAt || 0) + 1);
   persistActive();
   emit('active');
 }
@@ -777,12 +809,38 @@ export function startWorkout({ template = null, fromWorkout = null, mode = 'solo
 }
 
 export function discardActive() {
-  S.active = null;
-  persistActive.cancel();
-  mirrorActive();
-  saveKV('active', null);
-  stopRestWatch();
+  return closeActive([]);
+}
+
+async function closeActive(workouts) {
+  const a = S.active;
+  if (!a || S.closing) return false;
+  const pending = flushActive();
+  S.closing = true;
   emit('active');
+  try {
+    await pending;
+    if (S.storage === 'ok') await db.closeDraft(a.id, workouts);
+    else if (workouts.length) throw new Error('History unavailable');
+    try { localStorage.removeItem(LS_ACTIVE); } catch (error) {
+      if (S.storage !== 'ok') throw error;
+    }
+  } catch {
+    S.closing = false;
+    draftWarning(workouts.length ? 'Could not finish. Workout kept open. Check storage and retry.'
+      : 'Could not discard. Workout kept open.');
+    emit('active');
+    return false;
+  }
+  lastDraft = null;
+  S.active = null;
+  S.closing = false;
+  S.recoveredAt = null;
+  S.draftWarning = '';
+  stopRestWatch();
+  workouts.forEach(rememberWorkout);
+  emit('active');
+  return true;
 }
 
 /**
@@ -791,9 +849,16 @@ export function discardActive() {
  * Duo saves an independent workout record for each profile with >=1 valid set
  * in non-skipped exercises and returns { mode: 'duo', duoGroupId, name, templateId, results }.
  */
-export function finishActive(mode = 'done') {
+export async function finishActive(mode = 'done') {
   const a = S.active;
-  if (!a) return null;
+  if (!a || S.closing) return null;
+  const progress = countActiveProgress(a);
+  const missingSets = (pid, exercises) => {
+    const saved = exercises.reduce((n, entry) => n + entry.sets.length, 0);
+    if (saved >= progress.byProfile[pid].done) return false;
+    draftWarning('Some checked sets could not be saved. Review them before finishing.');
+    return true;
+  };
   const now = Date.now();
   const endedAt = Math.max(now, a.startedAt + 60000);
   const name = (a.name || '').trim() || workoutNameForTime(a.startedAt);
@@ -804,6 +869,7 @@ export function finishActive(mode = 'done') {
     for (const pid of a.profileIds) {
       const subDraft = extractProfileWorkoutDraft(a, pid);
       const exercises = draftEntries(subDraft, S.settings, S.exercises, { onlyDone: mode === 'done' });
+      if (missingSets(pid, exercises)) return null;
       if (!exercises.length) continue;
       const workout = {
         id: `${a.id}-${pid}`,
@@ -819,15 +885,14 @@ export function finishActive(mode = 'done') {
       const pStats = stats(pid);
       const prs = withProfileCalc(pid, () => prsForNewWorkout(workout, pStats, S.exercises, S.settings.formula));
       const vol = withProfileCalc(pid, () => workoutVolume(workout, S.exercises));
-      saveWorkout(workout);
-      const number = workoutsFor(pid).filter((w) => w.startedAt <= workout.startedAt).length;
+      const number = 1 + workoutsFor(pid).filter((w) => w.startedAt <= workout.startedAt).length;
       results.push({ profileId: pid, workout, prs, volume: vol, number });
     }
-    if (results.length && a.templateId) {
+    if (!results.length || !await closeActive(results.map(r => r.workout))) return null;
+    if (a.templateId) {
       const t = getTemplate(a.templateId);
       if (t) { t.lastUsedAt = now; save('templates', t); emit('templates'); }
     }
-    discardActive();
     return {
       mode: 'duo',
       duoGroupId: a.id,
@@ -854,12 +919,11 @@ export function finishActive(mode = 'done') {
   const pStats = stats(pid);
   const prs = withProfileCalc(pid, () => prsForNewWorkout(workout, pStats, S.exercises, S.settings.formula));
   const vol = withProfileCalc(pid, () => workoutVolume(workout, S.exercises));
-  saveWorkout(workout);
+  if (missingSets(pid, exercises) || !exercises.length || !await closeActive([workout])) return null;
   if (workout.templateId) {
     const t = getTemplate(workout.templateId);
     if (t) { t.lastUsedAt = now; save('templates', t); emit('templates'); }
   }
-  discardActive();
   const number = workoutsFor(pid).filter((w) => w.startedAt <= workout.startedAt).length;
   return { mode: 'solo', profileId: pid, workout, prs, volume: vol, number };
 }
@@ -954,6 +1018,7 @@ export function startRest(sec, label = '', profileId = null) {
     a.rest = timer;
   }
   touchActive();
+  flushActive();
   watchRest();
 }
 export function adjustRest(deltaSec, profileId = null) {

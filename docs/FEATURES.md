@@ -17,6 +17,7 @@ For the 20 additions in 2.0.1, upgrade and restore skip a new built-in when a cu
 | Location | Expected behavior | Reference |
 |---|---|---|
 | Workout | Solo uses one profile. Duo shows separate sets, notes, timers and completion totals within each exercise. Shared templates stay reusable. | sheet.js, editor.js, core/duo.js |
+| Workout recovery | Checking or unchecking a set saves immediately. Typing saves after 250 ms of inactivity. Reopen Workout to see the recovered time and completed sets per person, then tap Resume workout. A storage warning means recovery may be limited. Keep Setlog open if saving fails. Finish only closes after all eligible history records are stored. | store.js, db.js, core/recovery.js, sheet.js, screens/workout.js |
 | Add exercises | Choose Both or a name above Add exercises. After adding, selection returns to Both. | editor.js, store.js |
 | Participant menu | Remove or replace for that person. The original lane stays recoverable via the exercise title → Add back until finishing. Skipped lanes contribute nothing. The title menu also manages the whole card. | editor.js |
 | Set entry | Tap to type, drag right to increase and left to decrease unfinished weight or reps. One step per 18 CSS pixels. Default 2.5 display units or one rep. Edit exercise to change weight step. Swipe outside inputs for row deletion. | workout-controls.js |

@@ -87,6 +87,22 @@ export const kvSet = (key, value) => run(['kv'], 'readwrite', (t) => {
   else t.objectStore('kv').put(value, key);
 });
 
+export const saveDraft = (draft, previous) => run(['kv'], 'readwrite', t => {
+  const kv = t.objectStore('kv');
+  kv.put(draft, 'active');
+  if (previous && previous.id === draft.id) kv.put(previous, 'activePrevious');
+  else kv.delete('activePrevious');
+});
+
+// A crash must leave either the draft or the complete history, never half a Duo.
+export const closeDraft = (id, workouts) => run(['kv', 'workouts'], 'readwrite', t => {
+  const kv = t.objectStore('kv');
+  for (const workout of workouts) t.objectStore('workouts').put(workout);
+  kv.delete('active');
+  kv.delete('activePrevious');
+  kv.put(id, 'closedActive'); // ignore a mirror left behind after commit
+});
+
 /** Replace everything (used by backup restore and "delete all data"). */
 export const replaceAll = (data) => run([...STORES, 'kv'], 'readwrite', (t) => {
   for (const s of STORES) {

@@ -63,7 +63,7 @@ export async function beginWorkout(opts = {}) {
     if (c === 'resume') { openSheet(); return; }
     if (c !== 'new') return;
     if (!(await confirmDiscard(S.active, tr('Discard “{name}”?', { name: runningLabel })))) return;
-    discardActive();
+    if (!await discardActive()) return;
   }
   startWorkout(opts);
   openSheet();
@@ -200,7 +200,7 @@ export function WorkoutSheet() {
   };
   const discard = async () => {
     const ok = await confirmDiscard(a, tr('Discard this workout?'));
-    if (ok) { discardActive(); closeSheet(); toast(tr('Workout discarded')); }
+    if (ok && await discardActive()) { closeSheet(); toast(tr('Workout discarded')); }
   };
 
   const header = html`<div class="wo-head">
@@ -216,6 +216,7 @@ export function WorkoutSheet() {
       <span><${Icon} name="calendar" />${fmt.medium(a.startedAt)}</span>
       <span class="tnum"><${Icon} name="clock" />${tr('Started {time}', { time: fmt.time(a.startedAt) })}</span>
     </div>
+    ${S.draftWarning && html`<p role="alert">${S.draftWarning}</p>`}
     <${ProgressBars} a=${a}/>
     ${a.templateNotes && html`<div class="card small ink2 tpl-notes"><${Icon} name="note" size=${16} /><span>${a.templateNotes}</span></div>`}
     ${(a.showNotes || a.notes) && html`<textarea class="textarea wo-notes" placeholder=${tr('How did it go?')} value=${a.notes}
@@ -223,7 +224,7 @@ export function WorkoutSheet() {
   </div>`;
   const footer = html`<button class="btn btn-danger btn-block" onClick=${discard}>${tr('Discard workout')}</button>`;
 
-  return html`<div class="sheet" role="dialog" aria-label=${tr('Current workout')}>
+  return html`<div class="sheet" inert=${S.closing} role="dialog" aria-label=${tr('Current workout')}>
     <header class="nav solid">
       <div class="nav-inner">
         <div class="nav-side" style="gap:6px">
@@ -289,7 +290,7 @@ export async function finishFlow() {
 
     if (totalDone === 0 && unfinished === 0) {
       const ok = await confirmDiscard(a, 'Discard this workout?');
-      if (ok) { discardActive(); closeSheet(); }
+      if (ok && await discardActive()) { closeSheet(); }
       return;
     }
     if (unfinished > 0) {
@@ -309,6 +310,7 @@ export async function finishFlow() {
       if (mode === 'done' && totalDone === 0) { toast(tr('Nothing checked off to save for either profile')); return; }
       if (mode === 'all') {
         for (const { set, filled } of [...p1Pending, ...p2Pending]) Object.assign(set, filled, { done: true });
+        touchActive();
         mode = 'done';
       }
     } else {
@@ -321,12 +323,9 @@ export async function finishFlow() {
       if (!ok) return;
     }
 
-    const result = finishActive(mode);
+    const result = await finishActive(mode);
+    if (!result) return;
     closeSheet();
-    if (!result || !result.results.length) {
-      toast(tr('Nothing checked off to save for either profile'));
-      return;
-    }
     const summary = showDuoSummary(result);
     await offerTemplateUpdateDuo(result);
     await summary;
@@ -340,7 +339,7 @@ export async function finishFlow() {
   let mode = 'done';
   if (done === 0 && unfinished === 0) {
     const ok = await confirmDiscard(a, 'Discard this workout?');
-    if (ok) { discardActive(); closeSheet(); }
+    if (ok && await discardActive()) { closeSheet(); }
     return;
   }
   if (unfinished > 0) {
@@ -356,15 +355,16 @@ export async function finishFlow() {
     if (mode === 'done' && done === 0) { toast(tr('Nothing checked off to save')); return; }
     if (mode === 'all') {
       for (const { set, filled } of pending) Object.assign(set, filled, { done: true });
+      touchActive();
       mode = 'done';
     }
   } else {
     const ok = await confirmDialog({ title: tr('Finish workout?'), message: tr('{sets} logged in {time}.', { sets: plural(done, 'set'), time: fmtDur(Date.now() - a.startedAt) }), ok: tr('Finish') });
     if (!ok) return;
   }
-  const result = finishActive(mode);
-  closeSheet();
+  const result = await finishActive(mode);
   if (!result) return;
+  closeSheet();
   const summary = showSummary(result);
   await offerTemplateUpdate(result.workout);
   await summary;

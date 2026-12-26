@@ -5,7 +5,7 @@ import { tr } from './i18n.js';
 import { html, useState, useRef, useEffect } from './lib.js';
 import { Icon } from './icons.js';
 import {
-  S, previousSets, stats, startRest, addEntries, touchActive, exerciseView, patchExercise,
+  S, previousSets, stats, startRest, addEntries, touchActive, flushActive, exerciseView, patchExercise,
   getProfile, profileLabel, profileInitial, withProfileCalc, isDuoActive, validProfileId,
 } from './store.js';
 import {
@@ -341,7 +341,12 @@ function DuoLane({ pid, entry, ex, draft, onChange, before, excludeWorkoutId }) 
     toast(tr('Set deleted ({name})', { name }), { action: { label: tr('Undo'), fn: () => { lane.sets.splice(i, 0, set); onChange(); } } });
   };
   const toggleDone = (set, i) => {
-    if (set.done) { set.done = false; onChange(); return; }
+    if (set.done) {
+      set.done = false;
+      onChange();
+      if (draft === S.active) flushActive();
+      return;
+    }
     const ph = rows[i].ph;
     for (const f of fields) if (!String(set[f] || '').trim() && ph[f]) fillFrom(set, f, ph);
     if (usesWeight(cat) && !String(set.w || '').trim() && (cat === 'weighted_bw' || cat === 'assisted_bw')) set.w = '0';
@@ -357,6 +362,7 @@ function DuoLane({ pid, entry, ex, draft, onChange, before, excludeWorkoutId }) 
     }
     set.done = true;
     onChange();
+    if (draft === S.active) flushActive();
     // inside a superset, start this person's timer after their last non-skipped exercise of the round
     if (entry.supersetId) {
       const group = draft.exercises.filter((e) => e.supersetId === entry.supersetId && !e.byProfile?.[pid]?.skipped);
@@ -556,7 +562,12 @@ function ExerciseBlock({
   };
 
   const toggleDone = (set, i) => {
-    if (set.done) { set.done = false; onChange(); return; }
+    if (set.done) {
+      set.done = false;
+      onChange();
+      if (draft === S.active) flushActive();
+      return;
+    }
     const ph = rows[i].ph;
     for (const f of fields) if (!String(set[f] || '').trim() && ph[f]) fillFrom(set, f, ph);
     if (usesWeight(cat) && !String(set.w || '').trim() && (cat === 'weighted_bw' || cat === 'assisted_bw')) set.w = '0';
@@ -572,6 +583,7 @@ function ExerciseBlock({
     }
     set.done = true;
     onChange();
+    if (draft === S.active) flushActive();
     if (entry.supersetId) {
       const group = draft.exercises.filter((e) => e.supersetId === entry.supersetId);
       if (group[group.length - 1] !== entry) return;

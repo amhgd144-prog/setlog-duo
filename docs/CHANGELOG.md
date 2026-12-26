@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.9
+
+Solo and Duo save checked sets immediately and show recovered progress on reopening. Setlog checks both copies, keeps a previous snapshot and warns about storage failures. If finishing fails, the workout stays open for retry.
+
 ## 2.0.8
 
 Compare each muscle with the previous period and see training days and last trained dates in Progress → Muscles. The six-week chart follows the selected set type and indirect factor.
