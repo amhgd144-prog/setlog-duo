@@ -1,7 +1,7 @@
 // Export a focused text handoff without binaries, vendor code or user data.
 import { readFileSync } from 'node:fs';
 const scopes = {
-  muscles: ['core/muscles', 'core/targets', 'anatomy', 'screens/muscles', 'pickers'],
+  muscles: ['core/muscles', 'core/targets', 'anatomy', 'anatomy-paths', 'screens/muscles', 'pickers'],
   workout: ['workout-controls', 'editor', 'sheet', 'core/drafts', 'core/duo'],
   backup: ['io', 'core/backup', 'core/duo', 'core/csv', 'db'],
 };

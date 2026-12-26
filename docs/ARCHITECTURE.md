@@ -10,7 +10,7 @@ Exercises → pickers.js → screens/muscles.js → anatomy.js. The SVG and list
 
 `screens/progress.js` opens `Muscles` in `screens/muscles.js`. The exercise editor in `pickers.js` uses `MusclePicker` from the same module. Both pass color and selection callbacks to `Body` in `anatomy.js`. It mirrors SVG paths, uses `data-muscle` on clickable regions and leaves decorative contours transparent to pointer events. A group may have several paths. Both sides use the same key.
 
-Keep `core/muscles.js` group IDs stable across paths, list controls, `core/targets.js` and backup validation. See `../css/app.css` for `.anatomy`, `.mus` and `.mrow`. The current two figures each take 48% of the row with a 340px SVG height cap. See `tests/muscles.test.mjs` for scoring and catalog tests. Browser checks cover rendering.
+Keep `core/muscles.js` group IDs stable across paths, list controls, `core/targets.js` and backup validation. `anatomy-paths.js` holds the local SVG geometry. Each Body owns its Both, Front or Back view. The paired view is capped at 540px and a single figure at the smaller of 78vh and 820px. See `../css/app.css` for `.anatomy` and the shared `--map-*` theme colors. See `tests/muscles.test.mjs` for group coverage, scoring and catalog tests. Browser checks cover rendering.
 
 ## Persistence and delivery
 

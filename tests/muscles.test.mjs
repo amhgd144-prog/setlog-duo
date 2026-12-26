@@ -4,6 +4,22 @@ import { SEED_EXERCISES, missingSeeds } from '../setlog/js/core/seed.js';
 import { targets } from '../setlog/js/core/targets.js';
 import { groups, mapping, totals } from '../setlog/js/core/muscles.js';
 import { makeBackup, parseBackup } from '../setlog/js/core/backup.js';
+import { figures } from '../setlog/js/anatomy-paths.js';
+
+test('front and back SVG regions cover the catalog and keep distinct assignment targets', () => {
+  const regionKeys = ({ parts }) => new Set(parts.map(([key]) => key).filter(Boolean));
+  const front = regionKeys(figures.Front);
+  const back = regionKeys(figures.Back);
+  assert.deepEqual(new Set([...front, ...back]), new Set(Object.keys(groups)));
+  assert.equal(new Set([...front, ...back]).size, 30);
+  for (const key of ['upper', 'chest', 'serratus', 'flex', 'shin']) assert.ok(front.has(key), key);
+  for (const key of ['traps', 'mid', 'lowerTraps', 'cuff', 'ql', 'ext']) assert.ok(back.has(key), key);
+  for (const key of ['outer', 'grip', 'side', 'oblique']) assert.ok(front.has(key) && back.has(key), key);
+  assert.ok(!front.has('ext') && !back.has('flex'));
+  for (const { parts } of Object.values(figures)) {
+    for (const [, d] of parts) assert.match(d, /^M.+Z$/);
+  }
+});
 
 test('every seed has a reviewed entry and every muscle has exactly one role per exercise', () => {
   assert.deepEqual(Object.keys(targets).sort(), SEED_EXERCISES.map((x) => x.id).sort());

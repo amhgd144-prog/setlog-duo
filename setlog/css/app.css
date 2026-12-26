@@ -6,6 +6,16 @@
   --surface: #ffffff;
   --surface-2: #f5f6f9;
   --surface-3: #e9ecf1;
+  --map-body: #cdd5de;
+  --map-rest: #bacbdc;
+  --map-heat1: #badfff;
+  --map-heat2: #86c3fe;
+  --map-heat3: #499eff;
+  --map-heat4: #2477eb;
+  --map-heat5: #094bc0;
+  --map-primary: #206fea;
+  --map-secondary: #88c4ff;
+  --map-stabilizer: #d99932;
   --ink: #0f1318;
   --ink-2: #4a5260;
   --ink-3: #858d9b;
@@ -56,6 +66,8 @@
     --surface: #16191f;
     --surface-2: #1d2128;
     --surface-3: #272c35;
+    --map-body: #384351;
+    --map-rest: #50647b;
     --ink: #f1f3f6;
     --ink-2: #b2b9c4;
     --ink-3: #7c8492;
@@ -88,6 +100,8 @@
   --surface: #16191f;
   --surface-2: #1d2128;
   --surface-3: #272c35;
+  --map-body: #384351;
+  --map-rest: #50647b;
   --ink: #f1f3f6;
   --ink-2: #b2b9c4;
   --ink-3: #7c8492;
@@ -122,6 +136,16 @@
   --surface: #fbf8f2;
   --surface-2: #f5efe4;
   --surface-3: #e1e6d0;
+  --map-body: #ded8c9;
+  --map-rest: #c4cfad;
+  --map-heat1: #fad2d7;
+  --map-heat2: #f7a8b4;
+  --map-heat3: #ec758b;
+  --map-heat4: #c94159;
+  --map-heat5: #952641;
+  --map-primary: #c94159;
+  --map-secondary: #689448;
+  --map-stabilizer: #d79437;
   --ink: #2b261f;
   --ink-2: #5c5346;
   --ink-3: #7a7f66;
@@ -165,6 +189,16 @@
   --surface: #161616;
   --surface-2: #1f1f1f;
   --surface-3: #2a2a2a;
+  --map-body: #393939;
+  --map-rest: #565656;
+  --map-heat1: #71323b;
+  --map-heat2: #9b303a;
+  --map-heat3: #cd2533;
+  --map-heat4: #ff4551;
+  --map-heat5: #ff9299;
+  --map-primary: #e5202e;
+  --map-secondary: #ffa3ac;
+  --map-stabilizer: #f2b233;
   --ink: #f5f5f5;
   --ink-2: #bdbdbd;
   --ink-3: #8c8c8c;
@@ -911,7 +945,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 0.85; 
 .discard-details p {font-size:13px}
 
 /* Session shortcuts */
-.session-count,.prior,.mrow,.mlegend,.mbars,.anatomy {display:flex;align-items:center;gap:8px}
+.session-count,.prior,.mrow,.mlegend,.mbars {display:flex;align-items:center;gap:8px}
 .session-count {font-size:12px;margin-top:6px;font-weight:600}
 .session-count span {width:24%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .session-count progress {flex:1;min-width:0;height:9px}
@@ -930,10 +964,12 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 0.85; 
 .mrow {justify-content:space-between;width:100%;padding:12px 2px;border-bottom:1px solid var(--line);font-size:14px;text-align:left}
 .mrow span:last-child {text-align:right;color:var(--ink-2)}
 .mrow b {color:var(--accent-text);white-space:nowrap}
-.anatomy {padding:10px 0;background:var(--surface);border-radius:14px;text-align:center;justify-content:center}
-.anatomy>div {width:48%}
-.anatomy svg {width:100%;display:block;max-height:340px}
-.anatomy path[data-muscle] {cursor:pointer;transition:fill .15s}
+.muscle-plot {padding:0 0 1px}
+.anatomy {padding:10px 0;background:var(--surface);border-radius:14px}
+.anatomy .seg {margin:0 10px 10px}
+.anatomy svg {width:100%;display:block;margin:0;max-height:540px;fill:var(--map-body)}
+.anatomy svg.single {max-height:min(78vh,820px)}
+.anatomy path[data-muscle] {cursor:pointer;pointer-events:visibleFill;transition:fill .15s}
 .anatomy path[data-muscle]:active {stroke:var(--accent)}
 .mlegend {justify-content:center;font-size:12px;margin:10px 0}
 .mlegend i,.mrow i {display:inline-block;border-radius:4px;width:18px;height:14px;vertical-align:middle}

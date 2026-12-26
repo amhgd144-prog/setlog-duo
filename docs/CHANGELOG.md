@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.3
+
+Progress and exercise muscle assignment share the new local SVG map. Choose Both, Front or Back to change the scale. Each theme has matching map colors, heatmap keys and assignment swatches. All 30 group IDs, scoring and saved assignments stay the same.
+
 ## 2.0.2
 
 Standardizes equipment and variation names while retaining built-in IDs. Adds lower traps, serratus anterior and quadratus lumborum. Corrects incline machine pressing and updates several grip, carry and calf classifications. No change to set weighting, recorded units or template structure.

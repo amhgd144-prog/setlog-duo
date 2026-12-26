@@ -6,8 +6,8 @@ import { push, Seg, Screen } from '../ui.js';
 import { setText } from '../format.js';
 import { fmt, startOfDay, addDays } from '../util.js';
 
-const palette = ['var(--surface-3)', '#badfff', '#86c3fe', '#499eff', '#2477eb', '#094bc0'];
-const colors = ['#206fea', '#88c4ff', '#d99932'];
+const palette = ['rest', 'heat1', 'heat2', 'heat3', 'heat4', 'heat5'].map((name) => 'var(--map-' + name + ')');
+const colors = ['var(--map-primary)', 'var(--map-secondary)', 'var(--map-stabilizer)'];
 const keys = Object.keys(groups);
 export function MusclePicker({ map, change }) {
   const [role, setRole] = useState(0);
@@ -29,7 +29,7 @@ export function MusclePicker({ map, change }) {
     ${roles.map(
       (name, i) =>
         html`<button class="mrow" onClick=${() => setRole(i)}>
-          <b style=${{ color: colors[i] }}>${name}</b
+          <b><i style=${{ background: colors[i] }} />${name}</b
           ><span
             >${
               keys
@@ -77,7 +77,7 @@ export function Muscles() {
         ${[7, 14, 30, 90, 0].map((n) => html`<option value=${n} selected=${days === n}>${n ? 'Last ' + n + ' days' : 'All time'}</option>`)}
       </select>
     </div>
-    <section class="plot">
+    <section class="plot muscle-plot">
       <${Body} color=${color} select=${select} />
       <div class="mlegend">
         0 ${palette.map((c) => html`<i style=${{ background: c }} />`)} ${number(sorted[0])} sets

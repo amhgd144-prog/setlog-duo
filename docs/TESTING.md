@@ -4,7 +4,7 @@ From the repository root run `npm test`. If npm is unavailable, run the same pac
 
 For release parity compare `setlog/index.html`, `setlog/sw.js`, `setlog/manifest.webmanifest` and the contents of `setlog/js/`, `setlog/css/` and `setlog/icons/` with their root counterparts. Check added and removed assets too. The two README files serve different audiences.
 
-For artwork changes, check both figures at 360 and 412 CSS pixels wide in both themes. Confirm all 30 group IDs are reachable across the two figures, both sides select the same group, and each selection matches the list in Progress and the editor. Check small adjacent regions, ordinary scrolling and offline reload. Automated seed coverage alone cannot verify anatomical alignment.
+For artwork changes, check Both, Front and Back at 360 and 412 CSS pixels in Light, Dark, Auto (both system appearances), Strawberry Matcha and Intense Red. Confirm a hip abductor assignment survives switching views and clears from either side. Confirm all 30 group IDs are reachable across the two figures, both sides select the same group, and each selection matches the list in Progress and the editor. Check small adjacent regions, ordinary scrolling and offline reload. Automated seed coverage alone cannot verify anatomical alignment.
 
 Restore a 2.0.1 catalog and verify the renamed Y-raise retains its ID. Check lower traps, serratus anterior and quadratus lumborum in both the editor and Progress. Confirm the Kelso shrug shows lower traps as secondary. Check a hidden legacy movement still appears in history after re-export.
 
