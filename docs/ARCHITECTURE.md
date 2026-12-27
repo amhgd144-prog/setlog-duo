@@ -25,6 +25,6 @@ io.js handles file operations. core/backup.js validates JSON before replacement.
 
 ## Muscle previews (2.0.11)
 
-Only screens/muscles.js in Progress passes browse to Body. In anatomy.js the keyed MapView owns preview and hover. core/muscles.js visibleMuscles filters the group catalog by anatomy-paths.js parts, deduplicating mirrored regions. The list reuses the map color and select callbacks. A name resets zoom to fit before pinning, while Details calls select directly. The editor uses the default browse=false.
+Only screens/muscles.js in Progress passes browse to Body. In anatomy.js the keyed MapView owns preview and hover. core/muscles.js visibleMuscles filters the group catalog by anatomy-paths.js parts, deduplicating mirrored regions. In 2.0.14 muscleRegions in core/muscles.js partitions these IDs into four display groups. MapView owns the active region. Name buttons reset zoom and pin a preview without scrolling. The summary reuses the ranked count callback. Its single Details button invokes select for the pinned ID. Changing region clears the pin. Keep the region coverage test in tests/map-controls.test.mjs current when adding muscles. The editor uses the default browse=false.
 
 map-controls.js reports the temporary ID and positions the label opposite the pointer. Keep .map-stage positioned and .map-frame static in css/app.css so the absolute label can use the full stage width outside the narrow frame's overflow clip. The SVG alone transforms. No preview state is stored.

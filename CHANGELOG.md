@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2.0.14 | 2026-12-27 | Progress muscle picker
+
+- Replaced the nested Front/Back list with four region tabs and a two-column grid. Removed automatic page scrolling. Tap to fit and highlight, then use a shared set-count summary and Details button. Both, the ranked list, assignment editor and saved data are unchanged.
+- Mirrored setlog/js/anatomy.js, js/core/muscles.js, js/screens/muscles.js, css/app.css, js/store.js and sw.js to root. Updated tests/map-controls.test.mjs, tests/duo.test.mjs, README.md, docs/FEATURES.md, docs/ARCHITECTURE.md, docs/TESTING.md and docs/CHANGELOG.md.
+- Node 24 passed 66 tests (npm unavailable). Temporary Edge component checks at 360 and 412 by 710 CSS pixels in five theme settings covered every name, preview, sample count and Details callback. Reviewed dark screenshots. Physical touch, real filtered data navigation, both system appearances and offline upgrade remain unverified. Release checkout C:/workspace/setlog209release based on 1cd57b8. Check origin as GitHub DNS failed during development.
+
 ## 2.0.13 | 2026-12-27 | Android launch colors
 
 - On a Galaxy S23 FE with One UI 8.5 the buttons stayed white after 2.0.12. Matched manifest.webmanifest background_color to theme_color (#0b0d11) and declared light and dark support before CSS in index.html. This changes the launch background across themes. It cannot force the system bar color. Preserved standalone mode, app identity, theme selection and storage.

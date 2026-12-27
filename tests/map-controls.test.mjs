@@ -1,4 +1,4 @@
-import { visibleMuscles, groups } from '../setlog/js/core/muscles.js';
+import { visibleMuscles, muscleRegions, groups } from '../setlog/js/core/muscles.js';
 import { figures } from '../setlog/js/anatomy-paths.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,4 +68,14 @@ test('muscle browser lists each visible region once and covers the catalog', () 
   }
   assert.deepEqual(all, new Set(Object.keys(groups)));
   assert.deepEqual(visibleMuscles([['chest'], ['chest'], [null]]), ['chest']);
+});
+
+test('region picker covers the visible view exactly once in compact groups', () => {
+  for (const { parts } of Object.values(figures)) {
+    const regions = muscleRegions(parts);
+    assert.deepEqual(regions.map(r => r.label), ['Torso', 'Shoulders', 'Arms', 'Legs']);
+    const keys = regions.flatMap(r => r.keys);
+    assert.deepEqual(keys.sort(), visibleMuscles(parts).sort());
+    assert.ok(regions.every(r => r.keys.length <= 7));
+  }
 });

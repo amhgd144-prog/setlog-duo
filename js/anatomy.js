@@ -1,7 +1,7 @@
 import { html, useState, useRef, useLayoutEffect } from './lib.js';
 import { mapControls } from './map-controls.js';
 import { Seg } from './ui.js';
-import { groups, visibleMuscles } from './core/muscles.js';
+import { groups, muscleRegions } from './core/muscles.js';
 import { figures } from './anatomy-paths.js';
 
 const views = ['Both', 'Front', 'Back'].map((value) => ({ value, label: value }));
@@ -21,7 +21,7 @@ function Figure({ view, x, color, select, highlight }) {
   </g>`;
 }
 
-function MapView({ view, color, select, browse }) {
+function MapView({ view, color, select, browse, count }) {
   const frame = useRef(null);
   const controls = useRef(null);
   const [zoom, setZoom] = useState(1);
@@ -29,11 +29,12 @@ function MapView({ view, color, select, browse }) {
   const [preview, pin] = useState(null);
   const highlight = hover || preview;
   const showList = browse && view !== 'Both';
+  const [region, setRegion] = useState(0);
+  const sections = showList ? muscleRegions(figures[view].parts) : [];
   function previewMuscle(key) {
     if (key === preview) return pin(null);
     controls.current.zoom(1);
     pin(key);
-    frame.current.scrollIntoView({ block: 'nearest' });
   }
   useLayoutEffect(() => {
     controls.current = mapControls(frame.current, groups, setZoom, identify);
@@ -61,27 +62,32 @@ function MapView({ view, color, select, browse }) {
     </div>
     </div>
     ${showList && html`<div class="muscle-browser">
-      <div class="browse-title">
-        <strong>${preview ? groups[preview] : view + ' muscles'}</strong>
-        ${preview ? html`<button onClick=${() => pin(null)}>Clear</button>` : html`<small>Tap a name to highlight</small>`}
+      <div class="region-tabs" role="group" aria-label="Body region">
+        ${sections.map(({ label }, i) => html`
+          <button aria-pressed=${region === i} onClick=${() => {
+            if (i !== region) { setRegion(i); pin(null); }
+          }}>${label}</button>`)}
       </div>
-      <div class="browse-list" role="group" aria-label=${view + ' muscles'}>
-        ${visibleMuscles(figures[view].parts).map(key => html`
-          <div key=${key} class="browse-row">
-            <button aria-pressed=${preview === key} onClick=${() => previewMuscle(key)}>
-              <i style=${{ background: color(key) }}></i>${groups[key]}
-            </button>
-            <button aria-label=${'Details for ' + groups[key]} onClick=${() => select(key)}>Details ›</button>
-          </div>`)}
+      <div class="region-grid" role="group" aria-label=${view + ' ' + sections[region].label}>
+        ${sections[region].keys.map(key => html`
+          <button key=${key} aria-pressed=${preview === key} onClick=${() => previewMuscle(key)}>
+            <i style=${{ background: color(key) }}></i><span>${groups[key]}</span>
+          </button>`)}
+      </div>
+      <div class="region-summary" aria-live="polite">
+        ${preview ? html`<div><strong>${groups[preview]}</strong>
+          <small>${count(preview)} ${count(preview) === 1 ? 'set' : 'sets'}</small></div>
+          <button class="btn btn-primary btn-sm" onClick=${() => select(preview)}>Details</button>`
+          : html`<small>Tap a name to highlight it on the map</small>`}
       </div>
     </div>`}
   </div>`;
 }
 
-export function Body({ color, select, browse = false }) {
+export function Body({ color, select, count, browse = false }) {
   const [view, setView] = useState('Both');
   return html`<div class="anatomy">
     <${Seg} options=${views} value=${view} onChange=${setView} />
-    <${MapView} browse=${browse} key=${view} view=${view} color=${color} select=${select} />
+    <${MapView} browse=${browse} count=${count} key=${view} view=${view} color=${color} select=${select} />
   </div>`;
 }

@@ -38,6 +38,20 @@ export function visibleMuscles(parts) {
   return Object.keys(groups).filter(key => drawn.has(key));
 }
 
+// Picker placement only. Training roles and activity totals are independent.
+const regions = {
+  Torso: ['upper', 'chest', 'serratus', 'lats', 'abs', 'oblique', 'mid', 'lowerTraps', 'spine', 'ql'],
+  Shoulders: ['front', 'side', 'rear', 'traps', 'cuff'],
+  Arms: ['biceps', 'triceps', 'brach', 'flex', 'ext', 'grip'],
+  Legs: ['hip', 'glutes', 'outer', 'inner', 'quads', 'hams', 'calf', 'shin', 'soleus'],
+};
+export function muscleRegions(parts) {
+  const visible = new Set(visibleMuscles(parts));
+  return Object.entries(regions).map(([label, keys]) => ({
+    label, keys: keys.filter(key => visible.has(key)),
+  })).filter(region => region.keys.length);
+}
+
 export const roles = ['Primary', 'Secondary', 'Stabilizer'];
 export function mapping(ex) {
   if (ex?.muscles) return { ...ex.muscles };

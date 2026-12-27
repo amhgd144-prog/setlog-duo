@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.14
+
+Front and Back now group muscle names by body region in a two-column grid. Tap a name to preview its activity and use Details to open its statistics.
+
 ## 2.0.13
 
 The installed app now starts with the same dark background requested for Android navigation. The device can still override the button strip.
