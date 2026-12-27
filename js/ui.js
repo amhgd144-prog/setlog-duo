@@ -229,20 +229,22 @@ export function Screen({
 }) {
   const ref = useRef();
   const [scrolled, setScrolled] = useState(false);
-  const [pastTitle, setPastTitle] = useState(false);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    const on = () => { setScrolled(el.scrollTop > 4); setPastTitle(el.scrollTop > 40); };
+    const on = () => { setScrolled(el.scrollTop > 4); };
     el.addEventListener('scroll', on, { passive: true });
     return () => el.removeEventListener('scroll', on);
   }, []);
   useEffect(() => { if (scrollKey !== undefined && ref.current) ref.current.scrollTop = 0; }, [scrollKey]);
-  const title = large ? (pastTitle ? large : '') : navProps.title;
   return html`<div class="screen">
-    <${NavBar} ...${navProps} title=${title} solid=${scrolled || navProps.solid} />
+    ${large ? html`<header class=${'nav page-heading' + (scrolled ? ' solid' : '')}>
+      <div class="nav-inner">
+        <h1 class="large-title">${large}</h1>
+        ${navProps.left}${navProps.right}
+      </div>
+    </header>` : html`<${NavBar} ...${navProps} solid=${scrolled || navProps.solid} />`}
     <div class="scroll" ref=${ref}><div class="page">
-      ${large && html`<h1 class="large-title">${large}</h1>`}
       ${children}
     </div></div>
     ${bottom}

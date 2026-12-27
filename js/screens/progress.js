@@ -1,3 +1,4 @@
+import { Icon } from '../icons.js';
 import { html, useState } from '../lib.js';
 import { S, useStore, workoutsFor, profileLabel, getProfile, withProfileCalc } from '../store.js';
 import { Screen, Seg, push, nav } from '../ui.js';
@@ -62,7 +63,7 @@ function ExerciseGraph() {
   const y=p=>158-(p.y-ticks[0])/(ticks.at(-1)-ticks[0])*140;
   const step=dir=>pick(pts[pts.indexOf(selected)+dir]?.key);
   return html`<div class="progress-view">
-      <button class="pick-ex" onClick=${()=>{search('');open(!editing);}}>${ex.name} <span>⌄</span></button>
+      <button class="pick-ex" aria-expanded=${editing} onClick=${()=>{search('');open(!editing);}}>${ex.name} <${Icon} name="chevronDown" size=${18} /></button>
       ${editing && html`<div class="progress-options">
         <input class="input" autoFocus placeholder="Search exercises" value=${query} onInput=${e=>search(e.target.value)} />
         <div>${all.filter(e=>e.name.toLowerCase().includes(query.trim().toLowerCase())).map(e=>html`<button key=${e.id} onClick=${()=>{choose(e.id);open(false);pick('');setMetric('weight');}}>${e.name}</button>`)}</div></div>`}
@@ -71,7 +72,6 @@ function ExerciseGraph() {
         <select aria-label="Metric" value=${metric} onChange=${e=>{setMetric(e.target.value);pick('');}}>${metrics.map(m=>html`<option value=${m} selected=${metric===m}>${labels[m]}</option>`)}</select>
         <label><input type="checkbox" checked=${warmups} onChange=${e=>toggle(e.target.checked)} /> Warm-ups</label>
       </div>
-      <${Seg} options=${ranges} value=${months} onChange=${setMonths} />
       ${selected ? html`<section class="plot">
         <div class="legend">${series.map(s=>html`<strong style=${{color:s.color}}>${s.pid==='p1'?'●':'◆'} ${profileLabel(s.pid)}</strong>`)}<small>${time?'min:sec':unit}</small></div>
         <svg viewBox="0 0 344 190" role="img" aria-label=${labels[metric]}>
@@ -92,7 +92,8 @@ function ExerciseGraph() {
           <small>${selected.items.map(i=>'#'+i.n+' '+setText(i.s,i.cat)).join(' · ')}</small>
         </button><button aria-label="Next point" disabled=${selected===pts.at(-1)} onClick=${()=>step(1)}>›</button></div>
       </section>` : html`<p class="footnote">No matching sets. Try All or include warm-ups.</p>`}
-      ${series.map(({pid,color,points})=>{
+      <${Seg} options=${ranges} value=${months} onChange=${setMonths} />
+      ${pts.length > 0 && series.map(({pid,color,points})=>{
         if(!points.length) return html`<p class="footnote">${profileLabel(pid)} · No data in this range</p>`;
         const start=points[0].y,end=points.at(-1).y,delta=end-start;
         const change=(delta<0?'−':delta>0?'+':'')+value(Math.abs(delta))+(start?' ('+(delta>0?'+':'')+fmtNum(delta/start*100,1)+'%)':'');

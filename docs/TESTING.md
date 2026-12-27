@@ -58,3 +58,7 @@ Use browser touch emulation or a touchscreen in addition to synthetic events. Tr
 ## Fine motion during inspection
 
 In Progress, Create and Edit at 360 and 412 CSS pixels, use browser touch input. Hold Chest, move one CSS pixel and verify the lens viewBox updates before the first touchmove. Slide to Abs and check the muscle fill transition is disabled. Release, verify the usual 150 ms transition returns, and confirm the expected action. Also check swipe, pinch, pan and cancellation without committing.
+
+## UI refresh branch
+
+At 360 and 412 CSS pixels, check all six tabs in each palette. Verify the active tab, page actions, template names and set counts fit. Open a three-set Duo template. Check one set and verify only its profile advances and starts resting. Tap the progress bar to jump and open Workout options to check the date and start time. Confirm both participants can reach Add set and Copy last set. Save a separate Solo session, compare History with the plotted weight and switch date ranges below the chart. Check that the range remains available with no matching points.

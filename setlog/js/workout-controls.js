@@ -53,7 +53,7 @@ export function ProgressBars({ a, onJump }) {
     return html`<button class="session-count" disabled=${!a.exercises.length} onClick=${onJump} aria-haspopup="dialog">
       <span>${profileLabel(pid)}</span
       ><progress
-        style=${{ accentColor: getProfile(pid).color }}
+        style=${{ '--bar-color': getProfile(pid).color }}
         max=${total || 1}
         value=${done}
       /><small>${done}/${total}</small>

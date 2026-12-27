@@ -36,7 +36,7 @@ function TemplateCard({ t, onOpen, onMenu }) {
     <button class="tpl-card" onClick=${onOpen}>
       <div class="name">${t.name}</div>
       <div class="lines">
-        ${lines.slice(0, 4).map((e, i) => html`<div key=${i}>${e.sets.length} × ${S.exercises.get(e.exerciseId).name}</div>`)}
+        ${lines.slice(0, 4).map((e, i) => html`<div key=${i}><span>${S.exercises.get(e.exerciseId).name}</span><strong>${plural(e.sets.length, 'set')}</strong></div>`)}
         ${lines.length > 4 && html`<div class="muted">${tr('+ {n} more', { n: lines.length - 4 })}</div>`}
         ${!lines.length && html`<div class="muted">${tr('No exercises')}</div>`}
       </div>

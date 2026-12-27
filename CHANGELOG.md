@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-27 | UI refresh branch (unreleased)
+
+- Based on b5f10f3 in C:/workspace/setlog-ui. Combine top-level titles and actions, highlight the current tab, widen template previews and align set counts. Restyle History, search and set entry, show the start date and time in Workout options and put chart ranges below the graph. Preserve profile counts, workout logic, storage, themes and the release version.
+- Mirrored css/app.css, js/ui.js, js/sheet.js, js/workout-controls.js and js/screens/{workout,progress}.js under setlog/ and root. Updated docs/FEATURES.md, docs/TESTING.md and docs/CHANGELOG.md.
+- Node 24 ran the test script directly because npm was unavailable. All 67 passed after regenerating the unchanged theme module with LF endings. Temporary Edge mobile checks used synthetic sessions at 360 and 412 px. Checked six tabs, Duo count isolation, timer, jump list, options timestamp, Solo save, History, Progress range, picker and Muscles. No physical Android, offline upgrade, gesture suite or full restore check for this branch.
+
 ## 2.0.20 | 2026-12-27 | Magnifier tracking and highlights
 
 - Use primary touch pointer movement during inspection, retain touchmove fallback and skip duplicate positions. Disable the 150 ms muscle fill transition only while inspecting. Hold delay, zoom, lens creation, placement and confirmation unchanged. Mirrored js/map-controls.js, css/app.css, js/store.js and sw.js under setlog/ and root. Updated tests/map-controls.test.mjs, tests/duo.test.mjs, README.md, docs/FEATURES.md, docs/ARCHITECTURE.md, docs/TESTING.md and docs/CHANGELOG.md.

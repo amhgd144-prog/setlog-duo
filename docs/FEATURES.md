@@ -20,6 +20,7 @@ For the 20 additions in 2.0.1, upgrade and restore skip a new built-in when a cu
 
 | Location | Expected behavior | Reference |
 |---|---|---|
+| UI refresh branch | Main page actions sit beside the title. Tap Workout options beside the active workout name to see the date and start time. Progress bars still open the exercise list. Progress > Exercises has its range selector below the plot or empty state. | ui.js, sheet.js, workout-controls.js, screens/progress.js |
 | Workout | Solo uses one profile. Duo shows separate sets, notes, timers and completion totals within each exercise. Shared templates stay reusable. | sheet.js, editor.js, core/duo.js |
 | Jump to exercise | Tap the elapsed time with the list icon or either progress bar. Pick a card to expand and scroll to it. Counts follow each person's own sets. Skipped people are omitted. Completed exercises remain available. | sheet.js, workout-controls.js, core/duo.js |
 | Next set | A colored edge and tint mark the first unchecked row in each active exercise for each participant. Checking set 3 before set 2 keeps the cue on set 2. Unchecking set 1 brings it back to set 1. | editor.js, core/duo.js |

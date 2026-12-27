@@ -182,6 +182,7 @@ export function WorkoutSheet() {
   const workoutMenu = async () => {
     const c = await actionSheet({
       title: a.name,
+      message: [fmt.medium(a.startedAt), tr('Started {time}', { time: fmt.time(a.startedAt) })].join(' · '),
       actions: [
         { label: a.showNotes ? tr('Remove workout note') : tr('Add workout note'), value: 'note', icon: 'note' },
         { label: tr('Change start time'), value: 'time', icon: 'clock' },
@@ -208,13 +209,6 @@ export function WorkoutSheet() {
       <input class="wo-name grow" id="workout-name" value=${a.name} aria-label=${tr('Workout name')} enterkeyhint="done"
         onInput=${(e) => { a.name = e.target.value; touchActive(); }} />
       <button class="icon-btn accent" onClick=${workoutMenu} aria-label=${tr('Workout options')}><${Icon} name="more" /></button>
-    </div>
-    <div class="wo-meta">
-      ${duo
-        ? html`<${ProfileBadge} id="p1" small /><${ProfileBadge} id="p2" small />`
-        : html`<${ProfileBadge} id=${validProfileId(a.profileId)} small />`}
-      <span><${Icon} name="calendar" />${fmt.medium(a.startedAt)}</span>
-      <span class="tnum"><${Icon} name="clock" />${tr('Started {time}', { time: fmt.time(a.startedAt) })}</span>
     </div>
     ${S.draftWarning && html`<p role="alert">${S.draftWarning}</p>`}
     <${ProgressBars} a=${a} onJump=${() => jumpToExercise(a, scrollRef.current)}/>

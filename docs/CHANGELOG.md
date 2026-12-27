@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased UI branch
+
+Compact page and workout headers, wider template previews, clearer set fields and profile colors, and updated History and Progress layouts. Find the start date and time under Workout options.
+
 ## 2.0.20
 
 The muscle magnifier follows small finger movements sooner. Highlight colors switch immediately while inspecting a muscle.
