@@ -4,7 +4,9 @@ Read CHANGELOG.md before planning work. Update it with every change, including f
 
 For each completed update, run the checks below, review the diff, commit only the requested changes, and push to origin (amhgd144-prog/setlog-duo) unless the user asks to hold. Verify the remote commit and report any failed push. Never force-push or include personal exports.
 
-Read README.md and docs/FEATURES.md. Identify the requested behavior, affected modules and tests before editing. Only implement the current request. Roadmap ideas need an explicit request. Preserve all unrelated features. Treat docs/upstream/, any older docs/dev/ files and DUO-1.8.md as historical material.
+Read README.md, [the agent guide](docs/AGENT_GUIDE.md) and docs/FEATURES.md. Check the current branch, local edits and runtime version against the guide before planning. Use its feature table to find the screen, core logic and tests. Check docs/ROADMAP.md before calling something missing. When behavior or ownership changes, update the relevant guide row and retire stale roadmap items.
+
+Identify the requested behavior, affected modules and tests before editing. Only implement the current request. Roadmap ideas need an explicit request. Preserve all unrelated features. Treat docs/upstream/, any older docs/dev/ files and DUO-1.8.md as historical material.
 
 Work from setlog/ for runtime changes. The tracked root index.html, sw.js, manifest.webmanifest, js/, css/ and icons/ mirror the app for GitHub Pages. Synchronize changed runtime files in both locations and check parity before publishing. Keep prototypes outside both runtime trees. See docs/ROADMAP.md for the agreed artwork scope and approval point.
 

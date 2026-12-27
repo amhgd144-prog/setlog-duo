@@ -1,5 +1,19 @@
 # Release checks
 
+## Agent guide and prior evidence
+
+For handoffs, run `node scripts/context.mjs workout`, `node scripts/context.mjs muscles` and `node scripts/context.mjs backup`. Verify each includes [the guide](AGENT_GUIDE.md), the change history and the [roadmap](ROADMAP.md) once. Check referenced files, release labels and links against the current checkout. Keep generated exports out of Git.
+
+| Scope | Evidence | Limits |
+| --- | --- | --- |
+| Earlier desktop Edge stress checks, 2026-12-27 | Prior session reports recorded no crash in 100- and 500-workout Solo and Duo runs. With all 500 cards loaded, returning to History took a median 217 ms in Solo and 222 ms in Duo. The slowest returns were 482 and 397 ms respectively. | Historical measurements on the recovery-era UI. No committed benchmark or phone timing guarantee. |
+| Earlier recovery stress checks | Prior reports recorded four successful forced-close cases, rapid set writes, a 1,000-record JSON restore and Duo isolation. | No physical power loss or interruption in the middle of a database transaction was established. |
+| Independent review, 2026-12-28 | On 2.0.20, 2.0.21 and 2.0.22, a temporary Node check compared 1,000 synthetic workout records after JSON export and parse. Two profiles shared timestamps, with distinct loads and 500 records each. Checked per-profile chart points, excluded warm-ups, weighted vs stabilizer totals and the two newest weekly bars against current and previous seven-day totals. | Core functions in memory. Browser storage, UI speed and actual device recovery require separate checks. |
+
+When retesting, report the exact build, browser, viewport, number of saved records per profile and number of visible cards. Test a fresh entry to History and a return after expanding the list separately. On a phone, also check installed updates, launch and navigation colors, background timer alerts, touch tracking and offline reopening. A desktop check cannot establish native phone frame rate.
+
+## Running the suite
+
 From the repository root run `npm test`. If npm is unavailable, run the same package script directly with `node --test tests/*.test.mjs` on Node 22+. No installation is required. Report which command ran. For documentation-only changes, check links, handoff output and version references. Browser checks below apply to affected app behavior.
 
 For release parity compare `setlog/index.html`, `setlog/sw.js`, `setlog/manifest.webmanifest` and the contents of `setlog/js/`, `setlog/css/` and `setlog/icons/` with their root counterparts. Check added and removed assets too. The two README files serve different audiences.

@@ -2,6 +2,8 @@
 
 For exercise selection and workout navigation, see the [implementation guide](WORKOUT_UI.md).
 
+See the [agent guide](AGENT_GUIDE.md) for code, tests and differences between releases. The [roadmap](ROADMAP.md) tracks decisions and remaining questions.
+
 Profile > Settings > Theme controls the page. Auto follows the device. The installed app uses a dark launch background and requests a matching Android navigation bar for all themes. Before CSS loads, index.html allows the browser to use the device color scheme. The selected page theme still takes effect once loaded. The browser and Android control the final color and when an existing installation refreshes it.
 
 The muscle map and list cover 30 groups. Quadratus lumborum is a deep muscle shown approximately on the lower back. Use Exercises → More options → Show hidden exercises to review retired entries. Hiding keeps their workout records and IDs intact.
@@ -22,7 +24,7 @@ For the 20 additions in 2.0.1, upgrade and restore skip a new built-in when a cu
 
 | Location | Expected behavior | Reference |
 |---|---|---|
-| UI refresh branch | Main page actions sit beside the title. Tap Workout options beside the active workout name to see the date and start time. Progress bars still open the exercise list. Progress > Exercises has its range selector below the plot or empty state. | ui.js, sheet.js, workout-controls.js, screens/progress.js |
+| Mobile layout from 2.0.21 | Main page actions sit beside the title. Tap Workout options beside the active workout name to see the date and start time. Progress bars still open the exercise list. Progress > Exercises has its range selector below the plot or empty state. | ui.js, sheet.js, workout-controls.js, screens/progress.js |
 | Workout | Solo uses one profile. Duo shows separate sets, notes, timers and completion totals within each exercise. Shared templates stay reusable. | sheet.js, editor.js, core/duo.js |
 | Jump to exercise | Tap the elapsed time or a progress bar. All shows every card. Remaining shows cards with at least one unfinished participant, including an empty lane. A fully skipped card stays in All. The list and folded cards show each participant's progress with a check when all their sets are complete. Select a row to expand that exact card, even if an exercise repeats. | sheet.js, workout-controls.js, core/duo.js |
 | Next set | A colored edge and tint mark the first unchecked row in each active exercise for each participant. Checking set 3 before set 2 keeps the cue on set 2. Unchecking set 1 brings it back to set 1. | editor.js, core/duo.js |
@@ -40,6 +42,10 @@ For the 20 additions in 2.0.1, upgrade and restore skip a new built-in when a cu
 | Progress → Muscles | Choose person, period and counting method. Preview a muscle from the map or ranked list and confirm Details for totals, six weekly bars, contributors and sessions. Tap a history row for the workout. | screens/muscles.js |
 | Exercises → Create or Edit | Choose logging category including Weight + Time. Select a role, tap a region or list item and confirm the proposed change. Confirm Remove to clear an existing role. Changes reclassify both profiles’ history. | pickers.js |
 | History | Log a past session or edit existing sets, notes and dates. Linked Duo timing can be changed together. | screens/history.js |
-| Profile and Measure | Profile-specific settings, records, measurements, JSON restore and CSV interchange. Discarding an active workout requires confirmation. | screens/profile.js, screens/measure.js, io.js, sheet.js |
+| Profile and Measure | Profile-specific records and measurements, shared app settings, JSON restore and CSV interchange. Discarding an active workout requires confirmation. | screens/profile.js, screens/measure.js, io.js, sheet.js |
 
-See DUO-1.8.md for precise import and timestamp behavior.
+## Profile and file boundaries
+
+Names, colors, measurements, records and workout histories belong to individual profiles. Settings such as units, weekly goal and theme apply across the app. Templates, exercise definitions and pinned notes are shared. A note written in a workout lane belongs to that person's session.
+
+JSON backup includes both profiles and shared data. Restore validates the file and asks before replacing data. An in-progress workout uses local recovery and is excluded from JSON export. Strong CSV can export one profile, or both with a Profile column. Import a combined file once per person with matching, distinct names. See [data model](DATA_MODEL.md) and [release checks](TESTING.md) for precision and compatibility.

@@ -1,4 +1,6 @@
-# Development handoff
+# Product decisions and open questions
+
+Check the [agent guide](AGENT_GUIDE.md) for the implementation and the [change history](../CHANGELOG.md) for evidence. Discussion here does not authorize implementation.
 
 ## Muscle artwork completed in 2.0.3
 
@@ -6,10 +8,22 @@ The approved Study 06 is integrated in Progress and the exercise editor. Both, F
 
 Hover, hold-and-slide identification, zoom and pan shipped in 2.0.4.
 
-## Deferred
+## Already available
 
-Keep automatic assignment, bulk editing and alias suggestions out of the artwork task.
+- Add, remove, replace or skip for one Duo participant and restore via Add back. An exercise need not have two active participants.
+- Copy last set and elapsed rest arrived in 2.0.7. Earlier live changes compare against Previous. Last time compares prior sessions. These are three separate actions.
+- Completed cards move down. Progress bars and the elapsed clock open the jump list. Finish offers a choice for eligible unchecked input. Empty planned rows are a different case.
+- Muscle totals, period changes, training days, last trained and six weekly bars use the selected counting method. Map taps and touch releases require confirmation in Progress and both exercise forms.
+- Search recognizes abbreviations. The built-in catalog has reviewed muscle assignments. Custom exercises can be mapped manually. Optional RPE already exists for eligible set types.
 
-Ideas pending a separate request include copying the last current-session set, optional RIR, and set-to-set performance comparisons. A comparison needs rules for different loads, rest, warm-ups, drops and timed entries before it is meaningful.
+## Discussed, outside the reviewed implementation
 
-Leave out bulk changes to remaining sets, automatic equipment memory, mandatory effort prompts, server sync and extra translations. Keep the shared phone usable offline.
+- A second muscle view with individual target ranges or recovery recommendations. The current view measures logged activity. No personalized thresholds were agreed.
+- Automatic muscle suggestions for custom names, copying mappings between exercises and bulk assignment. Search aliases and upgrade deduplication serve different purposes.
+- A separate RIR field, comparisons between consecutive sets within a session adjusted for effort or rest, and a reminder for completely untouched planned exercises.
+- A manual Check for updates control. The app already checks when it returns to the foreground and can offer Update. A new app bundle and an installed Android icon or system color can refresh at different times.
+- History virtualization for very large logs. The current list expands in batches. Earlier desktop stress results are recorded in [testing](TESTING.md).
+
+## Design constraints
+
+Keep logging simple and usable one-handed on a shared phone. Preserve direct typing alongside gestures. Leave out bulk changes to remaining sets, automatic equipment memory, mandatory effort prompts, server sync and additional translation work. Keep mockups separate from runtime changes and verify the actual checkout before describing a design as implemented.

@@ -3,13 +3,14 @@ import { readFileSync } from 'node:fs';
 const scopes = {
   ui: [],
   muscles: ['core/muscles', 'core/targets', 'anatomy', 'anatomy-paths', 'map-controls', 'screens/muscles', 'pickers', 'core/catalog'],
-  workout: ['workout-controls', 'editor', 'sheet', 'pickers', 'core/catalog', 'core/drafts', 'core/duo'],
-  backup: ['io', 'core/backup', 'core/duo', 'core/csv', 'db'],
+  workout: ['workout-controls', 'editor', 'sheet', 'pickers', 'core/catalog', 'core/drafts', 'core/duo', 'core/sessions', 'core/recovery'],
+  backup: ['io', 'core/backup', 'core/duo', 'core/csv', 'core/recovery', 'db'],
 };
 const scope = process.argv[2];
 if (!Object.hasOwn(scopes, scope)) throw Error('Choose ' + Object.keys(scopes).join(', '));
 const files = scope === 'ui' ? ['docs/WORKOUT_UI.md'] : [
   'AGENTS.md',
+  'docs/AGENT_GUIDE.md',
   'CHANGELOG.md',
   'README.md',
   'docs/FEATURES.md',
@@ -17,7 +18,7 @@ const files = scope === 'ui' ? ['docs/WORKOUT_UI.md'] : [
   'docs/DATA_MODEL.md',
   'docs/CALCULATIONS.md',
   'docs/TESTING.md',
-  ...(scope === 'muscles' ? ['docs/ROADMAP.md'] : []),
+  'docs/ROADMAP.md',
   ...scopes[scope].map((x) => 'setlog/js/' + x + '.js'),
 ];
 for (const path of files) {

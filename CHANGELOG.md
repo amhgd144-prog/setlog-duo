@@ -4,6 +4,13 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-28 | Local agent guide and code audit
+
+- Added [the agent guide](docs/AGENT_GUIDE.md) and linked it from AGENTS.md, README.md and docs/FEATURES.md. It maps six tabs to code and regression checks, distinguishes per-person data from shared settings, and records the separate UI work. Updated docs/ROADMAP.md, docs/CALCULATIONS.md and docs/TESTING.md with decisions, the relative heat scale and previous stress results. Corrected the status of 2.0.5–2.0.9 and the workflows below. No app or release version change.
+- Updated scripts/context.mjs to include the guide and roadmap in the three source exports, plus relevant lookup and recovery logic. Added tests/agent-guide.test.mjs for referenced modules, suites and export coverage.
+- Verified on 2.0.22 at `25e5388` in a separate documentation worktree. Node 24 ran the package test command directly because npm was unavailable. All 79 tests passed there and 69 passed in the older 2.0.20 folder. Checked local links, context exports, both runtime trees, the service worker import graph and a synthetic 1,000-workout JSON round trip with 500 per profile. The data and mirror checks covered 2.0.20, 2.0.21 and 2.0.22. Applied only the guide changes to the older folder.
+- The local browser probe timed out. No new browser, installed update, physical phone, forced closure or power-loss result is claimed. Prior browser measurements are labeled separately. Publication held by request.
+
 ## 2.0.22 | 2026-12-28 | Review exercise selections and find unfinished cards
 
 - Exercises and Add exercises share result counts, logging formats, filter reset and search. Equipment abbreviations avoid substring false matches. Review shows selection order across filters, allows removal and leaves the draft untouched until Add. Individual selections use the intended person's recent history and counts.
@@ -86,9 +93,9 @@ Start with `git status --short` and `git log -5 --oneline`. A version in a file 
 - tests/workout-ui.test.mjs covers first gaps, skipped and unequal lanes, Solo p2, missing rows and single-session comparison. tests/duo.test.mjs pins 2.0.10. All 63 tests passed with Node 24 directly (npm unavailable). Both runtime trees matched. Temporary Edge harness outside the repository verified Solo p2 light and Duo dark at 360 and 412 CSS pixels with synthetic data, including jump, expansion, skipped counts, cue advancement, separate notes, a missing row and fifth-session selection. Also checked a long clock and date swap in Solo at 360. Physical touch, offline upgrade and the full manual matrix remain unverified.
 - Local handoff: release checkout C:/workspace/setlog209release based on 04db600. C:/Setlog has the same update on top of older uncommitted work at e48beb0. Do not stage that whole folder. Check the release checkout and origin before publishing. GitHub DNS lookup failed during development.
 
-## Working folder observed on 2026-12-27
+## Committed updates from 2.0.5 to 2.0.9
 
-The following changes were outside the last reviewed commit, `e48beb0`. Check Git before relying on them in a fresh checkout. Move entries into committed history as their patches land.
+These changes were originally recorded in a working folder at `e48beb0`. The later release history confirms 2.0.5 at `7982ce7`, 2.0.6 at `e2e414d`, 2.0.7 at `49e74c8`, 2.0.8 at `7d140d8` and 2.0.9 at `c8dbf6d`. The documentation handoff was committed at `85b2c8a`.
 
 | Version | What changed | Implementation and regression coverage |
 | --- | --- | --- |
@@ -98,7 +105,7 @@ The following changes were outside the last reviewed commit, `e48beb0`. Check Gi
 | 2.0.6 | After 850 ms, fold and move a card below unfinished exercises when every participating person finishes. Reopening a set restores relative order. Manual folding, template order and saved order stay independent. | `core/duo.js`, `workout-controls.js`, `editor.js`, `tests/exercise-order.test.mjs` |
 | 2.0.5 | Compare valid entries against that person's Previous row. Show load change first, otherwise reps or time. Match normal with normal and failure with failure. Exclude warm-ups, drops, cardio and unmatched sets. Added a README quick start. | `core/drafts.js`, `editor.js`, `tests/live-change.test.mjs` |
 
-Other local changes at review included Pages deployment from `setlog/`, Node 22 test workflows under `.github/workflows/` and removal of the old CLAUDE file, developer notes and screenshots. Workflow execution was unverified.
+Commit `04db600` added deployment from `setlog/` and Node 22 tests under `.github/workflows/`. The old CLAUDE file was removed at `7982ce7`. Deletions of older developer notes and screenshots seen in a separate local copy were absent from the reviewed 2.0.21 commit.
 
 ## Committed app and maintenance history
 

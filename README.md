@@ -28,7 +28,7 @@ For desktop testing run `node scripts/preview.mjs` and visit http://localhost:80
 
 The static app lives in `setlog/`. No build step is needed. See [LICENSE](LICENSE).
 
-Start with AGENTS.md and docs/FEATURES.md. Read docs/ARCHITECTURE.md for module ownership, docs/DATA_MODEL.md for compatibility and docs/CALCULATIONS.md for scoring. See docs/TESTING.md, docs/CHANGELOG.md and docs/ROADMAP.md. DUO-1.8.md covers the prior release. docs/upstream/ contains historical reference material only.
+Start with [AGENTS.md](AGENTS.md) and the [agent guide](docs/AGENT_GUIDE.md) to find a feature, its code and tests. Check [current behavior](docs/FEATURES.md) and [open questions](docs/ROADMAP.md) before planning. See [architecture](docs/ARCHITECTURE.md), [data compatibility](docs/DATA_MODEL.md), [calculations](docs/CALCULATIONS.md), [testing](docs/TESTING.md) and [release notes](docs/CHANGELOG.md). DUO-1.8.md and docs/upstream/ are historical references.
 
 ## Starting a new session
 
