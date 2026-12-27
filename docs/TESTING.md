@@ -40,3 +40,7 @@ Use synthetic Solo p2 and Duo workouts at 360 and 412 CSS pixels. Check light an
 ## Progress muscle previews
 
 Check that Both has no picker. Across the four regions Front has 20 unique names and Back has 19. Check the longest arm names and all seven front leg buttons at 360 and 412 CSS pixels. No inner scrolling or page jump should occur when tapping a name. Hover or hold a long name at 100% and 400%. Verify the label fits and both sides highlight. Pan away and tap a name to restore fit. Inspect a different muscle, release to return to the pinned highlight, then clear it. Verify the preview count matches the ranked list and Details opens the highlighted muscle with the selected person, period and count. Switch regions and views and confirm preview resets. Repeat in the editor to verify only its assignment list appears.
+
+## Progress zoom bounds
+
+At 360 and 412 CSS pixels, record the Front frame width, stage height and region tab position at 100%. At 400% use elementFromPoint to find a selectable muscle on each side beyond the original frame but within the stage. Verify both open the correct details, the stage height and tab position stay fixed and the figure cannot cover the tabs. Reset to the original fit and repeat on Back.

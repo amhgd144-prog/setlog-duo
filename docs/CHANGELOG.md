@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.15
+
+Zoomed Front and Back figures in Progress use the full width of the existing map panel without moving the muscle picker.
+
 ## 2.0.14
 
 Front and Back now group muscle names by body region in a two-column grid. Tap a name to preview its activity and use Details to open its statistics.

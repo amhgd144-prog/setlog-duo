@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2.0.15 | 2026-12-27 | Progress zoom clipping
+
+- Moved clipping from the narrow fitted figure to the existing full-width stage in Progress Front and Back. Kept fit, panel height, picker, zoom math, Both and editor unchanged.
+- Mirrored setlog/css/app.css, js/store.js and sw.js at root. Updated tests/duo.test.mjs, README.md, docs/FEATURES.md, docs/ARCHITECTURE.md, docs/TESTING.md and docs/CHANGELOG.md.
+- Temporary Edge component regression at 360 and 412 CSS pixels across five theme settings verified 400% hit testing and selection on both sides outside the prior frame, panel and picker stability, clipping below the figure and zoom reset. Node 24 direct tests used because npm is unavailable. Physical pinch and offline upgrade unverified. Release checkout C:/workspace/setlog209release based on 7511dfb.
+
 ## 2.0.14 | 2026-12-27 | Progress muscle picker
 
 - Replaced the nested Front/Back list with four region tabs and a two-column grid. Removed automatic page scrolling. Tap to fit and highlight, then use a shared set-count summary and Details button. Both, the ranked list, assignment editor and saved data are unchanged.
