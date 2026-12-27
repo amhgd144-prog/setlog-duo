@@ -8,7 +8,7 @@ Exercises → pickers.js → screens/muscles.js → anatomy.js. The SVG and list
 
 ## Shared muscle map
 
-`screens/progress.js` opens `Muscles` in `screens/muscles.js`. The exercise editor in `pickers.js` uses `MusclePicker` from the same module. Both pass color and selection callbacks to `Body` in `anatomy.js`. It mirrors SVG paths, uses `data-muscle` on clickable regions and leaves decorative contours transparent to pointer events. A group may have several paths. Both sides use the same key. Each mounted view attaches map-controls.js to its frame for identification and zoom. The controls consume inspection and drag gestures before they reach the tap handlers. Changing views disposes the controls and resets the camera.
+`screens/progress.js` opens `Muscles` in `screens/muscles.js`. The exercise editor in `pickers.js` uses `MusclePicker` from the same module. Both pass color and choice controls to `Body` in `anatomy.js`. It mirrors SVG paths, uses `data-muscle` on clickable regions and leaves decorative contours transparent to pointer events. A group may have several paths. Both sides use the same key. Each mounted view attaches map-controls.js to its frame for identification and zoom. The controls consume inspection and drag gestures before they reach the tap handlers. Changing views disposes the controls and resets the camera.
 
 Keep `core/muscles.js` group IDs stable across paths, list controls, `core/targets.js` and backup validation. `anatomy-paths.js` holds the local SVG geometry. Each Body owns its Both, Front or Back view. The paired view is capped at 540px and a single figure at the smaller of 78vh and 820px. See `../css/app.css` for `.anatomy` and the shared `--map-*` theme colors. See `tests/muscles.test.mjs` for group coverage, scoring and catalog tests. Browser checks cover rendering.
 
@@ -25,10 +25,14 @@ io.js handles file operations. core/backup.js validates JSON before replacement.
 
 ## Muscle previews (2.0.11)
 
-Only screens/muscles.js in Progress passes browse to Body. In anatomy.js the keyed MapView owns preview and hover. core/muscles.js visibleMuscles filters the group catalog by anatomy-paths.js parts, deduplicating mirrored regions. In 2.0.14 muscleRegions in core/muscles.js partitions these IDs into four display groups. MapView owns the active region. Name buttons reset zoom and pin a preview without scrolling. The summary reuses the ranked count callback. Its single Details button invokes select for the pinned ID. Changing region clears the pin. Keep the region coverage test in tests/map-controls.test.mjs current when adding muscles. The editor uses the default browse=false.
+Only screens/muscles.js in Progress passes browse to Body. In anatomy.js the keyed MapView owns hover. core/muscles.js visibleMuscles filters the group catalog by anatomy-paths.js parts, deduplicating mirrored regions. In 2.0.14 muscleRegions in core/muscles.js partitions these IDs into four display groups. MapView owns the active region. Name buttons reset zoom and pin a preview without scrolling. The summary reuses the ranked count callback. Its single Details button invokes select for the pinned ID. Changing region clears the pin. Keep the region coverage test in tests/map-controls.test.mjs current when adding muscles. The editor uses the default browse=false.
 
 map-controls.js reports the temporary ID and positions the label opposite the pointer. Keep .map-stage positioned and .map-frame static in css/app.css so the absolute label can use the full stage width outside the narrow frame's overflow clip. In Progress and the exercise editor, .map-stage clips the transformed SVG at the panel edges. The narrower .map-frame.single retains the fitted dimensions for gesture math and allows visible overflow. The SVG alone transforms. No preview state is stored.
 
 ## Touch magnifier (2.0.16)
 
 map-controls.js creates a pointer-transparent temporary SVG copy on document.body during inspection only. The inverse screen matrix locates the contact point after zoom and pan. The copy uses a 2.5x viewBox with a centered ring. lensBounds constrains it to the visual viewport with an 8px inset, prefers the roomier side and uses vertical space near center. The initial 56px gap may narrow to 44px before switching. Touch end, cancel, pinch and disposal remove the overlay. Mouse hover retains the existing label. No data or assets are added.
+
+## Muscle confirmation (2.0.18)
+
+Each Muscles or MusclePicker screen in screens/muscles.js calls useMuscleChoice in anatomy.js once. Figure taps, grid names, text rows and map-controls.js inspection releases offer a pending key. Only the matching source renders the confirmation bar. Its action is the only caller of the details or role callback. Use the last ID shown under the lens, including null for a gap. Pinch, drag and touchcancel never offer a choice. View, region, profile or editor role changes clear pending choices. No draft or storage changes occur during preview.

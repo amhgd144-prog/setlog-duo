@@ -1002,8 +1002,13 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 0.85; 
 .region-grid button[aria-pressed="true"] {background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent-text)}
 .region-summary {display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);min-height:54px;padding-top:6px;font-size:15px;overflow-wrap:anywhere}
 .region-summary>small {margin-inline:auto;text-align:center}
-.region-summary .btn {flex:none}
-.region-summary div small {margin:0}
+.muscle-confirm {display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:var(--accent-soft);font-size:14px}
+.muscle-confirm>div {flex:1 1 95px;overflow-wrap:anywhere}
+.muscle-confirm.assignment>div {flex-basis:100%}
+.muscle-confirm.assignment .btn {margin-left:auto}
+.muscle-confirm small {display:block;margin:0}
+.muscle-confirm .btn {flex:none;font-size:14px;min-height:40px}
+.muscle-cancel {color:var(--accent-text);font-weight:600;min-height:40px;padding:0 4px}
 @media (max-height:760px) {
   .browsing .map-frame.single {max-width:max(116px,17.5dvh)}
   .region-grid {gap:4px;padding:6px 0}

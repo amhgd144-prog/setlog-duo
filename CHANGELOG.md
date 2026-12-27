@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2.0.18 | 2026-12-27 | Confirm muscle selections
+
+- Quick taps and inspection releases preview a muscle. Progress requires Details and the exercise editor requires an explicit add, change or remove action. Text lists share the pending choice. Cancel or an empty inspection release clears it. Mouse hover stays temporary.
+- Mirrored js/anatomy.js, js/map-controls.js, js/screens/muscles.js, css/app.css, js/store.js and sw.js under setlog/ and root. Updated tests/map-controls.test.mjs, tests/duo.test.mjs, README.md, docs/FEATURES.md, docs/ARCHITECTURE.md, docs/TESTING.md and docs/CHANGELOG.md.
+- All 67 tests passed on Node 24 directly (npm unavailable). Temporary Edge checks at 360 and 412 CSS pixels exercised Muscles and MusclePicker, synthetic taps and holds across all views at 100% and 400%, cancel, replacement, role changes, lists and navigation stack. Physical Android gestures, complete exercise save and offline update remain unverified. Release checkout C:/workspace/setlog209release based on b9320c8.
+
 ## 2.0.17 | 2026-12-27 | Larger touch magnifier
 
 - Increased the lens from 184 by 154 to 216 by 182 CSS pixels with a 52px caption. Kept 2.5x magnification and adaptive placement. Mirrored js/map-controls.js, css/app.css, js/store.js and sw.js in setlog/ and root. Updated tests/map-controls.test.mjs, tests/duo.test.mjs, README.md, docs/FEATURES.md, docs/TESTING.md and docs/CHANGELOG.md.

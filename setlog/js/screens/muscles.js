@@ -1,6 +1,6 @@
 import { html, useState } from '../lib.js';
 import { groups, roles, muscleTrends } from '../core/muscles.js';
-import { Body } from '../anatomy.js';
+import { Body, useMuscleChoice } from '../anatomy.js';
 import { S, useStore, workoutsFor, profileLabel } from '../store.js';
 import { push, Seg, Screen } from '../ui.js';
 import { setText } from '../format.js';
@@ -11,6 +11,14 @@ const colors = ['var(--map-primary)', 'var(--map-secondary)', 'var(--map-stabili
 const keys = Object.keys(groups);
 export function MusclePicker({ map, change }) {
   const [role, setRole] = useState(0);
+  const choice = useMuscleChoice(toggle, k => {
+    const verb = map[k] === role ? 'Remove' : map[k] == null ? 'Add as' : 'Change to';
+    return verb + ' ' + roles[role];
+  });
+  function chooseRole(i) {
+    choice.clear();
+    setRole(i);
+  }
   function toggle(k) {
     const next = { ...map };
     if (next[k] === role) delete next[k];
@@ -22,13 +30,13 @@ export function MusclePicker({ map, change }) {
     <${Seg}
       options=${roles.map((label, value) => ({ label, value }))}
       value=${role}
-      onChange=${setRole}
+      onChange=${chooseRole}
     />
-    <${Body} color=${(k) => colors[map[k]] || palette[0]} select=${toggle} />
-    <small>Choose a role and tap a muscle. Tap again to clear.</small>
+    <${Body} color=${(k) => colors[map[k]] || palette[0]} choice=${choice} />
+    <small>Choose a role, preview a muscle, then confirm the change.</small>
     ${roles.map(
       (name, i) =>
-        html`<button class="mrow" onClick=${() => setRole(i)}>
+        html`<button class="mrow" onClick=${() => chooseRole(i)}>
           <b><i style=${{ background: colors[i] }} />${name}</b
           ><span
             >${
@@ -42,7 +50,7 @@ export function MusclePicker({ map, change }) {
     )}
     <details>
       <summary>Select muscles from list</summary>
-      ${keys.map((k) => html`<button class="mrow" onClick=${() => toggle(k)}>${groups[k]}<strong>${roles[map[k]] || '+'}</strong></button>`)}
+      ${keys.map((k) => html`<button class="mrow" onClick=${() => choice.offer(k, 'list')}>${groups[k]}<strong>${roles[map[k]] || '+'}</strong></button>${choice.bar('list', k)}`)}
     </details>
     <small>Changes apply to past sessions for both profiles.</small>
   </section>`;
@@ -71,11 +79,12 @@ export function Muscles() {
   const max = Math.max(1, number(sorted[0]));
   const color = (k) => palette[Math.ceil((number(k) * 5) / max)];
   const select = (k) => push('muscle', { k, pid, days, factor, metric });
+  const choice = useMuscleChoice(select, () => 'Details', number);
   return html`<div class="mus">
     <${Seg}
       options=${['p1', 'p2'].map((value) => ({ label: profileLabel(value), value }))}
       value=${pid}
-      onChange=${user}
+      onChange=${id => { choice.clear(); user(id); }}
     />
     <div class="row">
       <select aria-label="Set type" class="select" onChange=${(e) => choose(e.target.value)}>
@@ -86,7 +95,7 @@ export function Muscles() {
       </select>
     </div>
     <section class="plot muscle-plot">
-      <${Body} browse count=${number} color=${color} select=${select} />
+      <${Body} browse choice=${choice} color=${color} />
       <div class="mlegend">
         0 ${palette.map((c) => html`<i style=${{ background: c }} />`)} ${number(sorted[0])} sets
       </div>
@@ -115,12 +124,12 @@ export function Muscles() {
       <div><small>${periodLabel(days)}</small></div>
       ${sorted.map(
         (k) =>
-          html`<button class="mrow muscle-trend" onClick=${() => select(k)}>
+          html`<button class="mrow muscle-trend" onClick=${() => choice.offer(k, 'list')}>
             <span><i style=${{ background: color(k) }} />${groups[k]}
               <small>${frequency(result[k])} · ${result[k].last == null ? 'Never logged' : 'Last trained ' + relDayLower(result[k].last)}</small>
             </span>
             <span class="tnum"><b>${number(k)} ›</b><small>${comparison(result[k])}</small></span>
-          </button>`,
+          </button>${choice.bar('list', k)}`,
       )}
     </section>
   </div>`;

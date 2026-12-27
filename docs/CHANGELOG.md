@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.18
+
+Tap a muscle or release the magnifier to preview your choice. Confirm Details in Progress or confirm the proposed role change in Create and Edit. Cancel dismisses the preview.
+
 ## 2.0.17
 
 The touch magnifier shows more of the surrounding muscles at the same 2.5x zoom.

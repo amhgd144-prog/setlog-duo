@@ -21,23 +21,46 @@ function Figure({ view, x, color, select, highlight }) {
   </g>`;
 }
 
-function MapView({ view, color, select, browse, count }) {
+// A screen shares one pending choice across the figure, grid and text list.
+export function useMuscleChoice(commit, action, count) {
+  const [pending, setPending] = useState(null);
+  const key = pending?.key;
+  const clear = () => setPending(null);
+  const offer = (id, source = 'map') => setPending(id ? { key: id, source } : null);
+  function bar(source, row) {
+    if (!key || pending.source !== source || (row && row !== key)) return null;
+    const total = count?.(key);
+    return html`<div class=${count ? 'muscle-confirm' : 'muscle-confirm assignment'} aria-live="polite">
+      <div><strong>${groups[key]}</strong>
+        ${count && html`<small>${total} ${total === 1 ? 'set' : 'sets'}</small>`}
+      </div>
+      <button type="button" class="muscle-cancel" onClick=${clear}>Cancel</button>
+      <button type="button" class="btn btn-primary btn-sm" onClick=${() => {
+        clear();
+        commit(key);
+      }}>${action(key)}</button>
+    </div>`;
+  }
+  return { key, offer, clear, bar };
+}
+
+function MapView({ view, color, choice, browse }) {
   const frame = useRef(null);
   const controls = useRef(null);
   const [zoom, setZoom] = useState(1);
   const [hover, identify] = useState(null);
-  const [preview, pin] = useState(null);
+  const { key: preview, offer, clear, bar } = choice;
   const highlight = hover || preview;
   const showList = browse && view !== 'Both';
   const [region, setRegion] = useState(0);
   const sections = showList ? muscleRegions(figures[view].parts) : [];
   function previewMuscle(key) {
-    if (key === preview) return pin(null);
+    if (key === preview) return clear();
     controls.current.zoom(1);
-    pin(key);
+    offer(key, 'grid');
   }
   useLayoutEffect(() => {
-    controls.current = mapControls(frame.current, groups, setZoom, identify);
+    controls.current = mapControls(frame.current, groups, setZoom, identify, offer);
     return () => controls.current.dispose();
   }, []);
   const both = view === 'Both';
@@ -55,17 +78,18 @@ function MapView({ view, color, select, browse, count }) {
       aria-label=${(both ? 'Front and back' : view) + ' muscle map'}
       fill="var(--map-body)" stroke="var(--surface)" stroke-linejoin="round" stroke-width="4">
       ${visible.map((name, index) => html`
-        <${Figure} key=${name} view=${name} highlight=${highlight} x=${280 + index * 560} color=${color} select=${select} />
+        <${Figure} key=${name} view=${name} highlight=${highlight} x=${280 + index * 560} color=${color} select=${offer} />
       `)}
     </svg>
     <span class="map-label" role="status" hidden></span>
     </div>
     </div>
+    ${bar('map')}
     ${showList && html`<div class="muscle-browser">
       <div class="region-tabs" role="group" aria-label="Body region">
         ${sections.map(({ label }, i) => html`
           <button aria-pressed=${region === i} onClick=${() => {
-            if (i !== region) { setRegion(i); pin(null); }
+            if (i !== region) { setRegion(i); clear(); }
           }}>${label}</button>`)}
       </div>
       <div class="region-grid" role="group" aria-label=${view + ' ' + sections[region].label}>
@@ -74,20 +98,15 @@ function MapView({ view, color, select, browse, count }) {
             <i style=${{ background: color(key) }}></i><span>${groups[key]}</span>
           </button>`)}
       </div>
-      <div class="region-summary" aria-live="polite">
-        ${preview ? html`<div><strong>${groups[preview]}</strong>
-          <small>${count(preview)} ${count(preview) === 1 ? 'set' : 'sets'}</small></div>
-          <button class="btn btn-primary btn-sm" onClick=${() => select(preview)}>Details</button>`
-          : html`<small>Tap a name to highlight it on the map</small>`}
-      </div>
+      ${bar('grid') || (!preview && html`<div class="region-summary"><small>Tap a name to highlight it on the map</small></div>`)}
     </div>`}
   </div>`;
 }
 
-export function Body({ color, select, count, browse = false }) {
+export function Body({ color, choice, browse = false }) {
   const [view, setView] = useState('Both');
   return html`<div class="anatomy">
-    <${Seg} options=${views} value=${view} onChange=${setView} />
-    <${MapView} browse=${browse} count=${count} key=${view} view=${view} color=${color} select=${select} />
+    <${Seg} options=${views} value=${view} onChange=${v => { choice.clear(); setView(v); }} />
+    <${MapView} browse=${browse} choice=${choice} key=${view} view=${view} color=${color} />
   </div>`;
 }

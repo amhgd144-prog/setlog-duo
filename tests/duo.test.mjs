@@ -358,7 +358,7 @@ test('service worker caches core/duo.js, matches APP_VERSION, and keeps core/duo
   const store = read(path.join(APP, 'js/store.js'));
   const swVer = /const VERSION = 'setlog-v([^']+)';/.exec(sw)?.[1];
   const appVer = /export const APP_VERSION = '([^']+)';/.exec(store)?.[1];
-  assert.equal(swVer, '2.0.17');
+  assert.equal(swVer, '2.0.18');
   assert.equal(swVer, appVer);
   assert.ok(sw.includes("'./js/core/duo.js'"));
   const duoSrc = stripComments(read(path.join(APP, 'js/core/duo.js')));

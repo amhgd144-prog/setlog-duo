@@ -75,7 +75,7 @@ function createLens(svg) {
 }
 
 // A tap belongs to the app. Inspection, pinch and drag consume the gesture.
-export function mapControls(frame, names, onZoom, onIdentify = () => {}, makeLens = createLens) {
+export function mapControls(frame, names, onZoom, onIdentify = () => {}, onRelease, makeLens = createLens) {
   const svg = frame.querySelector('svg');
   const label = frame.querySelector('.map-label');
   const controller = new AbortController();
@@ -179,7 +179,11 @@ export function mapControls(frame, names, onZoom, onIdentify = () => {}, makeLen
   }, false);
   listen('touchend', (e) => {
     if (suppress && e.cancelable) e.preventDefault();
-    if (!e.touches.length) end();
+    if (!e.touches.length) {
+      // Keep the last target shown in the lens. Finger lift can jitter.
+      if (mode === 'inspect') onRelease(active);
+      end();
+    }
   }, false);
   listen('touchcancel', end);
   listen('contextmenu', (e) => e.preventDefault(), false);

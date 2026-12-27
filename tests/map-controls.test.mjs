@@ -27,8 +27,9 @@ test('hold and slide consumes release, a subsequent tap works and a swipe stays 
       }) };
     },
   };
+  const previews = [];
   let highlight, magnified;
-  const controls = mapControls(frame, { chest: 'Chest', lats: 'Lats' }, () => {}, key => { highlight = key; }, () => ({
+  const controls = mapControls(frame, { chest: 'Chest', lats: 'Lats' }, () => {}, key => { highlight = key; }, key => previews.push(key), () => ({
     update(point, key) { magnified = key; },
     remove() { magnified = null; },
   }));
@@ -51,7 +52,9 @@ test('hold and slide consumes release, a subsequent tap works and a swipe stays 
   assert.equal(send('touchmove', 170), false);
   assert.equal(magnified, 'lats');
   assert.equal(highlight, 'lats');
+  assert.deepEqual(previews, []);
   assert.equal(send('touchend'), false);
+  assert.deepEqual(previews, ['lats']);
   assert.equal(magnified, null);
   assert.equal(label.hidden, true);
   send('touchstart', 50);
@@ -59,6 +62,17 @@ test('hold and slide consumes release, a subsequent tap works and a swipe stays 
   send('touchstart', 50);
   assert.equal(send('touchmove', 140), true);
   send('touchcancel');
+  assert.deepEqual(previews, ['lats']);
+  send('touchstart', 50);
+  await new Promise(resolve => setTimeout(resolve, 410));
+  send('touchcancel');
+  assert.deepEqual(previews, ['lats']);
+  send('touchstart', 50);
+  await new Promise(resolve => setTimeout(resolve, 410));
+  frame.ownerDocument.elementFromPoint = () => null;
+  send('touchmove', 200);
+  send('touchend');
+  assert.deepEqual(previews, ['lats', null]);
   controls.dispose();
 });
 
