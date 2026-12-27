@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased UI branch
+## 2.0.21
 
 Compact page and workout headers, wider template previews, clearer set fields and profile colors, and updated History and Progress layouts. Find the start date and time under Workout options.
 

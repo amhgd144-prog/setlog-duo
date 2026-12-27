@@ -4,7 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
-## 2026-12-27 | UI refresh branch (unreleased)
+## 2.0.21 | 2026-12-27 | Mobile UI refresh
+
+- Prepared for manual publication from ui/refresh. Updated APP_VERSION and the offline cache version in js/store.js and sw.js in both runtime trees, plus README.md, tests/duo.test.mjs and docs/CHANGELOG.md. The original UI is tagged pre-ui-2.0.20 locally.
+- Verification covers the Node suite and runtime mirror parity. GitHub Pages deployment and the installed Android update remain unverified.
+
+### UI work on 2026-12-27
 
 - Based on b5f10f3 in C:/workspace/setlog-ui. Combine top-level titles and actions, highlight the current tab, widen template previews and align set counts. Restyle History, search and set entry, show the start date and time in Workout options and put chart ranges below the graph. Preserve profile counts, workout logic, storage, themes and the release version.
 - Mirrored css/app.css, js/ui.js, js/sheet.js, js/workout-controls.js and js/screens/{workout,progress}.js under setlog/ and root. Updated docs/FEATURES.md, docs/TESTING.md and docs/CHANGELOG.md.
