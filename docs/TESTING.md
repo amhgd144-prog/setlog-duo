@@ -50,3 +50,7 @@ Repeat in Create and Edit. At phone widths verify the lens measures 216 by 182 C
 ## Release and confirm
 
 On Progress, Create and Edit, test Both, Front and Back at 100% and 400%. Quick tap twice on different targets. Only the latest name should appear with Cancel and an explicit action. Hold and slide, then release on a muscle, then on a gap. Verify replacement and clearing. Cancel, pinch and pan must not commit. Try the ranked list, grid and editor list. Confirm Details opens the correct profile and muscle. For an existing and an empty assignment, verify Add as Primary, Change to Secondary and Remove Secondary each take one explicit confirmation. Check that switching view, profile or role clears stale actions.
+
+## Browser touch event order
+
+Use browser touch emulation or a touchscreen in addition to synthetic events. Trace touchstart, pointerup, pointerleave and touchend on the frame. Hold Chest for over 200 ms, slide to Abs and lift. The lens must survive touch pointerleave until touchend. Check Abs is pending, then confirm Details or Add as Primary. A short tap should preview without the lens. Mouse pointerleave still clears hover.

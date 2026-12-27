@@ -4,6 +4,11 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2.0.19 | 2026-12-27 | Touch release and magnifier startup
+
+- Reproduced touch pointerleave clearing the target before touchend. Limited that cleanup to mouse input and reduced the inspection delay from 380 to 200 ms. Mirrored js/map-controls.js, js/store.js and sw.js in setlog/ and root. Updated tests/map-controls.test.mjs, tests/duo.test.mjs, README.md, docs/FEATURES.md, docs/ARCHITECTURE.md, docs/TESTING.md and docs/CHANGELOG.md.
+- All 67 tests passed directly on Node 24 (npm unavailable). Temporary Edge touch emulation reproduced missing confirmation on 2.0.18. Verified stationary holds and quick taps at 360px, Chest to Abs slides at 412px, assignment writes and Progress details after confirmation. Touchstart to lens insertion measured 384–393 ms before and 204–216 ms after. Physical phone latency, offline upgrade and full exercise save unverified. Release checkout C:/workspace/setlog209release based on 3cdf93b.
+
 ## 2.0.18 | 2026-12-27 | Confirm muscle selections
 
 - Quick taps and inspection releases preview a muscle. Progress requires Details and the exercise editor requires an explicit add, change or remove action. Text lists share the pending choice. Cancel or an empty inspection release clears it. Mouse hover stays temporary.

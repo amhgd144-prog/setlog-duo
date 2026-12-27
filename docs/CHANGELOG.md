@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.19
+
+Fixed confirmation disappearing when lifting a finger after a hold. The magnifier now starts after a 200 ms hold instead of 380 ms.
+
 ## 2.0.18
 
 Tap a muscle or release the magnifier to preview your choice. Confirm Details in Progress or confirm the proposed role change in Create and Edit. Cancel dismisses the preview.

@@ -41,15 +41,21 @@ test('hold and slide consumes release, a subsequent tap works and a swipe stays 
   assert.equal(highlight, 'chest');
   hover(300);
   assert.equal(label.style.top, '8px');
-  frame.dispatchEvent(new Event('pointerleave'));
+  const pointer = (type, pointerType) => frame.dispatchEvent(Object.assign(new Event(type), { pointerType }));
+  pointer('pointerleave', 'mouse');
   assert.equal(highlight, null);
   const send = (type, x) => frame.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), {
     touches: x == null ? [] : [{ clientX: x, clientY: 160 }],
   }));
   send('touchstart', 50);
-  await new Promise(resolve => setTimeout(resolve, 420));
+  await new Promise(resolve => setTimeout(resolve, 270));
   assert.equal(magnified, 'chest');
   assert.equal(send('touchmove', 170), false);
+  assert.equal(magnified, 'lats');
+  assert.equal(highlight, 'lats');
+  // Chromium releases implicit touch capture before delivering touchend.
+  pointer('pointerup', 'touch');
+  pointer('pointerleave', 'touch');
   assert.equal(magnified, 'lats');
   assert.equal(highlight, 'lats');
   assert.deepEqual(previews, []);

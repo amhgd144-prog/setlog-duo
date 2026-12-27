@@ -167,7 +167,7 @@ export function mapControls(frame, names, onZoom, onIdentify = () => {}, onRelea
       mode = 'inspect';
       suppress = true;
       identify(a);
-    }, 380);
+    }, 200);
   });
   listen('touchmove', (e) => {
     const [a, b] = e.touches;
@@ -198,7 +198,9 @@ export function mapControls(frame, names, onZoom, onIdentify = () => {}, onRelea
     if (!e.buttons) identify(e);
     else move(e);
   });
-  listen('pointerleave', hide);
+  // Touch pointerleave precedes touchend. Only touchend or touchcancel
+  // should dismiss the lens and clear its pending release target.
+  listen('pointerleave', (e) => { if (e.pointerType === 'mouse') hide(); });
   listen('pointerup', (e) => { if (e.pointerType === 'mouse') end(); });
   frame.addEventListener('click', (e) => {
     if (suppress && e.detail) e.stopPropagation();
