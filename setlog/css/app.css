@@ -986,14 +986,27 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 0.85; 
 }
 .map-tools button {height:40px;min-width:40px;border-radius:10px;background:var(--surface-2);color:var(--accent-text);font-size:21px}
 .map-tools button:nth-of-type(2) {font-size:13px;min-width:52px;font-weight:600}
-.map-frame {position:relative;overflow:hidden;margin:auto;aspect-ratio:1120/1254;max-width:482px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.map-stage {position:relative}
+.map-frame {overflow:hidden;margin:auto;aspect-ratio:1120/1254;max-width:482px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .map-frame.single {aspect-ratio:560/1254;max-width:min(34.83vh,366px)}
 .map-frame.zoomed {touch-action:none;cursor:grab}
-.map-label {position:absolute;transform:translateX(-50%);max-width:100%;padding:6px 10px;background:var(--ink);color:var(--surface);font-size:13px;font-weight:600;line-height:1.3;border-radius:9px;pointer-events:none;white-space:nowrap}
+.map-label {position:absolute;z-index:1;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);padding:9px 14px;background:var(--ink);color:var(--surface);font-size:17px;font-weight:700;line-height:1.3;border-radius:12px;pointer-events:none;text-align:center;box-shadow:var(--shadow)}
+.browsing .map-frame.single {max-width:min(23.2dvh,300px)}
+.muscle-browser {margin:8px 10px 0}
+.browse-title,.browse-row {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.browse-title {min-height:40px;font-size:15px}
+.browse-title button,.browse-row button:last-child {color:var(--accent-text);font-weight:650;padding:0 10px;min-height:40px;font-size:14px}
+.browse-list {max-height:23dvh;overflow-y:auto;border:1px solid var(--line);border-radius:12px}
+.browse-row + .browse-row {border-top:1px solid var(--line)}
+.browse-row button:first-child {display:flex;gap:8px;align-items:center;text-align:left;flex:1;min-height:46px;padding:6px 10px;font-size:15px;line-height:1.3}
+.browse-row i {width:11px;height:11px;flex:none;border-radius:50%}
+.browse-row button[aria-pressed="true"] {background:var(--accent-soft);font-weight:700;color:var(--accent-text)}
+.browse-row button:last-child {border-left:1px solid var(--line)}
+.muscle-browser button:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
 .anatomy svg {width:100%;height:100%;display:block;margin:0;fill:var(--map-body)}
 .anatomy path[data-muscle] {cursor:pointer;pointer-events:visibleFill;transition:fill .15s}
 .anatomy path[data-muscle]:active {stroke:var(--accent)}
-.anatomy path.identified {stroke:var(--ink);stroke-width:7}
+.anatomy path.identified {stroke:var(--ink);stroke-width:2.5px;vector-effect:non-scaling-stroke;fill:var(--accent)}
 .mlegend {justify-content:center;font-size:12px;margin:10px 0}
 .mlegend i,.mrow i {display:inline-block;border-radius:4px;width:18px;height:14px;vertical-align:middle}
 .mrow i {margin-right:9px}

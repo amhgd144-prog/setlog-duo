@@ -6,7 +6,7 @@ For release parity compare `setlog/index.html`, `setlog/sw.js`, `setlog/manifest
 
 For artwork changes, check Both, Front and Back at 360 and 412 CSS pixels in Light, Dark, Auto (both system appearances), Strawberry Matcha and Intense Red. Confirm a hip abductor assignment survives switching views and clears from either side. Confirm all 30 group IDs are reachable across the two figures, both sides select the same group, and each selection matches the list in Progress and the editor. Check small adjacent regions, ordinary scrolling and offline reload. Automated seed coverage alone cannot verify anatomical alignment.
 
-In both muscle maps, hover and move away. Hold on Chest and slide to Lats, then release. Check the name follows the finger, clears on release and leaves assignments and navigation unchanged. Check a normal tap, a quick swipe at 100%, pinch, zoom buttons, panning, reset and switching views while enlarged.
+In both muscle maps, hover and move away. Hold on Chest and slide to Lats, then release. Check the name stays opposite the finger, clears on release and leaves assignments and navigation unchanged. Check a normal tap, a quick swipe at 100%, pinch, zoom buttons, panning, reset and switching views while enlarged.
 
 Restore a 2.0.1 catalog and verify the renamed Y-raise retains its ID. Check lower traps, serratus anterior and quadratus lumborum in both the editor and Progress. Confirm the Kelso shrug shows lower traps as secondary. Check a hidden legacy movement still appears in history after re-export.
 
@@ -36,3 +36,7 @@ Use synthetic Solo p2 and Duo workouts at 360 and 412 CSS pixels. Check light an
 1. Add enough exercises to scroll. Include unequal lanes, a skipped partner and two instances of one exercise. Tap a progress bar, confirm per-person counts, then jump to the second instance. Repeat from the header after scrolling. Confirm folded cards open, the keyboard stays closed and the draft order is unchanged.
 2. Check out of order, undo, add and finish sets. Expect one highlighted first unchecked set per open participating lane, none when complete. Confirm template and saved workout editors have no highlighting.
 3. Compare one, two and five earlier sessions. Verify initial dates, switch to the fifth, swap dates and check separate notes, missing rows, warm-ups and timed sets. Check a long workout clock during rest. Confirm no horizontal overflow and verify Close and Cancel.
+
+## Progress muscle previews
+
+Check that Both has no preview list, Front has 20 unique names and Back has 19. Hover or hold a long name at 100% and 400%. Verify the label fits and both sides highlight. Pan away and tap a name to restore fit. Inspect a different muscle, release to return to the pinned highlight, then clear it. Verify Details for another row opens that muscle with the selected person, period and count. Switch views and confirm preview resets. Repeat in the editor to verify only its assignment list appears.

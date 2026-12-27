@@ -32,6 +32,12 @@ export const groups = {
   soleus: 'Soleus',
   shin: 'Tibialis anterior',
 };
+// Use the catalog order and collapse mirrored or multi-part regions.
+export function visibleMuscles(parts) {
+  const drawn = new Set(parts.map(([key]) => key));
+  return Object.keys(groups).filter(key => drawn.has(key));
+}
+
 export const roles = ['Primary', 'Secondary', 'Stabilizer'];
 export function mapping(ex) {
   if (ex?.muscles) return { ...ex.muscles };

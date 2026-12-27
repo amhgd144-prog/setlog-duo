@@ -22,3 +22,9 @@ io.js handles file operations. core/backup.js validates JSON before replacement.
 - core/duo.js supplies exerciseProgress for card summaries, navigation and bars. nextSetIndex returns the first unchecked row or -1. editor.js sets aria-current="step" on that row during active logging. css/app.css uses the lane color with a theme accent fallback. Existing checkmark and menu dimensions are unchanged.
 - Previous in workout-controls.js passes five earlier sessions from stats(pid) to RecentSessions. Local column indices reset on close. core/sessions.js comparisonRows pairs recorded positions, preserving missing cells. setText uses each entry's category and the current display units. The template-aware Previous column and extra sets remain independent.
 - All changes are presentational. No new storage keys, migrations, vendor code or cache assets. See tests/workout-ui.test.mjs and the workout navigation section in TESTING.md.
+
+## Muscle previews (2.0.11)
+
+Only screens/muscles.js in Progress passes browse to Body. In anatomy.js the keyed MapView owns preview and hover. core/muscles.js visibleMuscles filters the group catalog by anatomy-paths.js parts, deduplicating mirrored regions. The list reuses the map color and select callbacks. A name resets zoom to fit before pinning, while Details calls select directly. The editor uses the default browse=false.
+
+map-controls.js reports the temporary ID and positions the label opposite the pointer. Keep .map-stage positioned and .map-frame static in css/app.css so the absolute label can use the full stage width outside the narrow frame's overflow clip. The SVG alone transforms. No preview state is stored.

@@ -14,7 +14,7 @@ export function zoomAt(previous, scale, x = 0, y = 0) {
 const distance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 
 // A tap belongs to the app. Inspection, pinch and drag consume the gesture.
-export function mapControls(frame, names, onZoom) {
+export function mapControls(frame, names, onZoom, onIdentify = () => {}) {
   const svg = frame.querySelector('svg');
   const label = frame.querySelector('.map-label');
   const controller = new AbortController();
@@ -27,25 +27,25 @@ export function mapControls(frame, names, onZoom) {
 
   function hide() {
     label.hidden = true;
-    active?.classList.remove('identified');
+    if (active) onIdentify(null);
     active = null;
   }
-  function identify({ clientX, clientY }, touch) {
+  function identify({ clientX, clientY }) {
     const path = frame.ownerDocument.elementFromPoint(clientX, clientY)?.closest('[data-muscle]');
     if (!path || !svg.contains(path)) return hide();
     if (active !== path) {
       hide();
       active = path;
-      path.classList.add('identified');
+      onIdentify(path.dataset.muscle);
       label.textContent = names[path.dataset.muscle];
       label.hidden = false;
     }
     const rect = frame.getBoundingClientRect();
-    const half = label.offsetWidth / 2;
-    const offset = touch ? 60 : 14;
-    const above = clientY - offset - label.offsetHeight;
-    label.style.left = Math.max(half, Math.min(rect.width - half, clientX - rect.left)) + 'px';
-    label.style.top = (above < Math.max(rect.top, 0) ? clientY + offset : above) - rect.top + 'px';
+    // Anchor at the opposite edge of the visible figure, outside the SVG transform.
+    const top = Math.max(0, rect.top);
+    const bottom = Math.min(rect.bottom, frame.ownerDocument.documentElement.clientHeight);
+    const y = clientY < (top + bottom) / 2 ? bottom - label.offsetHeight - 8 : top + 8;
+    label.style.top = Math.max(0, y - rect.top) + 'px';
   }
   function draw(next) {
     hide();
@@ -97,14 +97,14 @@ export function mapControls(frame, names, onZoom) {
     timer = setTimeout(() => {
       mode = 'inspect';
       suppress = true;
-      identify(a, true);
+      identify(a);
     }, 380);
   });
   listen('touchmove', (e) => {
     const [a, b] = e.touches;
     if (mode === 'pinch' && b) {
       draw(zoomAt(pinch.camera, pinch.camera.z * distance(a, b) / pinch.span, pinch.x, pinch.y));
-    } else if (mode === 'inspect') identify(a, true);
+    } else if (mode === 'inspect') identify(a);
     else move(a);
     if (e.cancelable && ['pinch', 'inspect', 'drag'].includes(mode)) e.preventDefault();
   }, false);
@@ -122,7 +122,7 @@ export function mapControls(frame, names, onZoom) {
   });
   listen('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
-    if (!e.buttons) identify(e, false);
+    if (!e.buttons) identify(e);
     else move(e);
   });
   listen('pointerleave', hide);

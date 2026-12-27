@@ -86,7 +86,7 @@ export function Muscles() {
       </select>
     </div>
     <section class="plot muscle-plot">
-      <${Body} color=${color} select=${select} />
+      <${Body} browse color=${color} select=${select} />
       <div class="mlegend">
         0 ${palette.map((c) => html`<i style=${{ background: c }} />`)} ${number(sorted[0])} sets
       </div>

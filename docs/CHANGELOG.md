@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.11
+
+Front and Back in Progress now list the visible muscles. Tap a name to highlight it or Details to open its statistics. Larger labels stay away from your finger when identifying a muscle.
+
 ## 2.0.10
 
 Jump to any exercise from the workout clock or progress bars. Each person’s next unchecked set is highlighted. Last time compares two sessions side by side, with dates, set types and separate notes.

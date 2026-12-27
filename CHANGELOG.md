@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2.0.11 | 2026-12-27 | Muscle identification and preview
+
+- Progress Front and Back show a view-specific name list with independent preview and Details actions. Preview fits the figure and highlights all matching regions. Hover or hold labels use the full stage width and sit opposite the pointer in both maps. No storage, artwork or assignment changes.
+- Mirrored runtime files under setlog/ and root include js/anatomy.js, js/map-controls.js, js/core/muscles.js, js/screens/muscles.js, css/app.css, js/store.js and sw.js. Updated README.md, docs/FEATURES.md, docs/ARCHITECTURE.md, docs/TESTING.md and docs/CHANGELOG.md. Regression coverage in tests/map-controls.test.mjs and release pin in tests/duo.test.mjs.
+- Node 24 passed 64 tests directly (npm unavailable). Temporary Edge component harness checked 360 and 412 CSS pixels, five theme settings, every list ID and detail callback, mirrored highlights, long labels, 400% hover and fit reset. Physical touch, full navigation, both OS appearances of Auto and offline upgrade remain unverified. Release checkout C:/workspace/setlog209release based on 3152972. GitHub DNS unavailable during development. Check origin before assuming deployment.
+
 ## 2.0.10 | 2026-12-27 | Active workout navigation and comparison
 
 - Tap the elapsed-time list or progress bars to jump in displayed order, including folded cards. The first unchecked row is highlighted separately per participating lane. Last time compares two of the latest five sessions for the same exercise and person, including different lengths, notes and set types. Existing touch targets were left unchanged pending user review.
