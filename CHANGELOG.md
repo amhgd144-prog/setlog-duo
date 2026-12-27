@@ -4,6 +4,11 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2.0.17 | 2026-12-27 | Larger touch magnifier
+
+- Increased the lens from 184 by 154 to 216 by 182 CSS pixels with a 52px caption. Kept 2.5x magnification and adaptive placement. Mirrored js/map-controls.js, css/app.css, js/store.js and sw.js in setlog/ and root. Updated tests/map-controls.test.mjs, tests/duo.test.mjs, README.md, docs/FEATURES.md, docs/TESTING.md and docs/CHANGELOG.md.
+- All 67 tests passed directly on Node 24 (npm unavailable). Temporary Edge checks at 360 and 412 pixels measured lens and caption dimensions, bounds, registration and 2.5x scale at 100% and 400% map zoom in Progress and editor layouts. Physical Android touch and offline upgrade unverified. Release checkout C:/workspace/setlog209release based on 6c5c5da.
+
 ## 2.0.16 | 2026-12-27 | Touch magnifier and exercise editor zoom
 
 - Both exercise forms now clip Front and Back at the panel edges. All muscle maps show a 2.5x magnifier during touch inspection. Placement favors open sides, keeps a stable edge when possible and falls back vertically. Mouse hover and normal taps remain separate.

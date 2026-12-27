@@ -91,7 +91,10 @@ test('touch lens prefers open sides, stays stable and fits the visible viewport'
   assert.equal(at(315, 50), 'left');
   assert.equal(at(180, 40), 'below');
   assert.equal(at(180, 670), 'above');
-  assert.equal(at(119, 420, 'right'), 'right');
+  const lens = lensBounds({ clientX: 87, clientY: 420 }, view);
+  assert.deepEqual([lens.width, lens.height], [216, 182]);
+  assert.equal(lens.edge, 'above');
+  assert.equal(at(87, 420, 'right'), 'right');
   assert.equal(at(150, 420, 'right'), 'above');
   for (const [width, height] of [[320, 568], [360, 710], [412, 710], [710, 360]]) {
     const viewport = { width, height, offsetLeft: 10, offsetTop: 20 };

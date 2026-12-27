@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.17
+
+The touch magnifier shows more of the surrounding muscles at the same 2.5x zoom.
+
 ## 2.0.16
 
 Hold and slide on a muscle map to see a magnified view with the muscle name and a ring marking your fingertip. Zoomed Front and Back figures also use the full panel width when creating or editing an exercise.

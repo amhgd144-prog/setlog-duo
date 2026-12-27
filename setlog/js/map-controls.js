@@ -17,8 +17,8 @@ const distance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clien
 export function lensBounds({ clientX: x, clientY: y }, viewport, previous) {
   const left = viewport.offsetLeft + 8, top = viewport.offsetTop + 8;
   const right = left + viewport.width - 16, bottom = top + viewport.height - 16;
-  const width = Math.min(184, right - left);
-  const height = Math.min(154, bottom - top);
+  const width = Math.min(216, right - left);
+  const height = Math.min(182, bottom - top);
   const space = { left: x - left - width, right: right - x - width,
     above: y - top - height, below: bottom - y - height };
   // Allow 12px of drift before switching to avoid flicker at the boundary.
