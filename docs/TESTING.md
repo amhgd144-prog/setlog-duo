@@ -28,3 +28,11 @@ Use a disposable browser profile with sample data only. Repeat in Solo as p2 and
 1. Check a set and inspect setlog.active immediately. Type an unfinished decimal, wait 250 ms, close and reopen. Verify the resume counts, text, start time, notes and timers.
 2. Damage one copy, then both current copies. Verify the intact copy wins first, then the previous snapshot. Block one storage write and verify the warning clears after a successful edit.
 3. Force a transaction failure on the p2 history write. Verify no partial history, retry once and check each profile. Restore a stale mirror after finish and discard separately. Verify neither reopens.
+
+## Workout navigation and Last time
+
+Use synthetic Solo p2 and Duo workouts at 360 and 412 CSS pixels. Check light and dark themes.
+
+1. Add enough exercises to scroll. Include unequal lanes, a skipped partner and two instances of one exercise. Tap a progress bar, confirm per-person counts, then jump to the second instance. Repeat from the header after scrolling. Confirm folded cards open, the keyboard stays closed and the draft order is unchanged.
+2. Check out of order, undo, add and finish sets. Expect one highlighted first unchecked set per open participating lane, none when complete. Confirm template and saved workout editors have no highlighting.
+3. Compare one, two and five earlier sessions. Verify initial dates, switch to the fifth, swap dates and check separate notes, missing rows, warm-ups and timed sets. Check a long workout clock during rest. Confirm no horizontal overflow and verify Close and Cancel.

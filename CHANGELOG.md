@@ -4,6 +4,13 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2.0.10 | 2026-12-27 | Active workout navigation and comparison
+
+- Tap the elapsed-time list or progress bars to jump in displayed order, including folded cards. The first unchecked row is highlighted separately per participating lane. Last time compares two of the latest five sessions for the same exercise and person, including different lengths, notes and set types. Existing touch targets were left unchanged pending user review.
+- Runtime paths relative to setlog/ and mirrored at root: js/sheet.js, js/editor.js, js/workout-controls.js, js/core/duo.js, js/core/sessions.js, css/app.css, js/store.js and sw.js. No data model changes. See docs/ARCHITECTURE.md for the interaction flow, docs/FEATURES.md for behavior, docs/TESTING.md for repeatable checks, docs/CHANGELOG.md and README.md for version information.
+- tests/workout-ui.test.mjs covers first gaps, skipped and unequal lanes, Solo p2, missing rows and single-session comparison. tests/duo.test.mjs pins 2.0.10. All 63 tests passed with Node 24 directly (npm unavailable). Both runtime trees matched. Temporary Edge harness outside the repository verified Solo p2 light and Duo dark at 360 and 412 CSS pixels with synthetic data, including jump, expansion, skipped counts, cue advancement, separate notes, a missing row and fifth-session selection. Also checked a long clock and date swap in Solo at 360. Physical touch, offline upgrade and the full manual matrix remain unverified.
+- Local handoff: release checkout C:/workspace/setlog209release based on 04db600. C:/Setlog has the same update on top of older uncommitted work at e48beb0. Do not stage that whole folder. Check the release checkout and origin before publishing. GitHub DNS lookup failed during development.
+
 ## Working folder observed on 2026-12-27
 
 The following changes were outside the last reviewed commit, `e48beb0`. Check Git before relying on them in a fresh checkout. Move entries into committed history as their patches land.

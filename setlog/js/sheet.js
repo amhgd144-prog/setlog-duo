@@ -169,7 +169,7 @@ function RestModal({ close, profileId }) {
 }
 
 // ---------- sheet ----------
-import {ProgressBars} from './workout-controls.js';
+import {ProgressBars, jumpToExercise} from './workout-controls.js';
 export function WorkoutSheet() {
   useStore('active', 'nav', 'settings', 'exercises', 'workouts', 'profiles', 'profile');
   const a = S.active;
@@ -217,7 +217,7 @@ export function WorkoutSheet() {
       <span class="tnum"><${Icon} name="clock" />${tr('Started {time}', { time: fmt.time(a.startedAt) })}</span>
     </div>
     ${S.draftWarning && html`<p role="alert">${S.draftWarning}</p>`}
-    <${ProgressBars} a=${a}/>
+    <${ProgressBars} a=${a} onJump=${() => jumpToExercise(a, scrollRef.current)}/>
     ${a.templateNotes && html`<div class="card small ink2 tpl-notes"><${Icon} name="note" size=${16} /><span>${a.templateNotes}</span></div>`}
     ${(a.showNotes || a.notes) && html`<textarea class="textarea wo-notes" placeholder=${tr('How did it go?')} value=${a.notes}
       onInput=${(e) => { a.notes = e.target.value; touchActive(); }}></textarea>`}
@@ -231,7 +231,11 @@ export function WorkoutSheet() {
           <button class="nav-btn" onClick=${closeSheet} aria-label=${tr('Minimize workout')}><${Icon} name="chevronDown" /></button>
           ${!duo && html`<${RestPill} />`}
         </div>
-        <div class="nav-title tnum">${fmtClock(elapsed)}</div>
+        <button class="nav-title tnum jump-trigger" disabled=${!a.exercises.length}
+          aria-label=${'Jump to exercise, elapsed ' + fmtClock(elapsed)}
+          onClick=${() => jumpToExercise(a, scrollRef.current)}>
+          ${a.exercises.length > 0 && html`<${Icon} name="list" size=${18}/>`}${fmtClock(elapsed)}
+        </button>
         <div class="nav-side right"><button class="btn btn-done btn-sm" id="finish-workout" onClick=${finishFlow}>${tr('Finish')}</button></div>
       </div>
       ${duo && html`<div class="duo-timer-bar" aria-label=${tr('Rest timer')}>

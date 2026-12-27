@@ -26,3 +26,9 @@ export function bodyweightFrom(measurements, at = Date.now()) {
   }
   return earliest;
 }
+
+// Position is the recorded order, including warm-ups. Never fill from a partner or template.
+export function comparisonRows(sessions) {
+  const length = Math.max(0, ...sessions.map(s => s.entry.sets.length));
+  return Array.from({ length }, (_, i) => sessions.map(s => s.entry.sets[i] ?? null));
+}

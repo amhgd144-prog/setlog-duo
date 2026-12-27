@@ -15,3 +15,10 @@ Keep `core/muscles.js` group IDs stable across paths, list controls, `core/targe
 ## Persistence and delivery
 
 io.js handles file operations. core/backup.js validates JSON before replacement. core/csv.js handles interchange. core/seed.js supplies stable IDs and label refresh rules used during startup and restore. ../sw.js caches the static app. List every new runtime file there and mirror it at the corresponding repository root path.
+
+## Workout navigation and Last time (2.0.10)
+
+- The fixed elapsed-time button and scrolling progress bars in sheet.js call jumpToExercise in workout-controls.js. It reads the visible card order from the workout scroll container and looks up each data-entry by draft entry ID. Repeated exercise IDs can refer to different cards. Keep the fold-toggle button and aria-expanded in sync with useFold. Navigation opens a folded card before scrolling and focuses the title without opening the keyboard.
+- core/duo.js supplies exerciseProgress for card summaries, navigation and bars. nextSetIndex returns the first unchecked row or -1. editor.js sets aria-current="step" on that row during active logging. css/app.css uses the lane color with a theme accent fallback. Existing checkmark and menu dimensions are unchanged.
+- Previous in workout-controls.js passes five earlier sessions from stats(pid) to RecentSessions. Local column indices reset on close. core/sessions.js comparisonRows pairs recorded positions, preserving missing cells. setText uses each entry's category and the current display units. The template-aware Previous column and extra sets remain independent.
+- All changes are presentational. No new storage keys, migrations, vendor code or cache assets. See tests/workout-ui.test.mjs and the workout navigation section in TESTING.md.

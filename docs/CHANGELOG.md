@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.10
+
+Jump to any exercise from the workout clock or progress bars. Each person’s next unchecked set is highlighted. Last time compares two sessions side by side, with dates, set types and separate notes.
+
 ## 2.0.9
 
 Solo and Duo save checked sets immediately and show recovered progress on reopening. Setlog checks both copies, keeps a previous snapshot and warns about storage failures. If finishing fails, the workout stays open for retry.

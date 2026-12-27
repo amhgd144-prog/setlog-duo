@@ -4,6 +4,19 @@ import { uid } from './units.js';
 
 export const PROFILE_IDS = ['p1', 'p2'];
 
+export function nextSetIndex(lane) {
+  return lane.skipped ? -1 : lane.sets.findIndex(set => !set.done);
+}
+
+// Keep each participant's own denominator, including empty lanes.
+export function exerciseProgress(entry, soloId) {
+  return Object.entries(entry.byProfile || { [soloId]: entry })
+    .filter(([, lane]) => !lane.skipped)
+    .map(([id, lane]) => ({
+      id, done: lane.sets.filter(set => set.done).length, total: lane.sets.length,
+    }));
+}
+
 export const PROFILE_COLORS = [
   '#2a78d6', // blue
   '#e06d3b', // coral orange

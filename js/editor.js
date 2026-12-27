@@ -12,7 +12,7 @@ import {
   usesWeight, setIsValid, warmupSets, countsVolume, setVolume, isWorking, loggedFields, newRecords,
 } from './calc.js';
 import { copyCandidate, copyLastSet, liveChange, newSetDraft, setToDraft, draftToSet } from './core/drafts.js';
-import { duoEntryHasCompletedSets, exerciseComplete, unfinishedFirst } from './core/duo.js';
+import { duoEntryHasCompletedSets, exerciseComplete, unfinishedFirst, nextSetIndex } from './core/duo.js';
 import {
   setText, setLabels, SET_TYPE_NAME, wUnit, dUnit, volume as fmtVolume, w as fmtW,
 } from './format.js';
@@ -289,7 +289,7 @@ function DuoExerciseBlock({
     }
   };
 
-  return html`<section class=${'ex-block duo' + (ssColor ? ' superset' : '')} style=${ssColor ? `--ss-color:${ssColor}` : ''} aria-label=${ex.name}>
+  return html`<section data-entry=${entry.id} class=${'ex-block duo' + (ssColor ? ' superset' : '')} style=${ssColor ? `--ss-color:${ssColor}` : ''} aria-label=${ex.name}>
     <div class="ex-head">
       ${fold.button}<button class="ex-title" onClick=${sharedMenu}>${ex.name}</button>
       <button class="icon-btn accent" onClick=${sharedMenu} aria-label=${tr('Options for {name}', { name: ex.name })}><${Icon} name="more" /></button>
@@ -322,6 +322,7 @@ function DuoLane({ pid, entry, ex, draft, onChange, before, excludeWorkoutId }) 
   });
   const rows = computePrev(lane.sets, prevSets);
   const labels = setLabels(lane.sets);
+  const next = nextSetIndex(lane);
   const fields = fieldsFor(cat);
   const one = fields.length === 1;
   const bests = stats(pid).bests.get(entry.exerciseId);
@@ -521,7 +522,7 @@ function DuoLane({ pid, entry, ex, draft, onChange, before, excludeWorkoutId }) 
       </div>
       ${lane.sets.map((set, i) => html`<${SetRow} step=${ex.increment||2.5} key=${set.id} set=${set} i=${i} label=${labels[i]} cat=${cat} fields=${fields}
         gridCls=${gridCls + (one ? ' one' : '')} showCheck=${true} row=${rows[i]} shake=${shakeId === set.id} bests=${bests}
-        profileId=${pid} userName=${name}
+        profileId=${pid} userName=${name} upcoming=${i === next}
         onInput=${onChange} onToggle=${() => toggleDone(set, i)} onMenu=${() => setMenu(set, i)}
         onPrev=${() => copyPrev(set, i)} onDelete=${() => removeSet(set)} />`)}
     </div>
@@ -542,6 +543,7 @@ function ExerciseBlock({
   const rows = computePrev(entry.sets, prevSets);
   const labels = setLabels(entry.sets);
   const showCheck = mode === 'active';
+  const next = showCheck ? nextSetIndex(entry) : -1;
   const fold=useFold(entry, pid, showCheck, setFinishedIds);
   const fields = fieldsFor(cat);
   const one = fields.length === 1;
@@ -720,7 +722,7 @@ function ExerciseBlock({
   const gridCls = 'set-grid' + (one ? ' one' : '') + (showCheck ? '' : ' no-check');
   const doneCount = entry.sets.filter((s) => s.done).length;
 
-  return html`<section class=${'ex-block' + (ssColor ? ' superset' : '')} style=${ssColor ? `--ss-color:${ssColor}` : ''} aria-label=${ex.name}>
+  return html`<section data-entry=${entry.id} class=${'ex-block' + (ssColor ? ' superset' : '')} style=${ssColor ? `--ss-color:${ssColor}` : ''} aria-label=${ex.name}>
     <div class="ex-head">
       ${fold.button}<button class="ex-title" onClick=${menu}>${ex.name}</button>
       ${showCheck && entry.sets.length > 0 && html`<span class="muted small tnum" style="margin-right:2px">${doneCount}/${entry.sets.length}</span>`}
@@ -744,7 +746,7 @@ function ExerciseBlock({
       </div>
       ${entry.sets.map((set, i) => html`<${SetRow} step=${ex.increment||2.5} key=${set.id} set=${set} i=${i} label=${labels[i]} cat=${cat} fields=${fields}
         gridCls=${gridCls} showCheck=${showCheck} row=${rows[i]} shake=${shakeId === set.id} bests=${bests}
-        profileId=${pid} userName=${null}
+        profileId=${pid} userName=${null} upcoming=${i === next}
         onInput=${onChange} onToggle=${() => toggleDone(set, i)} onMenu=${() => setMenu(set, i)}
         onPrev=${() => copyPrev(set, i)} onDelete=${() => removeSet(set)} />`)}
     </div>
@@ -824,6 +826,7 @@ function SetActions({ sets, cat, addSet, onChange, name, active = true }) {
 }
 
 function SetRow({
+  upcoming,
   step, set, i, label, cat, fields, gridCls, showCheck, row, shake, bests, profileId, userName, onInput, onToggle, onMenu, onPrev, onDelete,
 }) {
   const [dx, setDx] = useState(0);
@@ -875,6 +878,7 @@ function SetRow({
   return html`<div class="set-row-wrap">
     ${dx < 0 && html`<div class="set-row-del">${tr('Delete')}</div>`}
     <div class=${gridCls + ' set-row' + (set.done ? ' done' : '') + (shake ? ' shake' : '')} role="row"
+      aria-current=${upcoming ? 'step' : undefined}
       style=${dx ? `transform:translateX(${dx}px)` : (t.current ? '' : 'transition:transform .2s, background .18s')}
       onTouchStart=${onTouchStart} onTouchMove=${onTouchMove} onTouchEnd=${onTouchEnd} onTouchCancel=${onTouchEnd}>
       <button class=${'set-label ' + set.type} onClick=${onMenu} aria-label=${labelAria}>${label}${sub}</button>
