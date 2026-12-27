@@ -4,6 +4,13 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2.0.22 | 2026-12-28 | Review exercise selections and find unfinished cards
+
+- Exercises and Add exercises share result counts, logging formats, filter reset and search. Equipment abbreviations avoid substring false matches. Review shows selection order across filters, allows removal and leaves the draft untouched until Add. Individual selections use the intended person's recent history and counts.
+- Jump to exercise opens on All. Remaining keeps any unfinished participant, omits fully skipped cards and preserves repeated entries. Jump rows and folded cards share labeled progress bars. No storage, timer, set scoring or template format changes.
+- Mirrored runtime changes under setlog/ and the Pages root in css/app.css, js/core/{catalog,duo}.js, js/{editor,pickers,store,workout-controls}.js, js/screens/exercises.js and sw.js. Cached core/catalog.js. Updated tests/{catalog,context,duo,workout-ui}.test.mjs, README.md, docs/{ARCHITECTURE,CHANGELOG,FEATURES,TESTING,WORKOUT_UI}.md and scripts/context.mjs. Run `node scripts/context.mjs ui` for the compact implementation guide. Its test checks function references.
+- Node 24 passed 77 tests directly because npm was unavailable. Verified 64 mirrored files and offline import coverage. Disposable Edge profiles with synthetic data passed seven flows each at 360px dark and 412px light, including search, creation, template and individual replacement, 15 selections, repeated jumps and unequal Duo counts. Spot checks covered Strawberry Matcha and Intense Red. Browser fixtures stayed outside the repository. Physical Android, offline upgrade and deployment unverified. Local work based on e81babf at C:/workspace/setlog-ui.
+
 ## 2.0.21 | 2026-12-27 | Mobile UI refresh
 
 - Prepared for manual publication from ui/refresh. Updated APP_VERSION and the offline cache version in js/store.js and sw.js in both runtime trees, plus README.md, tests/duo.test.mjs and docs/CHANGELOG.md. The original UI is tagged pre-ui-2.0.20 locally.

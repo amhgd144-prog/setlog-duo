@@ -1,4 +1,4 @@
-# Setlog Duo 2.0.21
+# Setlog Duo 2.0.22
 
 An offline workout tracker for one or two people sharing a phone. This fork builds on [Setlog](https://github.com/laurinlibossek/setlog).
 
@@ -35,5 +35,7 @@ Start with AGENTS.md and docs/FEATURES.md. Read docs/ARCHITECTURE.md for module 
 The source of truth for runtime edits is `setlog/`. Tests and preview use it. Mirror runtime changes to the corresponding root paths for Pages. Keep this README separate from `setlog/README.md`. A local ZIP or generated text export can be stale. Check the working tree and remote before editing.
 
 The current release has 210 built-ins and 30 muscle groups.
+
+For exercise search, picking, or workout navigation, run `node scripts/context.mjs ui`. It prints the [workout UI guide](docs/WORKOUT_UI.md) with file paths, function names, behavior and focused tests. Update that guide when these flows change.
 
 For a portable subset run `node scripts/context.mjs muscles > Setlog_Source.txt` from the project root. Substitute `workout` or `backup` for those topics. Regenerate after changes. The script prints selected files only. Keep the generated copy out of Git.

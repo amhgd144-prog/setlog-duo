@@ -6,6 +6,10 @@ Workout tab → sheet.js → editor.js → store.js → db.js. Keep editable str
 
 Exercises → pickers.js → screens/muscles.js → anatomy.js. The SVG and list share group IDs. core/targets.js is a reviewed table keyed by stable seed IDs. core/muscles.js resolves overrides and aggregates sessions. Progress reads saved workouts and derives totals on demand. No duplicate analytics database.
 
+## Exercise selection and navigation (2.0.22)
+
+Use [the compact UI guide](WORKOUT_UI.md) or `node scripts/context.mjs ui` for code locations, profile rules and focused tests. The catalog helpers in core/catalog.js have no store dependencies. The picker holds selected IDs until confirmation. Jump filters live only for the current dialog. No data migration or new storage keys.
+
 ## Shared muscle map
 
 `screens/progress.js` opens `Muscles` in `screens/muscles.js`. The exercise editor in `pickers.js` uses `MusclePicker` from the same module. Both pass color and choice controls to `Body` in `anatomy.js`. It mirrors SVG paths, uses `data-muscle` on clickable regions and leaves decorative contours transparent to pointer events. A group may have several paths. Both sides use the same key. Each mounted view attaches map-controls.js to its frame for identification and zoom. The controls consume inspection and drag gestures before they reach the tap handlers. Changing views disposes the controls and resets the camera.

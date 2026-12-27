@@ -62,3 +62,14 @@ In Progress, Create and Edit at 360 and 412 CSS pixels, use browser touch input.
 ## UI refresh branch
 
 At 360 and 412 CSS pixels, check all six tabs in each palette. Verify the active tab, page actions, template names and set counts fit. Open a three-set Duo template. Check one set and verify only its profile advances and starts resting. Tap the progress bar to jump and open Workout options to check the date and start time. Confirm both participants can reach Add set and Copy last set. Save a separate Solo session, compare History with the plotted weight and switch date ranges below the chart. Check that the range remains available with no matching points.
+
+## Exercise selection and workout navigation (2.0.22)
+
+Run `node scripts/context.mjs ui` for the implementation guide and Node test paths. Use a disposable profile with synthetic data at 360 and 412 CSS pixels.
+
+1. In Exercises, scroll far down and type `bp bb`. Check the list starts at the first barbell match, with the correct result count. Choose Back, clear the text and verify Back remains selected. Select Cardio, then All. Try both profile names, each sort and Show hidden exercises.
+2. Give each person different history. With p1 active, choose p2 above Add exercises in Duo. Confirm the subtitle, Recent rows and session counts belong to p2. Select a Recent item and check its alphabetical copy shares the same number. Pick two more across different searches. Remove the middle item in Review and verify renumbering. Clear an empty search and add. Expect two cards in order, p1 skipped on each and the target reset to Both.
+3. Remove the last selection, cancel another selection and confirm no cards were added. Test a long custom name and at least 15 selections. The review list should scroll with Add in reach. Create a new exercise from an empty search. Test Solo p2 and a shared template. Shared replacement picks one item immediately. Individual replacement still asks for confirmation before changing either lane.
+4. Make one Duo card 3/3 and 1/2. Skip one participant on a second card and both on a third. Complete a fourth. Compare folded summaries and All with Remaining. Only fully skipped and completed cards drop out. Jump to a second instance of an exercise, check keyboard focus on its title and confirm the original draft order. Finish the remaining work and check the empty state. Repeat in Solo.
+
+See the earlier sections for release, offline update and device checks.

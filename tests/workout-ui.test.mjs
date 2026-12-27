@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nextSetIndex, exerciseProgress } from '../setlog/js/core/duo.js';
+import { nextSetIndex, exerciseProgress, hasRemainingSets } from '../setlog/js/core/duo.js';
 import { comparisonRows } from '../setlog/js/core/sessions.js';
 
 const lane = (...flags) => ({ sets: flags.map(done => ({ done })) });
@@ -26,6 +26,31 @@ test('jump counts and cues remain independent for unequal Duo lanes', () => {
   byProfile.p2.skipped = true;
   assert.equal(nextSetIndex(byProfile.p2), -1);
   assert.deepEqual(exerciseProgress({ byProfile }), [{ id: 'p1', done: 1, total: 1 }]);
+});
+
+test('Remaining keeps an unfinished partner and omits completed and fully skipped cards', () => {
+  const byProfile = { p1: lane(true), p2: lane(true, false, true) };
+  const remaining = () => hasRemainingSets(exerciseProgress({ byProfile }));
+  assert.equal(remaining(), true);
+  byProfile.p2.skipped = true;
+  assert.equal(remaining(), false);
+  byProfile.p1.skipped = true;
+  assert.equal(remaining(), false);
+  byProfile.p2.skipped = false;
+  assert.equal(remaining(), true);
+  byProfile.p2.sets[1].done = true;
+  assert.equal(remaining(), false);
+});
+
+test('Remaining includes an empty participating lane and preserves duplicate exercise instances', () => {
+  const duplicate = (id, ...done) => ({ id, exerciseId: 'bench', ...lane(...done) });
+  const entries = [duplicate('first', true), duplicate('second', false), duplicate('third')];
+  const remaining = () => entries.filter(e => hasRemainingSets(exerciseProgress(e, 'p2'))).map(e => e.id);
+  assert.deepEqual(remaining(), ['second', 'third']);
+  entries[0].sets[0].done = false;
+  entries[1].sets[0].done = true;
+  assert.deepEqual(remaining(), ['first', 'third']);
+  assert.deepEqual(entries.map(e => e.id), ['first', 'second', 'third']);
 });
 
 test('Last time aligns by logged position without trimming, padding data or mixing types', () => {

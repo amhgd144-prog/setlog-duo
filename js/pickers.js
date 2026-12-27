@@ -1,9 +1,9 @@
 // Exercise picker and the create/edit exercise form.
 import { tr } from './i18n.js';
-import { html, useState, useMemo, useRef, useEffect } from './lib.js';
+import { html, useState, useMemo, useRef, useEffect, useLayoutEffect } from './lib.js';
 import { Icon } from './icons.js';
 import {
-  S, exerciseList, allSessions, allSessionsAllProfiles, workoutsFor, addExercise, updateExercise, findExerciseByName,
+  S, getProfile, profileLabel, exerciseList, allSessions, allSessionsAllProfiles, workoutsFor, addExercise, updateExercise, findExerciseByName,
 } from './store.js';
 import { loggedFields } from './calc.js';
 import {
@@ -11,130 +11,139 @@ import {
 } from './seed.js';
 import { NavBar, openScreenModal, toast, confirmDialog } from './ui.js';
 import { plural } from './util.js';
+import { filterExercises, recentExercises, toggleSelection } from './core/catalog.js';
 
-const ALIASES = {
-  db: 'dumbbell', bb: 'barbell', ohp: 'overhead press', rdl: 'romanian deadlift', bp: 'bench press',
-  dl: 'deadlift', kb: 'kettlebell', ez: 'ez bar', smith: 'smith', tri: 'triceps', tris: 'triceps', bi: 'bicep',
-  bis: 'bicep', lat: 'lat', pulldown: 'pulldown', pullup: 'pull up', pushup: 'push up', chinup: 'chin up',
-  situp: 'sit up', hamstring: 'leg curl', quad: 'leg extension', delt: 'raise', abs: 'crunch',
-};
-// letters beyond a–z count too: "ü" finds "u" and "ü", "é" finds "e"
-const fold = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-const norm = (s) => fold(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const compactStr = (s) => fold(s).replace(/[^\p{L}\p{N}]/gu, '');
-
-export function matchExercise(ex, query) {
-  const q = norm(query);
-  if (!q) return true;
-  const name = norm(ex.name);
-  const nameC = compactStr(ex.name);
-  return q.split(' ').every((tok) => {
-    const al = ALIASES[tok];
-    if (name.includes(tok) || nameC.includes(tok)) return true;
-    if (al) return al.split(' ').every((a) => name.includes(a));
-    return false;
-  });
+// The library and picker share search behavior and the same visible result count.
+export function ExerciseFilters({ id, q, setQ, part, setPart, count }) {
+  const input = useRef();
+  const parts = useRef();
+  const choose = (value, button) => {
+    setPart(value);
+    button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
+  useLayoutEffect(() => {
+    if (part === 'all') parts.current.scrollLeft = 0;
+  }, [part]);
+  return html`<div class="exercise-filters">
+    <div class="search"><${Icon} name="search" />
+      <input ref=${input} type="search" id=${id} placeholder="Search exercises" aria-label="Search exercises"
+        value=${q} autocomplete="off" autocorrect="off" spellcheck=${false} onInput=${e => setQ(e.target.value)} />
+      ${q && html`<button onClick=${() => { setQ(''); input.current.focus(); }} aria-label="Clear search"><${Icon} name="x" /></button>`}
+      <span role="status" class="match-count" aria-atomic="true">${count}<span class="sr-only"> ${count === 1 ? 'exercise' : 'exercises'} found</span></span>
+    </div>
+    <div class="part-filter" role="group" aria-label="Body part">
+      <button class=${'chip' + (part === 'all' ? ' on' : '')} aria-pressed=${part === 'all'} onClick=${() => setPart('all')}>All</button>
+      <div class="chips" ref=${parts}>
+        ${BODY_PARTS.map(b => html`<button key=${b.id} class=${'chip' + (part === b.id ? ' on' : '')}
+          aria-pressed=${part === b.id} onClick=${e => choose(b.id, e.currentTarget)}>${b.label}</button>`)}
+      </div>
+    </div>
+  </div>`;
 }
 
-export function recentExerciseIds(limit = 8) {
-  const out = [];
-  const seen = new Set();
-  for (const w of workoutsFor(S.activeProfile)) {
-    for (const e of w.exercises) {
-      if (seen.has(e.exerciseId) || !S.exercises.has(e.exerciseId)) continue;
-      seen.add(e.exerciseId);
-      out.push(e.exerciseId);
-      if (out.length >= limit) return out;
-    }
-  }
-  return out;
+export function NoExercises({ q, reset, create }) {
+  return html`<div class="empty exercise-empty">
+    <${Icon} name="search" />
+    <h3>${q.trim() ? tr('No match for “{q}”', { q: q.trim() }) : 'No exercises in this group'}</h3>
+    <button class="btn btn-tinted" onClick=${reset}>Clear filters</button>
+    <button class="btn btn-ghost" onClick=${create}><${Icon} name="plus" />New exercise</button>
+  </div>`;
 }
 
-function ExerciseRow({ ex, on, onClick, count }) {
-  return html`<button class=${'picker-row' + (on ? ' on' : '')} onClick=${onClick} aria-pressed=${on}>
-    <div class="avatar">${on ? html`<${Icon} name="check" />` : ex.name.charAt(0).toUpperCase()}</div>
+const formats = { wr: 'Weight × reps', wt: 'Weight + time', r: 'Reps', dt: 'Distance + time', t: 'Time' };
+export function exerciseSubtitle(ex) {
+  const fields = loggedFields(ex.category).join('');
+  const format = ex.category === 'assisted_bw' ? 'Assistance × reps'
+    : ex.category === 'weighted_bw' ? 'Added weight × reps' : formats[fields];
+  return (BODY_PART_LABEL[ex.bodyPart] || tr('Other')) + ' · ' + format;
+}
+
+function ExerciseRow({ ex, multi, position, onClick, count }) {
+  return html`<button class=${'picker-row' + (position ? ' on' : '')} onClick=${onClick} aria-pressed=${multi ? !!position : undefined}>
     <div class="cell-main">
       <div class="cell-title">${ex.name}</div>
-      <div class="cell-sub">${BODY_PART_LABEL[ex.bodyPart] || tr('Other')}${count ? ` · ${count}×` : ''}</div>
+      <div class="cell-sub">${exerciseSubtitle(ex)}${count ? ` · ${count}×` : ''}</div>
     </div>
+    ${multi ? html`<span class="pick-index">${position || html`<${Icon} name="plus" size=${18} />`}</span>`
+      : html`<span class="chev"><${Icon} name="chevronRight" /></span>`}
   </button>`;
 }
 
-/** Full-screen exercise picker. Resolves to an array of ids (multi) or one id. */
-export function pickExercises({ multi = true, title = tr('Add exercises') } = {}) {
-  return openScreenModal((close) => html`<${Picker} multi=${multi} title=${title} close=${close} />`);
+function SelectionBar({ ids, remove, add }) {
+  const [open, setOpen] = useState(false);
+  return html`<div class="bottom-bar selection-bar">
+    ${open && html`<ol id="selection-review" aria-label="Selected exercises">
+      ${ids.map((id, i) => {
+        const name = S.exercises.get(id).name;
+        return html`<li key=${id}>
+          <span class="pick-index" aria-hidden="true">${i + 1}</span><span>${name}</span>
+          <button class="icon-btn" aria-label=${'Remove ' + name} onClick=${() => remove(id)}><${Icon} name="x" size=${18} /></button>
+        </li>`;
+      })}
+    </ol>`}
+    <div class="selection-actions">
+      <button class="btn btn-tinted" aria-expanded=${open} aria-controls=${open ? 'selection-review' : undefined}
+        onClick=${() => setOpen(!open)}>${open ? 'Hide' : 'Review'}<${Icon} name="chevronDown" size=${16} /></button>
+      <button class="btn btn-primary btn-lg" id="picker-add" onClick=${add}>${tr('Add {n}', { n: plural(ids.length, 'exercise') })}</button>
+    </div>
+  </div>`;
 }
 
-function Picker({ multi, title, close }) {
+/** Resolves to an ordered array (multi), one ID, or undefined on cancel. */
+export function pickExercises({ multi = true, title = tr('Add exercises'), target } = {}) {
+  const profileId = target && target !== 'both' ? target : S.activeProfile;
+  return openScreenModal(close => html`<${Picker} multi=${multi} title=${title} profileId=${profileId} target=${target} close=${close} />`);
+}
+
+function Picker({ multi, title, profileId, target, close }) {
   const [q, setQ] = useState('');
   const [part, setPart] = useState('all');
   const [sel, setSel] = useState([]);
-  const [, setV] = useState(0);
-  const inputRef = useRef();
-  const counts = useMemo(() => {
-    const m = new Map();
-    for (const [id, arr] of allSessions(undefined, S.activeProfile)) m.set(id, arr.length);
-    return m;
-  }, [S.v.workouts, S.v.activeProfile]);
-
-  const list = exerciseList().filter((e) => !e.hidden && (part === 'all' || e.bodyPart === part) && matchExercise(e, q));
-  const recent = !q && part === 'all' ? recentExerciseIds(6).map((id) => S.exercises.get(id)).filter((e) => e && !e.hidden) : [];
-
-  const toggle = (id) => {
+  const scroll = useRef();
+  useLayoutEffect(() => { scroll.current.scrollTop = 0; }, [q, part]);
+  const sessions = allSessions(undefined, profileId);
+  const filtered = !!q.trim() || part !== 'all';
+  const list = useMemo(() => filterExercises(exerciseList(), q, part), [q, part, S.v.exercises]);
+  const recent = filtered ? [] : recentExercises(workoutsFor(profileId), S.exercises);
+  const toggle = id => {
     if (!multi) { close(id); return; }
-    setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+    setSel(ids => toggleSelection(ids, id));
   };
   const create = async () => {
     const ex = await editExercise(null, { name: q.trim() });
-    if (ex) {
-      setV((v) => v + 1);
-      if (!multi) { close(ex.id); return; }
-      setSel((s) => [...s, ex.id]);
-      setQ('');
-    }
+    if (!ex) return;
+    toggle(ex.id);
+    setQ('');
   };
 
-  // letter groups
   const groups = [];
-  let cur = null;
   for (const ex of list) {
-    const L = /[a-z]/i.test(ex.name[0]) ? ex.name[0].toUpperCase() : '#';
-    if (!cur || cur.L !== L) { cur = { L, items: [] }; groups.push(cur); }
-    cur.items.push(ex);
+    const letter = filtered ? '' : (/[a-z]/i.test(ex.name[0]) ? ex.name[0].toUpperCase() : '#');
+    if (groups.at(-1)?.label !== letter) groups.push({ label: letter, items: [] });
+    groups.at(-1).items.push(ex);
   }
-
+  if (recent.length) groups.unshift({ label: target === 'both' ? 'Recent for ' + profileLabel(profileId) : tr('Recent'), items: recent });
+  const heading = target ? html`${title}<small class="pick-target">
+    ${target === 'both' ? 'For both' : html`<span class="profile-dot" style=${{ '--user-color': getProfile(target).color }}></span>For ${profileLabel(target)}`}
+  </small>` : title;
   return html`
-    <${NavBar} title=${title} solid
+    <${NavBar} title=${heading} solid
       left=${html`<button class="nav-btn" onClick=${() => close(undefined)}>${tr('Cancel')}</button>`}
       right=${html`<button class="nav-btn" onClick=${create} aria-label=${tr('New exercise')}>${tr('New')}</button>`} />
-    <div class="scroll"><div class="page">
+    <div class="scroll" ref=${scroll}><div class="page">
       <div class="sticky-top">
-        <label class="search"><${Icon} name="search" />
-          <input ref=${inputRef} type="search" id="picker-search" placeholder=${tr('Search exercises')} value=${q}
-            autocomplete="off" autocorrect="off" spellcheck=${false} onInput=${(e) => setQ(e.target.value)} />
-          ${q && html`<button onClick=${() => setQ('')} aria-label=${tr('Clear search')}><${Icon} name="x" size=${16} /></button>`}
-        </label>
-        <div class="chips" style="margin-top:10px">
-          <button class=${'chip' + (part === 'all' ? ' on' : '')} onClick=${() => setPart('all')}>${tr('All')}</button>
-          ${BODY_PARTS.map((b) => html`<button class=${'chip' + (part === b.id ? ' on' : '')} onClick=${() => setPart(b.id)}>${b.label}</button>`)}
-        </div>
+        <${ExerciseFilters} id="picker-search" q=${q} setQ=${setQ} part=${part} setPart=${setPart} count=${list.length} />
       </div>
-      ${recent.length > 0 && html`<div class="letter-head">${tr('Recent')}</div>
-        <div class="group">${recent.map((ex) => html`<${ExerciseRow} key=${'r' + ex.id} ex=${ex} on=${sel.includes(ex.id)}
-          count=${counts.get(ex.id)} onClick=${() => toggle(ex.id)} />`)}</div>`}
-      ${groups.map((g) => html`<div key=${g.L}>
-        <div class="letter-head">${g.L}</div>
-        <div class="group">${g.items.map((ex) => html`<${ExerciseRow} key=${ex.id} ex=${ex} on=${sel.includes(ex.id)}
-          count=${counts.get(ex.id)} onClick=${() => toggle(ex.id)} />`)}</div>
+      ${groups.map(g => html`<div key=${g.label}>
+        ${g.label && html`<div class="letter-head">${g.label}</div>`}
+        <div class="group">${g.items.map(ex => html`<${ExerciseRow} key=${ex.id} ex=${ex} multi=${multi}
+          position=${sel.indexOf(ex.id) + 1} count=${sessions.get(ex.id)?.length} onClick=${() => toggle(ex.id)} />`)}</div>
       </div>`)}
-      ${!list.length && html`<div class="empty"><h3>${tr('No match for “{q}”', { q })}</h3>
-        <p>${tr('Create it as your own exercise.')}</p>
-        <div style="margin-top:14px"><button class="btn btn-tinted" onClick=${create}><${Icon} name="plus" />${tr('Create “{name}”', { name: q.trim() || tr('new exercise') })}</button></div></div>`}
+      ${!list.length && html`<${NoExercises} q=${q} reset=${() => { setQ(''); setPart('all'); }} create=${create} />`}
     </div></div>
-    ${multi && html`<div class="bottom-bar">
-      <button class="btn btn-primary btn-block btn-lg" id="picker-add" disabled=${!sel.length} onClick=${() => close(sel)}>
-        ${sel.length ? tr('Add {n}', { n: plural(sel.length, 'exercise') }) : tr('Select exercises')}</button>
-    </div>`}`;
+    ${multi && (sel.length
+      ? html`<${SelectionBar} ids=${sel} remove=${toggle} add=${() => close(sel)} />`
+      : html`<div class="bottom-bar"><button class="btn btn-block btn-lg" id="picker-add" disabled>Select exercises</button></div>`)}`;
 }
 
 /** Create (ex = null) or edit an exercise. Resolves to the saved exercise or undefined. */

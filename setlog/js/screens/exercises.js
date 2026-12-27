@@ -9,8 +9,9 @@ import {
 import {
   exerciseRecords, exerciseSeries, chartMetricsFor, est1RM, hasLoadRecords, usesWeight, isWorking, formulaLabel, loggedFields,
 } from '../calc.js';
-import { BODY_PARTS, BODY_PART_LABEL, CATEGORY_LABEL } from '../seed.js';
-import { editExercise, pickExercises, matchExercise } from '../pickers.js';
+import { BODY_PART_LABEL, CATEGORY_LABEL } from '../seed.js';
+import { editExercise, pickExercises, ExerciseFilters, NoExercises, exerciseSubtitle } from '../pickers.js';
+import { filterExercises } from '../core/catalog.js';
 import { LineChart } from '../charts.js';
 import {
   Screen, Empty, push, pop, actionSheet, confirmDialog, toast, promptDialog, Seg, Cell, ProfileSwitcher,
@@ -29,7 +30,7 @@ export function ExercisesTab() {
   const [sort, setSort] = useState('name');
   const [showHidden, setShowHidden] = useState(false);
   const all = allSessions(undefined, S.activeProfile);
-  let list = exerciseList().filter((e) => (showHidden ? true : !e.hidden) && (part === 'all' || e.bodyPart === part) && matchExercise(e, q));
+  let list = filterExercises(exerciseList(), q, part, showHidden);
   const count = (id) => all.get(id)?.length || 0;
   if (sort === 'freq') list = [...list].sort((a, b) => count(b.id) - count(a.id) || a.name.localeCompare(b.name));
   if (sort === 'recent') {
@@ -42,27 +43,19 @@ export function ExercisesTab() {
     if (c === 'hidden') setShowHidden(!showHidden);
   };
   let lastL = null;
-  return html`<${Screen} large=${tr('Exercises')} nav=${{
+  return html`<${Screen} large=${tr('Exercises')} scrollKey=${JSON.stringify([q, part, sort, showHidden, S.activeProfile])} nav=${{
     left: html`<button class="nav-btn" onClick=${menu} aria-label=${tr('More options')}><${Icon} name="more" /></button>`,
     right: html`<button class="nav-btn" id="new-exercise" onClick=${create} aria-label=${tr('New exercise')}><${Icon} name="plus" /></button>`,
   }}>
     <div class="sticky-top" style="top:0">
       <div style="margin-bottom:8px"><${ProfileSwitcher} compact /></div>
-      <label class="search"><${Icon} name="search" />
-        <input type="search" id="exercise-search" placeholder=${tr('Search {n} exercises', { n: exerciseList().filter((e) => !e.hidden).length })}
-          value=${q} autocomplete="off" autocorrect="off" spellcheck=${false} onInput=${(e) => setQ(e.target.value)} />
-        ${q && html`<button onClick=${() => setQ('')} aria-label=${tr('Clear search')}><${Icon} name="x" size=${16} /></button>`}
-      </label>
-      <div class="chips" style="margin-top:10px">
-        <button class=${'chip' + (part === 'all' ? ' on' : '')} onClick=${() => setPart('all')}>${tr('All')}</button>
-        ${BODY_PARTS.map((b) => html`<button class=${'chip' + (part === b.id ? ' on' : '')} onClick=${() => setPart(b.id)}>${b.label}</button>`)}
-      </div>
+      <${ExerciseFilters} id="exercise-search" q=${q} setQ=${setQ} part=${part} setPart=${setPart} count=${list.length} />
       <div style="margin-top:10px"><${Seg} value=${sort} onChange=${setSort}
         options=${[{ value: 'name', label: tr('A–Z') }, { value: 'freq', label: tr('Most done') }, { value: 'recent', label: tr('Recent') }]} /></div>
     </div>
     <div class="group">
       ${list.map((ex) => {
-        const L = sort === 'name' ? (/[a-z]/i.test(ex.name[0]) ? ex.name[0].toUpperCase() : '#') : null;
+        const L = sort === 'name' && !q.trim() && part === 'all' ? (/[a-z]/i.test(ex.name[0]) ? ex.name[0].toUpperCase() : '#') : null;
         const head = L && L !== lastL;
         lastL = L;
         const n = count(ex.id);
@@ -70,13 +63,12 @@ export function ExercisesTab() {
         return html`${head && html`<div class="letter-head" style="padding-left:14px;background:var(--surface)">${L}</div>`}
           <button class="cell" key=${ex.id} onClick=${() => push('exercise', { id: ex.id })}>
             <div class="cell-main"><div class="cell-title">${ex.name}${ex.hidden ? html` <span class="tag">${tr('Hidden')}</span>` : ''}</div>
-              <div class="cell-sub">${BODY_PART_LABEL[ex.bodyPart] || tr('Other')}${n ? ` · ${plural(n, 'time')} · ${relDayLower(last)}` : ''}</div></div>
+              <div class="cell-sub">${exerciseSubtitle(ex)}${n ? ` · ${plural(n, 'time')} · ${relDayLower(last)}` : ''}</div></div>
             <span class="chev"><${Icon} name="chevronRight" /></span>
           </button>`;
       })}
     </div>
-    ${!list.length && html`<div class="empty"><h3>${tr('Nothing found')}</h3><p>${tr('Try another word, or create your own exercise.')}</p>
-      <div style="margin-top:14px"><button class="btn btn-tinted" onClick=${create}><${Icon} name="plus" />${tr('New exercise')}</button></div></div>`}
+    ${!list.length && html`<${NoExercises} q=${q} reset=${() => { setQ(''); setPart('all'); }} create=${create} />`}
   <//>`;
 }
 

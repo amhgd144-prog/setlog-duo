@@ -1,4 +1,4 @@
-import { exerciseComplete, exerciseProgress } from './core/duo.js';
+import { exerciseComplete, exerciseProgress, hasRemainingSets } from './core/duo.js';
 import { html, useState, useEffect } from './lib.js';
 import { S, profileLabel, getProfile, stats } from './store.js';
 import { fmt, parseNum, numToInput } from './util.js';
@@ -6,42 +6,57 @@ import { setText, SET_TYPE_NAME } from './format.js';
 import { setToDraft } from './core/drafts.js';
 import { comparisonRows } from './core/sessions.js';
 import { Icon } from './icons.js';
-import { openDialog, toast } from './ui.js';
+import { openDialog, Seg, toast } from './ui.js';
 
-// Read card order on demand so a delayed move or repeated exercise never
-// sends the user to a different instance of the same movement.
+// Snapshot the rendered order on open. The same exercise can occur twice,
+// and the delayed fold can move a card while the dialog is visible.
 export async function jumpToExercise(a, scroll) {
   const entries = new Map(a.exercises.map(e => [String(e.id), e]));
-  const cards = [...scroll.querySelectorAll('.ex-block[data-entry]')];
+  const cards = [...scroll.querySelectorAll('.ex-block[data-entry]')].map(el => ({
+    el, counts: exerciseProgress(entries.get(el.dataset.entry), a.profileId),
+  }));
   if (!cards.length) return;
-  const card = await openDialog(close => html`
-    <div class="dialog workout-dialog" role="dialog" aria-label="Jump to exercise">
-      <h3>Jump to exercise</h3>
-      <div class="workout-dialog-body">
-        ${cards.map(el => {
-          const entry = entries.get(el.dataset.entry);
-          const counts = exerciseProgress(entry, a.profileId);
-          return html`<button class="jump-item" onClick=${() => close(el)}>
-            <strong>${el.getAttribute('aria-label')}</strong>
-            <span class="jump-counts">
-              ${counts.map(({ id, done, total }) => html`
-                <span style=${{ '--user-color': getProfile(id).color }}>
-                  ${profileLabel(id)} ${done}/${total}
-                  ${total > 0 && done === total && html`<${Icon} name="check" size=${14}/>`}
-                </span>`)}
-              ${!counts.length && 'Skipped'}
-            </span>
-          </button>`;
-        })}
-      </div>
-      <button class="btn btn-block" onClick=${() => close()}>Cancel</button>
-    </div>`);
+  const card = await openDialog(close => html`<${JumpDialog} cards=${cards} close=${close} />`);
   if (!card?.isConnected) return;
   card.querySelector('button[aria-expanded="false"].fold-toggle')?.click();
   requestAnimationFrame(() => {
     card.scrollIntoView({ block: 'start' });
     card.querySelector('.ex-title')?.focus({ preventScroll: true });
   });
+}
+
+function JumpDialog({ cards, close }) {
+  const [filter, setFilter] = useState('all');
+  const remaining = cards.filter(card => hasRemainingSets(card.counts));
+  const shown = filter === 'all' ? cards : remaining;
+  return html`<div class="dialog workout-dialog" role="dialog" aria-label="Jump to exercise">
+    <h3>Jump to exercise</h3>
+    <${Seg} id="jump-filter" value=${filter} onChange=${setFilter} options=${[
+      { value: 'all', label: `All (${cards.length})` },
+      { value: 'remaining', label: `Remaining (${remaining.length})` },
+    ]} />
+    <div class="workout-dialog-body" key=${filter}>
+      ${shown.map(({ el, counts }) => html`<button class="jump-item" key=${el.dataset.entry} onClick=${() => close(el)}>
+        <strong>${el.getAttribute('aria-label')}<${Icon} name="chevronRight" size=${16} /></strong>
+        <${CardProgress} counts=${counts} />
+      </button>`)}
+      ${!shown.length && html`<p class="jump-empty" role="status">No exercises remaining</p>`}
+    </div>
+    <button class="btn btn-block" onClick=${() => close()}>Cancel</button>
+  </div>`;
+}
+
+function CardProgress({ counts }) {
+  return html`<span class="jump-counts">
+    ${counts.map(({ id, done, total }) => html`<span class="jump-lane" key=${id} style=${{ '--user-color': getProfile(id).color }}>
+      <span class="profile-dot" aria-hidden="true"></span>
+      <span class="ellipsis">${profileLabel(id)}</span>
+      <b class="tnum">${done}/${total}</b>
+      ${total > 0 && done === total && html`<${Icon} name="check" size=${14} />`}
+      <progress aria-hidden="true" max=${total || 1} value=${done}></progress>
+    </span>`)}
+    ${!counts.length && 'Skipped'}
+  </span>`;
 }
 
 export function ProgressBars({ a, onJump }) {
@@ -84,9 +99,7 @@ export function useFold(entry, pid, enabled, setFinishedIds) {
     const t = setTimeout(update, 850);
     return () => clearTimeout(t);
   }, [enabled, complete, entry.id, setFinishedIds]);
-  const summary = list
-    .map(({ id, done, total }) => profileLabel(id) + ' ' + done + '/' + total)
-    .join(' · ');
+  const summary = closed && html`<${CardProgress} counts=${list} />`;
   const button =
     enabled &&
     html`<button
@@ -94,7 +107,7 @@ export function useFold(entry, pid, enabled, setFinishedIds) {
       aria-label=${closed ? 'Expand exercise' : 'Collapse exercise'}
       onClick=${() => set(!closed)}
     >
-      ${closed ? '▸' : '▾'}
+      <${Icon} name=${closed ? 'chevronRight' : 'chevronDown'} />
     </button>`;
   return { button, closed: enabled && closed, summary };
 }

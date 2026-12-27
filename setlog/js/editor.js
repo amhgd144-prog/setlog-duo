@@ -126,7 +126,7 @@ export function WorkoutEditor({
 
   const [target,assign]=useState('both');
   const addExercises = async () => {
-    const ids = await pickExercises({ multi: true });
+    const ids = await pickExercises({ target: duo ? target : mode === 'template' ? undefined : soloPid });
     if (!ids || !ids.length) return;
     const n=draft.exercises.length;
     addEntries(draft, ids);
@@ -469,7 +469,7 @@ function DuoLane({ pid, entry, ex, draft, onChange, before, excludeWorkoutId }) 
       openTools({ tab: 'plates', weight: v !== null && v !== undefined ? (wUnit() === 'lb' ? v * 0.45359237 : v) : undefined });
     }
     if(choice==='individual'||choice==='individualRemove'){
-      const ids=choice==='individual'?await pickExercises({multi:true}):[];
+      const ids = choice === 'individual' ? await pickExercises({ target: pid }) : [];
       if(choice==='individual'&&!ids?.length)return;
       if(!await confirmDialog({title:'Remove '+ex.name+' for '+name+'?',message:'Their sets on this card will be excluded.',ok:'Remove',destructive:true}))return;
       const i=draft.exercises.indexOf(entry);
@@ -655,7 +655,7 @@ function ExerciseBlock({
       if (v !== null) { patchExercise(draft, ex.id, { pinnedNote: v.trim() }); onChange(); }
     }
     if (choice === 'replace') {
-      const id = await pickExercises({ multi: false, title: tr('Replace exercise') });
+      const id = await pickExercises({ multi: false, target: mode === 'template' ? undefined : pid, title: tr('Replace exercise') });
       if (id) replaceSharedExercise(entry, ex, id, onChange);
     }
     if (choice === 'superset') await openSupersetMenu(entry, draft, onChange);

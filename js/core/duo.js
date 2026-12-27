@@ -17,6 +17,12 @@ export function exerciseProgress(entry, soloId) {
     }));
 }
 
+// Empty participating lanes still need attention. An entirely skipped card
+// stays available under All for Add back, but has no work remaining.
+export function hasRemainingSets(counts) {
+  return counts.some(({ done, total }) => !total || done < total);
+}
+
 export const PROFILE_COLORS = [
   '#2a78d6', // blue
   '#e06d3b', // coral orange

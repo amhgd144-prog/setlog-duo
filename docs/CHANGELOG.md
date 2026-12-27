@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.22
+
+Review selected exercises in tap order and remove any before adding. Search shows the match count and what to log. In Duo, check who you’re adding for under the picker title. Tap the workout clock or progress bar and choose Remaining to see unfinished exercises. Folded cards and jump rows show each person’s progress.
+
 ## 2.0.21
 
 Compact page and workout headers, wider template previews, clearer set fields and profile colors, and updated History and Progress layouts. Find the start date and time under Workout options.
