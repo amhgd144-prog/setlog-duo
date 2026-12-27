@@ -346,6 +346,9 @@ test('installed app requests the dark palette background for Android navigation'
   const { THEMES } = await import('../setlog/js/core/themes.js');
   const manifest = JSON.parse(read(path.join(APP, 'manifest.webmanifest')));
   assert.equal(manifest.theme_color, THEMES.dark.colors.bg);
+  assert.equal(manifest.background_color, manifest.theme_color);
+  const html = read(path.join(APP, 'index.html'));
+  assert.match(html, /<meta name="color-scheme" content="light dark">[\s\S]*<link rel="stylesheet"/);
   assert.ok(read(path.join(APP, 'sw.js')).includes("'./manifest.webmanifest'"));
 });
 
@@ -355,7 +358,7 @@ test('service worker caches core/duo.js, matches APP_VERSION, and keeps core/duo
   const store = read(path.join(APP, 'js/store.js'));
   const swVer = /const VERSION = 'setlog-v([^']+)';/.exec(sw)?.[1];
   const appVer = /export const APP_VERSION = '([^']+)';/.exec(store)?.[1];
-  assert.equal(swVer, '2.0.12');
+  assert.equal(swVer, '2.0.13');
   assert.equal(swVer, appVer);
   assert.ok(sw.includes("'./js/core/duo.js'"));
   const duoSrc = stripComments(read(path.join(APP, 'js/core/duo.js')));

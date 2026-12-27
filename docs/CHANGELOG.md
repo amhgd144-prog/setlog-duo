@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.13
+
+The installed app now starts with the same dark background requested for Android navigation. The device can still override the button strip.
+
 ## 2.0.12
 
 Setlog now requests a dark background behind Android's navigation buttons on supported installations. In-app themes are unchanged.

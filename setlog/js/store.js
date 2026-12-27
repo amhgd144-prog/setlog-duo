@@ -33,7 +33,7 @@ export {
   validProfileId,
 } from './core/duo.js';
 
-export const APP_VERSION = '2.0.12';
+export const APP_VERSION = '2.0.13';
 
 export const DEFAULT_SETTINGS = {
   unit: 'kg',

@@ -1,6 +1,6 @@
 # Shipped behavior
 
-Profile > Settings > Theme controls the page. Auto follows the device. The installed app requests a dark Android navigation bar through manifest.webmanifest for all themes. The browser and Android control the final color and when an existing installation refreshes it.
+Profile > Settings > Theme controls the page. Auto follows the device. The installed app uses a dark launch background and requests a matching Android navigation bar for all themes. Before CSS loads, index.html allows the browser to use the device color scheme. The selected page theme still takes effect once loaded. The browser and Android control the final color and when an existing installation refreshes it.
 
 The muscle map and list cover 30 groups. Quadratus lumborum is a deep muscle shown approximately on the lower back. Use Exercises → More options → Show hidden exercises to review retired entries. Hiding keeps their workout records and IDs intact.
 

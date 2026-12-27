@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2.0.13 | 2026-12-27 | Android launch colors
+
+- On a Galaxy S23 FE with One UI 8.5 the buttons stayed white after 2.0.12. Matched manifest.webmanifest background_color to theme_color (#0b0d11) and declared light and dark support before CSS in index.html. This changes the launch background across themes. It cannot force the system bar color. Preserved standalone mode, app identity, theme selection and storage.
+- Mirrored both files plus js/store.js and sw.js under setlog/ and root. Updated README.md, docs/FEATURES.md, docs/CHANGELOG.md and tests/duo.test.mjs.
+- Release checkout C:/workspace/setlog209release based on addddde. npm unavailable. Node 24 passed all 65 tests. Runtime parity passed. Temporary Edge localhost probe confirmed both manifest colors, early scheme declaration and page colors across four fixed themes and Auto on dark. Android button strip, launch splash and offline upgrade remain unverified. GitHub DNS unavailable during development.
+
 ## 2.0.12 | 2026-12-27 | Android navigation bar
 
 - Set theme_color in setlog/manifest.webmanifest and its Pages mirror to the Dark background for installed browsers that use it behind Android buttons. This static hint applies to light themes too. Page colors, splash background, data and app identity are unchanged.
