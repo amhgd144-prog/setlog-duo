@@ -1,5 +1,7 @@
 # Shipped behavior
 
+Profile > Settings > Theme controls the page. Auto follows the device. The installed app requests a dark Android navigation bar through manifest.webmanifest for all themes. The browser and Android control the final color and when an existing installation refreshes it.
+
 The muscle map and list cover 30 groups. Quadratus lumborum is a deep muscle shown approximately on the lower back. Use Exercises → More options → Show hidden exercises to review retired entries. Hiding keeps their workout records and IDs intact.
 
 In Progress → Muscles and the exercise editor, Both shows the two figures together. Choose Front or Back for a larger target. For example, assign Hip abductors on Front, switch to Back to see the same assignment and tap again with the same role to clear it. Wrist flexors are on the front and extensors on the back. Either side selects the same group. Upper chest and Chest are separate. The color key and assignment swatches follow Auto, Light, Dark, Strawberry Matcha and Intense Red. The list remains available for small targets.

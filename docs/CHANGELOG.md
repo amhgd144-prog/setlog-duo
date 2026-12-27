@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.12
+
+Setlog now requests a dark background behind Android's navigation buttons on supported installations. In-app themes are unchanged.
+
 ## 2.0.11
 
 Front and Back in Progress now list the visible muscles. Tap a name to highlight it or Details to open its statistics. Larger labels stay away from your finger when identifying a muscle.
