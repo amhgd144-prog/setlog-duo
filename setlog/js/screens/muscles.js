@@ -1,7 +1,7 @@
 import { html, useState } from '../lib.js';
 import { groups, roles, muscleTrends } from '../core/muscles.js';
 import { Body, useMuscleChoice } from '../anatomy.js';
-import { S, useStore, workoutsFor, profileLabel } from '../store.js';
+import { S, useStore, workoutsFor, profileLabel, visibleProfileId } from '../store.js';
 import { push, Seg, Screen } from '../ui.js';
 import { setText } from '../format.js';
 import { fmt, relDayLower } from '../util.js';
@@ -52,7 +52,7 @@ export function MusclePicker({ map, change }) {
       <summary>Select muscles from list</summary>
       ${keys.map((k) => html`<button class="mrow" onClick=${() => choice.offer(k, 'list')}>${groups[k]}<strong>${roles[map[k]] || '+'}</strong></button>${choice.bar('list', k)}`)}
     </details>
-    <small>Changes apply to past sessions for both profiles.</small>
+    <small>Changes apply to all past sessions.</small>
   </section>`;
 }
 const metrics = ['Weighted', 'Direct', 'Indirect', 'Stabilizer'];
@@ -69,10 +69,11 @@ function useData() {
 }
 export function Muscles() {
   useData();
-  const [pid, user] = useState(S.activeProfile),
+  const [selected, user] = useState(S.activeProfile),
     [days, period] = useState(7),
     [metric, choose] = useState('weighted'),
     [factor, weight] = useState(0.5);
+  const pid = visibleProfileId(selected);
   const { result, missing } = muscleTrends(workoutsFor(pid), S.exercises, { days, metric, factor });
   const number = k => result[k].value;
   const sorted = keys.slice().sort((a, b) => number(b) - number(a));
@@ -81,11 +82,11 @@ export function Muscles() {
   const select = (k) => push('muscle', { k, pid, days, factor, metric });
   const choice = useMuscleChoice(select, () => 'Details', number);
   return html`<div class="mus">
-    <${Seg}
+    ${S.settings.duoEnabled && html`<${Seg}
       options=${['p1', 'p2'].map((value) => ({ label: profileLabel(value), value }))}
       value=${pid}
       onChange=${id => { choice.clear(); user(id); }}
-    />
+    />`}
     <div class="row">
       <select aria-label="Set type" class="select" onChange=${(e) => choose(e.target.value)}>
         ${metrics.map((v, i) => html`<option value=${i ? String(i - 1) : 'weighted'} selected=${metric === (i ? String(i - 1) : 'weighted')}>${v} sets</option>`)}
@@ -136,8 +137,9 @@ export function Muscles() {
 }
 export function MuscleDetail({ k, pid, days, factor, metric = 'weighted' }) {
   useData();
-  const [who, user] = useState(pid),
+  const [selected, user] = useState(pid),
     [limit, more] = useState(15);
+  const who = visibleProfileId(selected);
   const a = muscleTrends(workoutsFor(who), S.exercises, { days, metric, factor }).result[k];
   const { weeks } = a;
   const max = Math.max(1, ...weeks.map((v) => v.n));
@@ -149,11 +151,11 @@ export function MuscleDetail({ k, pid, days, factor, metric = 'weighted' }) {
   }
   return html`<${Screen} nav=${{ back: 'Progress', title: groups[k] }}>
     <div class="mus">
-      <${Seg}
+      ${S.settings.duoEnabled && html`<${Seg}
         options=${['p1', 'p2'].map((value) => ({ label: profileLabel(value), value }))}
         value=${who}
         onChange=${user}
-      />
+      />`}
       <div class="plot">
         <strong>${metricName(metric)} sets · ${a.value} ${comparison(a)}</strong>
         <div><small>${periodLabel(days)}</small></div>

@@ -1,5 +1,11 @@
 # Release checks
 
+## Partner visibility (2.0.23)
+
+1. At 360 and 412 CSS pixels, use two names, different bench press loads and set counts, linked history and a measurement. Start from a backup without `duoEnabled`. Select Person 2, leave an edited workout open and try Hide Duo partner in Profile > Settings. Verify the edit survives. Save or cancel the edit.
+2. Leave Person 2's linked workout and muscle details open in different tabs. Select Duo on Workout. Hide the partner and revisit all six tabs. Check that only the primary history, measurements, chart points, muscle counts, weekly bars and contributors remain. Check linked timing, partner links, profile selectors and Duo starts are gone. Both must still show both body views.
+3. Check template preview and repeat a workout. Reload offline. Verify CSV export is primary only and full JSON keeps both people. Add Duo partner during a primary Solo workout. Check its entries, the original partner's data and linked workouts. Hiding must be unavailable during a Duo or Person 2 Solo workout.
+
 ## Agent guide and prior evidence
 
 For handoffs, run `node scripts/context.mjs workout`, `node scripts/context.mjs muscles` and `node scripts/context.mjs backup`. Verify each includes [the guide](AGENT_GUIDE.md), the change history and the [roadmap](ROADMAP.md) once. Check referenced files, release labels and links against the current checkout. Keep generated exports out of Git.

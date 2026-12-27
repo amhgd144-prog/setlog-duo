@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.23
+
+Training alone? In Profile > Settings > Profiles, choose Hide Duo partner to remove partner controls across the app, including Progress and Muscles. Add Duo partner brings the same profile and history back. Full backups still include both people.
+
 ## 2.0.22
 
 Review selected exercises in tap order and remove any before adding. Search shows the match count and what to log. In Duo, check who you’re adding for under the picker title. Tap the workout clock or progress bar and choose Remaining to see unfinished exercises. Folded cards and jump rows show each person’s progress.

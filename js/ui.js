@@ -5,7 +5,7 @@ import {
 } from './lib.js';
 import { Icon } from './icons.js';
 import {
-  S, emit, subscribe, useStore, profiles, setActiveProfile, profileLabel, profileInitial, getProfile,
+  S, emit, subscribe, useStore, profiles, getWorkout, setActiveProfile, profileLabel, profileInitial, getProfile,
 } from './store.js';
 import { uid } from './util.js';
 
@@ -37,6 +37,26 @@ export async function setTab(t) {
   }
   nav.tab = t;
   emit('nav');
+}
+// Tabs stay mounted. Never leave a hidden workout open or discard unsaved edits.
+export function closeProfileScreens(restoring = false) {
+  const affected = [];
+  for (const stack of Object.values(nav.stacks)) {
+    const index = stack.findIndex(({ screen, props }) => {
+      if (props.profileId === 'p2' || props.forProfile === 'p2' || props.pid === 'p2') return true;
+      if (screen !== 'workout-detail' && screen !== 'workout-edit' && !props.fromWorkoutId) return false;
+      return restoring || getWorkout(props.fromWorkoutId || props.id)?.profileId === 'p2';
+    });
+    if (index < 0) continue;
+    if (stack.slice(index).some(e => leaveGuards.get(e.key)?.())) {
+      toast('Save or cancel your open edits first.');
+      return false;
+    }
+    affected.push({ stack, index });
+  }
+  for (const { stack, index } of affected) stack.splice(index);
+  if (affected.length) emit('nav');
+  return true;
 }
 export function push(screen, props = {}) {
   nav.stacks[nav.tab].push({ key: uid(), screen, props });
@@ -291,8 +311,9 @@ export function ProfileBadge({ id, small = false, showName = true }) {
 }
 
 export function ProfileSwitcher({ compact = false, value = null, onChange = null, style = '' }) {
-  useStore('profiles', 'profile', 'activeProfile');
+  useStore('profiles', 'profile', 'activeProfile', 'settings');
   const list = profiles();
+  if (list.length < 2) return null;
   const active = value || S.activeProfile;
   const pick = (id) => {
     if (onChange) onChange(id);

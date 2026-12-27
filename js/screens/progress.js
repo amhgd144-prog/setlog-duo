@@ -27,17 +27,19 @@ function ExerciseGraph() {
   const [id,choose] = useState('');
   const [query,search] = useState('');
   const [editing,open] = useState(false);
-  const [mode,select] = useState('both');
+  const [selectedMode,select] = useState('both');
+  const mode = S.settings.duoEnabled ? selectedMode : 'p1';
+  const history = S.settings.duoEnabled ? S.workouts : workoutsFor('p1');
   const [measure,setMetric] = useState('weight');
   const [months,setMonths] = useState(0);
   const [warmups,toggle] = useState(false);
   const [selection,pick] = useState('');
   if (nav.tab !== 'progress') return null;
   const all = [...S.exercises.values()].sort((a,b)=>a.name.localeCompare(b.name));
-  const ex = S.exercises.get(id) || S.exercises.get(S.workouts[0]?.exercises[0]?.exerciseId) || all.find(e=>e.name==='Bench Press (Barbell)') || all[0];
+  const ex = S.exercises.get(id) || S.exercises.get(history[0]?.exercises[0]?.exerciseId) || all.find(e=>e.name==='Bench Press (Barbell)') || all[0];
   if (!ex) return null;
   const cats = new Set([ex.category]);
-  for (const w of S.workouts) for (const e of w.exercises) if (e.exerciseId===ex.id && e.category) cats.add(e.category);
+  for (const w of history) for (const e of w.exercises) if (e.exerciseId===ex.id && e.category) cats.add(e.category);
   const metrics = [...([...cats].some(usesWeight)?['weight','avg','sets']:[]),...([...cats].some(usesTime)?['time']:[]), ...([...cats].some(hasLoadRecords)?['rm','volume']:[])];
   if (!metrics.length) metrics.push('reps');
   const metric = metrics.includes(measure)?measure:metrics[0];
@@ -67,7 +69,7 @@ function ExerciseGraph() {
       ${editing && html`<div class="progress-options">
         <input class="input" autoFocus placeholder="Search exercises" value=${query} onInput=${e=>search(e.target.value)} />
         <div>${all.filter(e=>e.name.toLowerCase().includes(query.trim().toLowerCase())).map(e=>html`<button key=${e.id} onClick=${()=>{choose(e.id);open(false);pick('');setMetric('weight');}}>${e.name}</button>`)}</div></div>`}
-      <${Seg} options=${['p1','p2','both'].map(value=>({value,label:value==='both'?'Both':profileLabel(value)}))} value=${mode} onChange=${select} />
+      ${S.settings.duoEnabled && html`<${Seg} options=${['p1','p2','both'].map(value=>({value,label:value==='both'?'Both':profileLabel(value)}))} value=${mode} onChange=${select} />`}
       <div class="progress-controls">
         <select aria-label="Metric" value=${metric} onChange=${e=>{setMetric(e.target.value);pick('');}}>${metrics.map(m=>html`<option value=${m} selected=${metric===m}>${labels[m]}</option>`)}</select>
         <label><input type="checkbox" checked=${warmups} onChange=${e=>toggle(e.target.checked)} /> Warm-ups</label>

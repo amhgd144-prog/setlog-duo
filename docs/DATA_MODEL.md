@@ -12,6 +12,10 @@ IndexedDB holds exercise definitions, templates, workouts, measurements and key-
 
 Active rest timers may include expired=true after the one-time alert. Older timers without this flag still count down. Elapsed time uses the original start timestamp. No rest measurements are added to completed workout records.
 
+## Partner visibility (2.0.23)
+
+`kv.settings.duoEnabled` defaults to true. Only explicit false hides p2. On hide or load, constrain the active profile to p1 without changing record ownership. A recovered Duo or p2 Solo draft takes priority over a conflicting hidden setting. The schema stays at 2. JSON retains the setting, both profiles, linked IDs and all saved records. Visibility only affects the choice of CSV export in Settings.
+
 ## Active workout recovery (2.0.9)
 
 The current draft uses IndexedDB kv.active and localStorage setlog.active. Validate before normalizing, choose the newest usable updatedAt and keep the typed strings. If both fail, try kv.activePrevious, the last valid snapshot for the same workout. Legacy Solo defaults to p1. Older partial Duo lanes can be filled only after intact copies have been tried.

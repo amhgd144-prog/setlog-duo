@@ -1,5 +1,6 @@
 // Profile tab (per-profile dashboard) and Settings (both profiles, backup, Strong import/export).
 import { html, useState } from '../lib.js';
+import { needsPartner } from '../core/duo.js';
 import { Icon } from '../icons.js';
 import {
   S, useStore, stats, setSetting, updateProfile, getProfile, profileLabel, setMeta,
@@ -12,7 +13,7 @@ import {
 } from '../calc.js';
 import { BarChart } from '../charts.js';
 import {
-  Screen, push, openDialog, confirmDialog, promptDialog, actionSheet, toast, Seg, Switch, Cell, ProfileSwitcher,
+  Screen, push, closeProfileScreens, openDialog, confirmDialog, promptDialog, actionSheet, toast, Seg, Switch, Cell, ProfileSwitcher,
 } from '../ui.js';
 import {
   fmt, fmtNum, plural, isIOS, isStandalone, DAY, fmtClock, relDay, relDayLower, parseNum, parsePlates, slug,
@@ -81,14 +82,14 @@ export function ProfileTab() {
   }
   const monthVol = withProfileCalc(pid, () => ws.filter((w) => w.startedAt >= since).reduce((a, w) => a + workoutVolume(w, S.exercises), 0));
 
-  const needsBackup = !isPreview() && S.workouts.length >= 3 && (!S.meta.lastBackupAt || Date.now() - S.meta.lastBackupAt > 14 * DAY)
+  const needsBackup = !isPreview() && (S.settings.duoEnabled ? S.workouts : ws).length >= 3 && (!S.meta.lastBackupAt || Date.now() - S.meta.lastBackupAt > 14 * DAY)
     && (!S.meta.backupSnoozedAt || Date.now() - S.meta.backupSnoozedAt > 7 * DAY);
   const showInstall = !isPreview() && !isStandalone() && !S.meta.installHintDismissed;
 
   return html`<${Screen} large=${titleName} nav=${{
     right: html`<button class="nav-btn" id="open-settings" onClick=${() => push('settings')} aria-label=${tr('Settings')}><${Icon} name="gear" /></button>`,
   }}>
-    <div style="margin:-2px 0 12px"><${ProfileSwitcher} /></div>
+    <${ProfileSwitcher} style="margin:-2px 0 12px" />
     ${!prof.name && html`<button class="link-btn" style="margin:-4px 0 10px" onClick=${() => editProfileDialog(pid)}>${tr('Add your name')}</button>`}
     <div class="stack">
       ${S.storage !== 'ok' && html`<div class="banner warn"><${Icon} name="warn" /><div><strong>${tr('Storage is unavailable.')}</strong>
@@ -156,7 +157,7 @@ export async function doBackup() {
 }
 
 async function doExportCSV() {
-  const choice = await actionSheet({
+  const choice = !S.settings.duoEnabled ? 'p1' : await actionSheet({
     title: tr('Export workouts'),
     actions: [
       { label: tr('{name} (Strong CSV)', { name: profileLabel('p1') }), value: 'p1' },
@@ -195,6 +196,7 @@ async function doRestore() {
     ok: tr('Replace'), destructive: true,
   });
   if (!ok) return;
+  if (d.kv?.settings?.duoEnabled === false && !closeProfileScreens(true)) return;
   try { await replaceAllData(d); }
   catch { toast('Restore failed. Check storage and the backup file.'); return; }
   toast(tr('Backup restored'));
@@ -206,7 +208,7 @@ async function doStrongImport() {
   const f = await pickFile('.csv,text/csv,text/comma-separated-values,application/csv,text/plain');
   if (!f) return;
   if (/^\uFEFF?Profile,Date,/i.test(f.text) && !await confirmDialog({
-    title:'Combined CSV', message:'Import only rows for ' + targetName + '? Switch profiles and import again for the other person.', ok:'Import'
+    title:'Combined CSV', message:'Import only rows for ' + targetName + '?' + (S.settings.duoEnabled ? ' Switch profiles and import again for the other person.' : ''), ok:'Import'
   })) return;
   let units = { weightUnit: S.settings.unit, distUnit: S.settings.distUnit, profileId: targetPid };
   let res;
@@ -274,7 +276,7 @@ function ImportPreview({ close, s, targetName }) {
 async function doDeleteAll() {
   const ok = await confirmDialog({
     title: tr('Delete all data?'),
-    message: tr('Every workout, template, measurement and custom exercise for both profiles on this phone will be erased. Settings, profile names, folders and changes to built-in exercises are reset too.'),
+    message: !S.settings.duoEnabled ? 'All saved data on this phone will be erased, including hidden history. Settings will reset.' : tr('Every workout, template, measurement and custom exercise for both profiles on this phone will be erased. Settings, profile names, folders and changes to built-in exercises are reset too.'),
     ok: tr('Continue'), destructive: true,
   });
   if (!ok) return;
@@ -348,13 +350,16 @@ function HistoryStartDialog({ close }) {
 }
 
 export function SettingsScreen() {
-  useStore('settings', 'meta', 'workouts', 'profile', 'profiles', 'activeProfile');
+  useStore('settings', 'meta', 'workouts', 'profile', 'profiles', 'activeProfile', 'active');
   const st = S.settings;
   const set = setSetting;
   const p1 = getProfile('p1');
   const p2 = getProfile('p2');
   const p1Count = workoutsFor('p1').length;
-  const p2Count = workoutsFor('p2').length;
+  const locked = needsPartner(S.active);
+  const togglePartner = () => {
+    if (!st.duoEnabled || closeProfileScreens()) set('duoEnabled', !st.duoEnabled);
+  };
 
   const editPlates = async () => {
     const v = await promptDialog({
@@ -387,11 +392,19 @@ export function SettingsScreen() {
         <div class="cell-value ellipsis">${p1.name || tr('Not set')}</div>
         <span class="chev"><${Icon} name="chevronRight" /></span>
       </button>
-      <button class="cell" id="set-profile-p2" onClick=${() => editProfileDialog('p2')}>
+      ${st.duoEnabled && html`<button class="cell" id="set-profile-p2" onClick=${() => editProfileDialog('p2')}>
         <span class="profile-dot" style=${`--user-color:${p2.color};width:14px;height:14px`} aria-hidden="true"></span>
-        <div class="cell-main"><div class="cell-title">${tr('Person 2')}</div><div class="cell-sub">${tr('Secondary profile')}</div></div>
+        <div class="cell-main"><div class="cell-title">${tr('Person 2')}</div><div class="cell-sub">Duo partner</div></div>
         <div class="cell-value ellipsis">${p2.name || tr('Partner')}</div>
         <span class="chev"><${Icon} name="chevronRight" /></span>
+      </button>`}
+      <button class="cell" id="toggle-duo" disabled=${locked} onClick=${togglePartner}>
+        <div class="cell-icon"><${Icon} name=${st.duoEnabled ? 'minus' : 'plus'} /></div>
+        <div class="cell-main">
+          <div class="cell-title">${st.duoEnabled ? 'Hide Duo partner' : 'Add Duo partner'}</div>
+          <div class="cell-sub">${locked ? 'Finish or discard the current workout first.'
+            : st.duoEnabled ? 'Train solo. Full backups still include their data.' : 'Restore the second profile and its history.'}</div>
+        </div>
       </button>
     </div>
 
@@ -466,10 +479,10 @@ export function SettingsScreen() {
 
     <div class="section"><span class="section-title">${tr('Your data')}</span></div>
     <div class="group">
-      <${Cell} icon="upload" id="backup-now" title=${tr('Back up now')} sub=${S.meta.lastBackupAt ? tr('Last backup {when}', { when: relDayLower(S.meta.lastBackupAt) }) : tr('Backs up both profiles and shared templates')} onClick=${doBackup} />
+      <${Cell} icon="upload" id="backup-now" title=${tr('Back up now')} sub=${S.meta.lastBackupAt ? tr('Last backup {when}', { when: relDayLower(S.meta.lastBackupAt) }) : st.duoEnabled ? tr('Backs up both profiles and shared templates') : 'Includes hidden history'} onClick=${doBackup} />
       <${Cell} icon="download" id="restore" title=${tr('Restore from backup')} onClick=${doRestore} />
       <${Cell} icon="swap" id="strong-import" title=${tr('Import from Strong')} sub=${tr('Imports into {name} — in Strong: Settings → Export Workouts, then pick that CSV here', { name: profileLabel(S.activeProfile) })} onClick=${doStrongImport} />
-      <${Cell} icon="share" id="export-csv" title=${tr('Export as CSV')} sub=${tr('Both profiles, Strong-compatible or combined')} onClick=${doExportCSV} />
+      <${Cell} icon="share" id="export-csv" title=${tr('Export as CSV')} sub=${st.duoEnabled ? tr('Both profiles, Strong-compatible or combined') : 'Strong-compatible workouts'} onClick=${doExportCSV} />
       <div class="cell"><div class="cell-icon"><${Icon} name="shield" /></div>
         <div class="cell-main"><div class="cell-title">${tr('Storage')}</div>
           <div class="cell-sub">${S.storage !== 'ok' ? tr('Unavailable — nothing is being saved') : persisted ? tr('Protected from automatic clean-up') : tr('The system may clear it if space runs low')}</div></div>
@@ -481,6 +494,6 @@ export function SettingsScreen() {
       <${Cell} title=${tr('Delete all data')} danger onClick=${doDeleteAll} />
     </div>
 
-    <p class="footnote center" style="margin-top:22px">Setlog ${APP_VERSION} · ${tr('{n} stored', { n: plural(S.workouts.length, 'workout') })} · ${profileLabel('p1')}: ${p1Count} · ${profileLabel('p2')}: ${p2Count}</p>
+    <p class="footnote center" style="margin-top:22px">Setlog ${APP_VERSION} · ${tr('{n} stored', { n: plural(st.duoEnabled ? S.workouts.length : p1Count, 'workout') })}${st.duoEnabled && html` · ${profileLabel('p1')}: ${p1Count} · ${profileLabel('p2')}: ${workoutsFor('p2').length}`}</p>
   <//>`;
 }

@@ -21,7 +21,7 @@ import { applyWorkoutToTemplate, cleanTemplateExercises } from './core/templates
 import { suggestTemplate as suggestFrom } from './core/suggest.js';
 import { previousSetsFrom, bodyweightFrom } from './core/sessions.js';
 import {
-  PROFILE_IDS, PROFILE_COLORS, DEFAULT_PROFILES, isValidHexColor, validProfileId, profileOfRecord,
+  PROFILE_IDS, PROFILE_COLORS, DEFAULT_PROFILES, needsPartner, isValidHexColor, validProfileId, profileOfRecord,
   duoPartnerId, isDuoActive, normalizeProfiles, emptyDuoLane, normalizeActiveDraft, migrateDataForDuo,
   filterByProfile, activeRestFor, hasAnyRunningRest, extractProfileWorkoutDraft, countActiveProgress,
 } from './core/duo.js';
@@ -33,7 +33,7 @@ export {
   validProfileId,
 } from './core/duo.js';
 
-export const APP_VERSION = '2.0.22';
+export const APP_VERSION = '2.0.23';
 
 export const DEFAULT_SETTINGS = {
   unit: 'kg',
@@ -41,6 +41,7 @@ export const DEFAULT_SETTINGS = {
   defaultRest: 120,
   sound: true,
   keepAwake: true,
+  duoEnabled: true,
   showExamples: true,
   askTemplateUpdate: true,
   language: 'auto', // 'auto' | 'en' | 'de'; mirrored to localStorage by i18n.js
@@ -122,7 +123,8 @@ export const ui = {
 };
 
 // ---------- profiles ----------
-export const profiles = () => S.profiles;
+export const profiles = () => S.settings.duoEnabled ? S.profiles : S.profiles.slice(0, 1);
+export const visibleProfileId = id => S.settings.duoEnabled ? validProfileId(id) : 'p1';
 export const getProfile = (id = S.activeProfile) => {
   const pid = validProfileId(id);
   return S.profiles.find((p) => p.id === pid) || DEFAULT_PROFILES[pid === 'p2' ? 1 : 0];
@@ -146,7 +148,7 @@ function mirrorActiveProfile() {
   try { localStorage.setItem(LS_ACTIVE_PROFILE, S.activeProfile); } catch (e) { /* storage unavailable */ }
 }
 export function setActiveProfile(id) {
-  const pid = validProfileId(id);
+  const pid = visibleProfileId(id);
   if (S.activeProfile === pid) return;
   S.activeProfile = pid;
   mirrorActiveProfile();
@@ -258,7 +260,7 @@ export async function load() {
   if (!data.kv?.activeProfile) {
     try {
       const lsProf = localStorage.getItem(LS_ACTIVE_PROFILE);
-      if (lsProf === 'p1' || lsProf === 'p2') S.activeProfile = lsProf;
+      if (lsProf === 'p1' || lsProf === 'p2') S.activeProfile = visibleProfileId(lsProf);
     } catch (e) { /* ignore */ }
   }
   mirrorActiveProfile();
@@ -284,7 +286,7 @@ function resetCaches() {
   measKeys = { p1: -1, p2: -1 };
 }
 
-function applyData(data) {
+function applyData(data, active = normalizeActiveDraft(data.kv?.active || null)) {
   S.exercises = new Map((data.exercises || []).map((e) => [e.id, e]));
   S.workouts = (data.workouts || []).slice().sort((a, b) => b.startedAt - a.startedAt);
   S.templates = data.templates || [];
@@ -293,9 +295,10 @@ function applyData(data) {
   S.profile = { name: '', ...(data.kv?.profile || {}) };
   S.profiles = normalizeProfiles(data.kv?.profiles, S.profile.name);
   S.profile.name = S.profiles[0].name;
-  S.activeProfile = validProfileId(data.kv?.activeProfile);
+  S.settings.duoEnabled = S.settings.duoEnabled !== false || needsPartner(active);
+  S.activeProfile = visibleProfileId(data.kv?.activeProfile);
   S.meta = { ...(data.kv?.meta || {}) };
-  S.active = normalizeActiveDraft(data.kv?.active || null);
+  S.active = active;
   resetCaches();
   syncCalc();
 }
@@ -454,6 +457,13 @@ export function previousSets(exerciseId, { before = Infinity, excludeWorkoutId =
 
 // ---------- settings / profile / meta ----------
 export function setSetting(key, value) {
+  if (key === 'duoEnabled' && !value) {
+    if (needsPartner(S.active)) {
+      ui.toast('Finish or discard the current workout before hiding your partner.');
+      return;
+    }
+    setActiveProfile('p1');
+  }
   const prev = { ...S.settings };
   S.settings[key] = value;
   if (key === 'unit' && prev.unit !== value) {
@@ -587,7 +597,7 @@ export function mergeExercise(fromId, intoId) {
 // ---------- workouts ----------
 export const getWorkout = (id) => S.workouts.find((w) => w.id === id) || null;
 export const pairedDuoWorkout = (w) => {
-  if (!w || !w.duoGroupId) return null;
+  if (!S.settings.duoEnabled || !w || !w.duoGroupId) return null;
   const pid = profileOfRecord(w);
   return S.workouts.find((x) => x.duoGroupId === w.duoGroupId && x.id !== w.id && profileOfRecord(x) !== pid) || null;
 };
@@ -744,7 +754,7 @@ function makeDuoEntryFromSource(e, st) {
 export function startWorkout({ template = null, fromWorkout = null, mode = 'solo', profileId = S.activeProfile } = {}) {
   const now = Date.now();
   const st = S.settings;
-  const duo = mode === 'duo';
+  const duo = S.settings.duoEnabled && mode === 'duo';
   let name = workoutNameForTime(now);
   let templateNotes = '';
   let exercises = [];
@@ -775,7 +785,7 @@ export function startWorkout({ template = null, fromWorkout = null, mode = 'solo
       updatedAt: now,
     };
   } else {
-    const pid = validProfileId(profileId);
+    const pid = visibleProfileId(profileId);
     if (template) {
       name = template.name;
       templateNotes = template.notes || '';
@@ -1077,9 +1087,7 @@ export async function replaceAllData(data) {
   kv.meta = { ...(kv.meta || {}), seedVersion: 0, duoMigrated: 1 };
   delete kv.active;
   if (S.storage === 'ok') await db.replaceAll({ ...normalized, kv });
-  const active = S.active;
-  applyData({ ...normalized, kv });
-  S.active = active; // keep a running workout
+  applyData({ ...normalized, kv }, S.active); // keep a running workout accessible
   mirrorActiveProfile();
   await ensureSeed();
   emit('exercises', 'workouts', 'templates', 'measurements', 'settings', 'profile', 'profiles', 'activeProfile', 'meta', 'active');

@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2.0.23 | 2026-12-28 | Hide and restore the Duo partner
+
+- Added Hide Duo partner and Add Duo partner under Profile > Settings > Profiles. Hiding switches to p1, closes stale partner screens, removes selectors and linked controls, limits charts, muscles and CSV export to p1 and keeps JSON complete. Protected unsaved edits and active workouts. See [features](docs/FEATURES.md) for the example and [data model](docs/DATA_MODEL.md) for the optional setting.
+- Mirrored setlog/js/core/duo.js, js/{store,ui}.js, js/screens/{profile,workout,history,exercises,measure,progress,muscles}.js and sw.js at the Pages root. Updated tests/{duo,recovery}.test.mjs, README.md and docs/{AGENT_GUIDE,CHANGELOG,DATA_MODEL,FEATURES,TESTING}.md. Based on 86ae405 in C:/workspace/setlog-ui.
+- Node 24 passed 81 tests with the package command run directly because npm was unavailable. All 64 runtime files matched the Pages mirror. Disposable Edge checks at 360px dark and 412px light used one linked workout per person, one visible history card, different bench loads and one vs four sets. Verified all tabs, unsaved partner edit protection, muscle detail and chart, linked controls, template preview, offline reload, Solo repeat, re-enabling during p1 Solo and both draft locks. Browser fixture stayed outside Git. Physical Android, installed upgrade, file picker and actual CSV download unverified.
+
 ## 2026-12-28 | Local agent guide and code audit
 
 - Added [the agent guide](docs/AGENT_GUIDE.md) and linked it from AGENTS.md, README.md and docs/FEATURES.md. It maps six tabs to code and regression checks, distinguishes per-person data from shared settings, and records the separate UI work. Updated docs/ROADMAP.md, docs/CALCULATIONS.md and docs/TESTING.md with decisions, the relative heat scale and previous stress results. Corrected the status of 2.0.5–2.0.9 and the workflows below. No app or release version change.

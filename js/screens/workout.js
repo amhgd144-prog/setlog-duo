@@ -26,7 +26,7 @@ import { usesWeight } from '../calc.js';
 
 function lastUsed(t, profileId = S.activeProfile) {
   for (const w of workoutsFor(profileId)) if (w.templateId === t.id) return w.startedAt;
-  return profileId === 'p1' ? (t.lastUsedAt || 0) : 0;
+  return S.settings.duoEnabled && profileId === 'p1' ? (t.lastUsedAt || 0) : 0;
 }
 
 function TemplateCard({ t, onOpen, onMenu }) {
@@ -202,7 +202,8 @@ function sortTemplates(list) {
 export function WorkoutTab() {
   useStore('templates', 'active', 'exercises', 'workouts', 'settings', 'meta', 'profiles', 'profile', 'activeProfile');
   const [closed, setClosed] = useState({ __archived: true });
-  const [startMode, setStartMode] = useState('solo');
+  const [selectedMode, setStartMode] = useState('solo');
+  const startMode = S.settings.duoEnabled ? selectedMode : 'solo';
   const toggle = (f) => setClosed({ ...closed, [f]: !closed[f] });
   const showExamples = S.settings.showExamples !== false;
   const hideExamples = () => {
@@ -248,8 +249,8 @@ export function WorkoutTab() {
       ${S.draftWarning && html`<p role="alert">${S.draftWarning}</p>`}
       <button class="btn btn-done btn-block btn-lg" id="resume-workout" onClick=${openSheet}><${Icon} name="play" />${tr('Resume workout')}</button>
     </div>` : html`<div class="start-card">
-      <${Seg} id="start-mode" value=${startMode} onChange=${setStartMode}
-        options=${[{ value: 'solo', label: tr('Solo') }, { value: 'duo', label: tr('Duo') }]} />
+      ${S.settings.duoEnabled && html`<${Seg} id="start-mode" value=${startMode} onChange=${setStartMode}
+        options=${[{ value: 'solo', label: tr('Solo') }, { value: 'duo', label: tr('Duo') }]} />`}
       ${duoMode
         ? html`<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">
             <${ProfileBadge} id="p1" small /><span class="muted small">&</span><${ProfileBadge} id="p2" small />
@@ -305,7 +306,7 @@ export function previewTemplate(t, initialMode = 'solo') {
 
 function TemplatePreview({ t, initialMode, close }) {
   useStore('templates', 'profiles', 'profile', 'activeProfile');
-  const [mode, setMode] = useState(initialMode === 'duo' ? 'duo' : 'solo');
+  const [mode, setMode] = useState(S.settings.duoEnabled && initialMode === 'duo' ? 'duo' : 'solo');
   const cur = t.example ? t : getTemplate(t.id);
   if (!cur) { setTimeout(close, 0); return null; }
   const start = () => { close(); beginWorkout({ template: cur, mode, profileId: S.activeProfile }); };
@@ -319,7 +320,7 @@ function TemplatePreview({ t, initialMode, close }) {
     close();
   };
   const at = cur.example ? 0 : lastUsed(cur);
-  const startLabel = mode === 'duo'
+  const startLabel = !S.settings.duoEnabled ? tr('Start workout') : mode === 'duo'
     ? tr('Start Duo workout')
     : tr('Start Solo ({name})', { name: profileLabel(S.activeProfile) });
   return html`<${NavBar} title=${cur.name} solid
@@ -341,10 +342,10 @@ function TemplatePreview({ t, initialMode, close }) {
       })}</div>
     </div></div>
     <div class="bottom-bar stack" style="gap:8px">
-      <${Seg} value=${mode} onChange=${setMode} options=${[
+      ${S.settings.duoEnabled && html`<${Seg} value=${mode} onChange=${setMode} options=${[
         { value: 'solo', label: tr('Solo ({name})', { name: profileLabel(S.activeProfile) }) },
         { value: 'duo', label: tr('Duo') },
-      ]} />
+      ]} />`}
       <button class="btn btn-primary btn-block btn-lg" id="start-template" onClick=${start}><${Icon} name="play" />${startLabel}</button>
       ${cur.example && html`<button class="btn btn-tinted btn-block" onClick=${saveExample}>${tr('Add to my templates')}</button>`}
     </div>`;

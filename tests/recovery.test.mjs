@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { makeBackup, parseBackup } from '../setlog/js/core/backup.js';
 import { recoverDraft, validDraft } from '../setlog/js/core/recovery.js';
 import { normalizeActiveDraft } from '../setlog/js/core/duo.js';
 
@@ -43,7 +44,9 @@ test('legacy profiles, incomplete text and missing legacy Duo lane survive', () 
 // Exercise the real store and database adapter with a small transactional test
 // double. A failed second put must abort the first, including on reconnect.
 const mirror = new Map();
-let fail = false, records = { kv: new Map(), workouts: new Map() };
+let fail = false, records = {
+  kv: new Map(), workouts: new Map(), measurements: new Map(), templates: new Map(), exercises: new Map(),
+};
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
   setItem: (k, v) => mirror.set(k, v), removeItem: k => mirror.delete(k),
 } });
@@ -61,6 +64,7 @@ globalThis.indexedDB = { open() {
             next[name].set(key, structuredClone(value));
           },
           delete(key) { next[name].delete(key); },
+          clear() { next[name].clear(); },
         };
       },
     };
@@ -104,3 +108,58 @@ for (const mode of ['solo', 'duo']) {
     assert.equal(mirror.has('setlog.active'), false);
   });
 }
+
+test('hiding p2 resets navigation choices, preserves linked history and round-trips in JSON', async () => {
+  const workouts = ['p1', 'p2'].map((profileId, i) => ({
+    id: 'saved-' + i, profileId, duoGroupId: 'link', startedAt: 100, endedAt: 200,
+    exercises: [{ exerciseId: 'bench', notes: profileId, sets: [{ w: 40 + i, r: 10 }] }],
+  }));
+  const measurements = [{ id: 'weight', type: 'bodyweight', at: 99, profileId: 'p2', value: 71.23 }];
+  const profiles = [{ id: 'p1', name: 'A' }, { id: 'p2', name: 'B', color: '#123456' }];
+  await m.replaceAllData({ exercises: [{ id: 'bench', category: 'barbell', name: 'Bench' }],
+    workouts, measurements, kv: { activeProfile: 'p2', profiles } });
+  assert.equal(m.S.settings.duoEnabled, true); // pre-2.0.23
+  assert.equal(m.S.activeProfile, 'p2');
+  m.setSetting('duoEnabled', false);
+  assert.equal(m.S.activeProfile, 'p1');
+  assert.equal(mirror.get('setlog.activeProfile'), 'p1');
+  m.setActiveProfile('p2');
+  assert.equal(m.S.activeProfile, 'p1');
+  assert.deepEqual(m.profiles().map(p => p.id), ['p1']);
+  assert.equal(m.pairedDuoWorkout(workouts[0]), null);
+  const saved = parseBackup(makeBackup(m.snapshot(), m.APP_VERSION)).data;
+  assert.deepEqual(saved.workouts, workouts);
+  assert.deepEqual(saved.measurements, measurements);
+  saved.kv.activeProfile = 'p2'; // stale profile selection
+  await m.replaceAllData(saved);
+  assert.equal(m.S.activeProfile, 'p1');
+  assert.equal(m.S.settings.duoEnabled, false);
+  const a = m.startWorkout({ mode: 'duo', profileId: 'p2' });
+  assert.equal(a.mode, 'solo');
+  assert.equal(a.profileId, 'p1');
+  m.setSetting('duoEnabled', true);
+  assert.equal(m.S.active, a);
+  assert.deepEqual(m.profiles()[1], profiles[1]);
+  assert.deepEqual(m.measurementsFor('p2'), measurements);
+  assert.deepEqual(m.pairedDuoWorkout(workouts[0]), workouts[1]);
+  await m.discardActive();
+});
+
+test('only a primary Solo draft allows hiding and its typed values survive', async () => {
+  for (const [mode, profileId, canHide] of [['solo', 'p1', true], ['solo', 'p2', false], ['duo', 'p1', false]]) {
+    m.setSetting('duoEnabled', true);
+    const draft = m.startWorkout({ mode, profileId });
+    m.addEntries(draft, ['bench']);
+    const entry = draft.exercises[0];
+    (entry.byProfile?.p2 || entry).sets[0].w = '62,';
+    m.touchActive();
+    await m.flushActive();
+    const before = structuredClone(draft);
+    m.setSetting('duoEnabled', false);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(m.S.settings.duoEnabled, !canHide);
+    assert.equal(records.kv.get('settings').duoEnabled, !canHide);
+    assert.deepEqual(m.S.active, before);
+    await m.discardActive();
+  }
+});

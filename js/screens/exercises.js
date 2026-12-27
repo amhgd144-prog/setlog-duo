@@ -48,7 +48,7 @@ export function ExercisesTab() {
     right: html`<button class="nav-btn" id="new-exercise" onClick=${create} aria-label=${tr('New exercise')}><${Icon} name="plus" /></button>`,
   }}>
     <div class="sticky-top" style="top:0">
-      <div style="margin-bottom:8px"><${ProfileSwitcher} compact /></div>
+      <${ProfileSwitcher} compact style="margin-bottom:8px" />
       <${ExerciseFilters} id="exercise-search" q=${q} setQ=${setQ} part=${part} setPart=${setPart} count=${list.length} />
       <div style="margin-top:10px"><${Seg} value=${sort} onChange=${setSort}
         options=${[{ value: 'name', label: tr('A–Z') }, { value: 'freq', label: tr('Most done') }, { value: 'recent', label: tr('Recent') }]} /></div>
@@ -109,7 +109,7 @@ export function ExerciseDetailScreen({ id, profileId }) {
       const allEvery = allSessionsAllProfiles(ex.id);
       const ok = await confirmDialog({
         title: tr('Merge exercises?'),
-        message: tr('All {n} of “{from}” across both profiles move to “{to}”, and “{from}” is deleted. This can’t be undone.', { n: plural(allEvery.length, 'session'), from: ex.name, to: target.name }),
+        message: !S.settings.duoEnabled ? `Move all saved history for “${ex.name}” to “${target.name}” and delete “${ex.name}”? This includes hidden history and cannot be undone.` : tr('All {n} of “{from}” across both profiles move to “{to}”, and “{from}” is deleted. This can’t be undone.', { n: plural(allEvery.length, 'session'), from: ex.name, to: target.name }),
         ok: tr('Merge'), destructive: true,
       });
       if (!ok) return;
@@ -123,7 +123,7 @@ export function ExerciseDetailScreen({ id, profileId }) {
       if (u.sessions > 0 || u.inActive) {
         const ok = await confirmDialog({
           title: tr('This exercise has history'),
-          message: tr('It’s in {n} across both profiles. Deleting it would break those workouts, so hide it from lists instead — your history stays.', { n: plural(u.sessions, 'workout') }),
+          message: !S.settings.duoEnabled ? 'Deleting this exercise would break saved workouts. Hide it from lists instead?' : tr('It’s in {n} across both profiles. Deleting it would break those workouts, so hide it from lists instead — your history stays.', { n: plural(u.sessions, 'workout') }),
           ok: tr('Hide it'), cancel: tr('Cancel'),
         });
         if (ok) updateExercise(ex.id, { hidden: true });
@@ -141,7 +141,7 @@ export function ExerciseDetailScreen({ id, profileId }) {
   return html`<${Screen} nav=${{ back: '', title: ex.name, right: html`<button class="nav-btn" onClick=${menu} aria-label=${tr('Exercise options')}><${Icon} name="more" /></button>` }}>
     <h1 class="large-title" style="font-size:26px;margin-bottom:4px">${ex.name}</h1>
     <p class="subtitle" style="margin:0 0 12px">${BODY_PART_LABEL[ex.bodyPart] || tr('Other')} · ${CATEGORY_LABEL[ex.category]}</p>
-    <div style="margin-bottom:10px">${profileId?profileLabel(pid):html`<${ProfileSwitcher} compact />`}</div>
+    ${S.settings.duoEnabled && html`<div style="margin-bottom:10px">${profileId?profileLabel(pid):html`<${ProfileSwitcher} compact />`}</div>`}
     <${Seg} value=${tab} onChange=${setTab} id="exercise-tabs" options=${[
       { value: 'about', label: tr('About') }, { value: 'history', label: tr('History') },
       { value: 'charts', label: tr('Charts') }, { value: 'records', label: tr('Records') }]} />

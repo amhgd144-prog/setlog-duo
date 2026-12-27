@@ -51,6 +51,9 @@ export const duoPartnerId = (id) => (id === 'p2' ? 'p1' : 'p2');
 
 export const isDuoActive = (active) => !!(active && active.mode === 'duo');
 
+// A recovered workout must stay accessible, even with stale settings.
+export const needsPartner = active => isDuoActive(active) || active?.profileId === 'p2';
+
 /** Normalize the two-profile array; inherits legacy kv.profile.name into p1 if blank. */
 export function normalizeProfiles(raw, legacyProfileName = '') {
   const src = Array.isArray(raw) ? raw : [];

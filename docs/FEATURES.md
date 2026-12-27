@@ -44,6 +44,14 @@ For the 20 additions in 2.0.1, upgrade and restore skip a new built-in when a cu
 | History | Log a past session or edit existing sets, notes and dates. Linked Duo timing can be changed together. | screens/history.js |
 | Profile and Measure | Profile-specific records and measurements, shared app settings, JSON restore and CSV interchange. Discarding an active workout requires confirmation. | screens/profile.js, screens/measure.js, io.js, sheet.js |
 
+## Training without a partner
+
+In **Profile > Settings > Profiles**, tap **Hide Duo partner** to use Person 1 everywhere. Workout and template starts and history repeats go straight to Solo. Profile switchers, linked workout controls and partner counts disappear. Progress charts, muscle totals, six-week bars and exercise details use only Person 1. Both on a muscle map still means front and back.
+
+For example, if Person 2 is selected with four chest sets and Person 1 logged one, hiding shows one set. **Add Duo partner** brings back the same second profile, including their name, color, measurements and four sets. Edit Person 2 to change their name or color. Both profiles are available by default.
+
+Finish or discard a running Duo or Person 2 workout first. Save or cancel any edits on partner screens before hiding. Person 1 can keep a Solo workout running. Hiding is a display preference. CSV export uses Person 1 while hidden. Full JSON backups, shared exercise changes and Delete all data still include hidden data.
+
 ## Profile and file boundaries
 
 Names, colors, measurements, records and workout histories belong to individual profiles. Settings such as units, weekly goal and theme apply across the app. Templates, exercise definitions and pinned notes are shared. A note written in a workout lane belongs to that person's session.

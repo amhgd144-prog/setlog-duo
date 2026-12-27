@@ -94,7 +94,7 @@ export function MeasureTab() {
   const core = MEASUREMENTS.filter((m) => m.group === 'core');
   const body = MEASUREMENTS.filter((m) => m.group === 'body');
   return html`<${Screen} large=${tr('Measure')}>
-    <div style="margin-bottom:12px"><${ProfileSwitcher} /></div>
+    <${ProfileSwitcher} style="margin-bottom:12px" />
     <button class="btn btn-primary btn-block btn-lg" id="log-bodyweight" onClick=${() => logMeasurement(MEASUREMENT_BY_ID.bodyweight, pid)}>
       <${Icon} name="scale" />${tr('Log body weight ({name})', { name: profileLabel(pid) })}</button>
     <div class="section"><span class="section-title">${tr('Body')}</span></div>
@@ -125,7 +125,7 @@ export function MeasureDetailScreen({ type }) {
   const fv = (v) => `${fmtNum(v, def.kind === 'kcal' ? 0 : 1)} ${unitOf(def)}`;
   return html`<${Screen} nav=${{ back: '', title: def.label, right: html`<button class="nav-btn" onClick=${() => logMeasurement(def, pid)} aria-label=${tr('Add entry')}><${Icon} name="plus" /></button>` }}>
     <h1 class="large-title" style="font-size:28px;margin-bottom:10px">${def.label}</h1>
-    <div style="margin-bottom:12px"><${ProfileSwitcher} compact /></div>
+    <${ProfileSwitcher} compact style="margin-bottom:12px" />
     <div class="card">
       <div class="card-title">${list[0] ? fmtVal(def, list[0].value) : '—'}</div>
       <div class="card-sub">${list[0] ? `${tr('Latest')} · ${fmt.short(list[0].at)}` : tr('Log your first entry to start the chart')}</div>

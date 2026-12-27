@@ -4,6 +4,8 @@ Start here to find existing behavior, the code that owns it and the checks to ru
 
 ## Identify the copy first
 
+Version **2.0.23** adds reversible partner visibility. Start in the Partner visibility row below. The earlier checkout comparison follows.
+
 This review covers the shared-phone app through **2.0.22** (`25e5388`, reviewed 2026-12-28). The 2.0.20 baseline (`b5f10f3`) predates the layout and picker changes. All three versions use the same database format. An installation, a ZIP, a local branch and the current working files can all differ.
 
 1. Run `git status -sb`, `git log -3 --oneline --decorate` and `git worktree list`. Compare `APP_VERSION` in `setlog/js/store.js` with `VERSION` in `setlog/sw.js`. Inspect uncommitted changes before attributing a feature to a release. Separate clones have separate worktree lists.
@@ -23,6 +25,7 @@ The older `C:/Setlog` working folder reported 2.0.20 over Git commit `e48beb0`. 
 | --- | --- | --- | --- |
 | App shell | Six tabs, per-tab navigation, sheets, dialogs, minimized workout, theme and wake lock. The 2.0.21 layout puts actions beside titles, the start timestamp in Workout options and chart ranges below the plot. | `app.js`, `ui.js`, `sheet.js`, `../css/app.css` | `core`, `duo`, mobile layout |
 | Workout start | Empty, template or repeat a workout. Six example templates, folders, sorting, archive, duplication, sharing by link, suggestions and optional template update with undo. Duo lets the user choose whose result to apply. | `screens/workout.js`, `sheet.js`, `core/templates.js`, `core/share.js`, `core/suggest.js` | `core`, template preview and finish |
+| Partner visibility | Profile > Settings > Profiles hides or restores p2. `duoEnabled` defaults to true. Guard active drafts, close stale partner screens, use the visible profile in Muscles and restrict chart history. Keep full JSON and shared definitions intact. | `screens/profile.js`, `ui.js`, `store.js`, `core/duo.js`, `screens/muscles.js`, `screens/progress.js` | `recovery`, `duo`, [partner browser checks](TESTING.md) |
 | Solo and Duo | Solo can be either person. Duo stacks two participants on one phone. Add for one or both, replace or remove for one, restore via Add back, or change the shared card. Each person can have different sets, types, notes and rest. | `editor.js`, `store.js`, `core/duo.js` | `duo`, `workout-ui` |
 | Entry | Type or drag unfinished weight and reps. Default steps are 2.5 display units and one rep. Normal, warm-up, drop and failure sets, optional RPE on eligible rows, warm-up generation, supersets, reorder and swipe deletion. Weight + Time stores load and seconds without rep volume or estimated 1RM. | `editor.js`, `workout-controls.js`, `core/drafts.js`, `core/calc.js` | `core`, `upgrade`, drag and scroll |
 | Previous performance | Previous values, extra historical sets, note indicator, live delta and two-column Last time comparison. Copy last set takes values from this workout. See the distinctions below. | `core/sessions.js`, `core/drafts.js`, `workout-controls.js` | `live-change`, `copy-rest`, `workout-ui` |

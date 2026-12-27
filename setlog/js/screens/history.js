@@ -28,7 +28,7 @@ export function WorkoutCard({ w, onClick }) {
   return html`<button class="wcard" onClick=${onClick}>
     <div class="top">
       <div class="name">${w.name}</div>
-      ${w.duoGroupId && html`<span class="duo-tag">${tr('Duo')}</span>`}
+      ${S.settings.duoEnabled && w.duoGroupId && html`<span class="duo-tag">${tr('Duo')}</span>`}
     </div>
     <div class="date">${fmt.medium(w.startedAt)} · ${fmt.time(w.startedAt)}</div>
     <div class="facts">
@@ -59,13 +59,13 @@ export function HistoryTab() {
     aria-label=${view === 'list' ? tr('Show calendar') : tr('Show list')}><${Icon} name=${view === 'list' ? 'calendar' : 'list'} /></button>`;
   if (!ws.length) {
     return html`<${Screen} large=${tr('History')}>
-      <div style="margin-bottom:12px"><${ProfileSwitcher} /></div>${past}
+      <${ProfileSwitcher} style="margin-bottom:12px" />${past}
       <${Empty} icon="history" title=${tr('No workouts yet')} text=${tr('Finished workouts land here with their best sets, records and totals. Coming from Strong? Import your history in Profile → Settings.')} />
     <//>`;
   }
   if (view === 'cal') {
     return html`<${Screen} large=${tr('History')} nav=${{ right: toggle }}>
-      <div style="margin-bottom:12px"><${ProfileSwitcher} /></div>${past}
+      <${ProfileSwitcher} style="margin-bottom:12px" />${past}
       <${Calendar} ws=${ws} />
     <//>`;
   }
@@ -78,7 +78,7 @@ export function HistoryTab() {
   }
   const monthCount = (m) => ws.filter((w) => startOfMonth(w.startedAt) === m).length;
   return html`<${Screen} large=${tr('History')} nav=${{ right: toggle }}>
-    <div style="margin-bottom:6px"><${ProfileSwitcher} /></div>${past}
+    <${ProfileSwitcher} style="margin-bottom:6px" />${past}
     ${groups.map((g) => html`<div key=${g.m}>
       <div class="month-head"><h3>${fmt.monthYear(g.m)}</h3><span>${plural(monthCount(g.m), 'workout')}</span></div>
       ${g.items.map((w) => html`<${WorkoutCard} key=${w.id} w=${w} onClick=${() => push('workout-detail', { id: w.id })} />`)}
@@ -152,6 +152,7 @@ export function workoutAsText(w) {
 }
 
 async function repeatWorkoutFlow(w, pid) {
+  if (!S.settings.duoEnabled) return beginWorkout({ fromWorkout: w, mode: 'solo', profileId: 'p1' });
   const c = await actionSheet({
     title: tr('Do again as'),
     actions: [
@@ -207,7 +208,7 @@ export function WorkoutDetailScreen({ id }) {
   return html`<${Screen} nav=${{ back: '', title: w.name, right: html`<button class="nav-btn" id="workout-menu" onClick=${menu} aria-label=${tr('Workout options')}><${Icon} name="more" /></button>` }}>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">
       <${ProfileBadge} id=${pid} small />
-      ${w.duoGroupId && html`<span class="tag">${tr('Shared workout')}</span>`}
+      ${S.settings.duoEnabled && w.duoGroupId && html`<span class="tag">${tr('Shared workout')}</span>`}
     </div>
     <h1 class="large-title" style="font-size:28px;margin:6px 0 4px">${w.name}</h1>
     <p class="subtitle" style="margin:0 0 12px">${fmt.full(w.startedAt)} · ${fmt.time(w.startedAt)}–${fmt.time(w.endedAt)}</p>
@@ -246,7 +247,7 @@ export function WorkoutDetailScreen({ id }) {
 }
 
 export function WorkoutEditScreen({ id, navKey, forProfile }) {
-  useStore('exercises');
+  useStore('exercises', 'settings');
   const force = useForce();
   const dirty = useRef(false);
   useLeaveGuard(navKey, () => dirty.current);
