@@ -4,6 +4,10 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-28 | Manual publishing from PowerShell
+
+- Updated AGENTS.md so agents test, review and commit locally, then provide the user with a PowerShell command to publish the reviewed commit. Removed automatic pushes and remote checks. No runtime or version change. Remote publication is left to the user.
+
 ## 2.0.23 | 2026-12-28 | Hide and restore the Duo partner
 
 - Added Hide Duo partner and Add Duo partner under Profile > Settings > Profiles. Hiding switches to p1, closes stale partner screens, removes selectors and linked controls, limits charts, muscles and CSV export to p1 and keeps JSON complete. Protected unsaved edits and active workouts. See [features](docs/FEATURES.md) for the example and [data model](docs/DATA_MODEL.md) for the optional setting.

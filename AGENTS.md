@@ -2,7 +2,9 @@
 
 Read CHANGELOG.md before planning work. Update it with every change, including fixes, tests, tooling and documentation. Record the date, version if applicable, behavior, affected files and verification gaps. Keep local work and prototypes separate from committed app changes. Keep docs/CHANGELOG.md as the short release summary.
 
-For each completed update, run the checks below, review the diff, commit only the requested changes, and push to origin (amhgd144-prog/setlog-duo) unless the user asks to hold. Verify the remote commit and report any failed push. Never force-push or include personal exports.
+For each completed update, run the checks below, review the diff and commit only the requested changes locally. Never include personal exports.
+
+**The user ships manually.** Do not push from Codex, even as a dry run. Skip remote checks and authentication retries. In the final reply, give the user a copy-ready PowerShell command for the reviewed commit. Use the full path returned by `(Get-Command git.exe).Source` with PowerShell’s `&` operator because Git may be missing from the user’s PATH. Use `-C` with the actual worktree path, then `push origin <full-commit-hash>:refs/heads/main` for Setlog Pages. Fill in all values, flag any earlier commits included and never use force. Report the commit as local until the user confirms publication.
 
 Read README.md, [the agent guide](docs/AGENT_GUIDE.md) and docs/FEATURES.md. Check the current branch, local edits and runtime version against the guide before planning. Use its feature table to find the screen, core logic and tests. Check docs/ROADMAP.md before calling something missing. When behavior or ownership changes, update the relevant guide row and retire stale roadmap items.
 
