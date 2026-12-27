@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.16
+
+Hold and slide on a muscle map to see a magnified view with the muscle name and a ring marking your fingertip. Zoomed Front and Back figures also use the full panel width when creating or editing an exercise.
+
 ## 2.0.15
 
 Zoomed Front and Back figures in Progress use the full width of the existing map panel without moving the muscle picker.

@@ -2,7 +2,7 @@ import { visibleMuscles, muscleRegions, groups } from '../setlog/js/core/muscles
 import { figures } from '../setlog/js/anatomy-paths.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mapControls, zoomAt } from '../setlog/js/map-controls.js';
+import { mapControls, zoomAt, lensBounds } from '../setlog/js/map-controls.js';
 
 test('map zoom keeps the focal point, clamps panning and resets to fit', () => {
   const fit = { z: 1, x: 0, y: 0 };
@@ -27,8 +27,11 @@ test('hold and slide consumes release, a subsequent tap works and a swipe stays 
       }) };
     },
   };
-  let highlight;
-  const controls = mapControls(frame, { chest: 'Chest', lats: 'Lats' }, () => {}, key => { highlight = key; });
+  let highlight, magnified;
+  const controls = mapControls(frame, { chest: 'Chest', lats: 'Lats' }, () => {}, key => { highlight = key; }, () => ({
+    update(point, key) { magnified = key; },
+    remove() { magnified = null; },
+  }));
   const hover = y => frame.dispatchEvent(Object.assign(new Event('pointermove'), {
     pointerType: 'mouse', clientX: 50, clientY: y,
   }));
@@ -44,11 +47,12 @@ test('hold and slide consumes release, a subsequent tap works and a swipe stays 
   }));
   send('touchstart', 50);
   await new Promise(resolve => setTimeout(resolve, 420));
-  assert.equal(label.textContent, 'Chest');
+  assert.equal(magnified, 'chest');
   assert.equal(send('touchmove', 170), false);
-  assert.equal(label.textContent, 'Lats');
+  assert.equal(magnified, 'lats');
   assert.equal(highlight, 'lats');
   assert.equal(send('touchend'), false);
+  assert.equal(magnified, null);
   assert.equal(label.hidden, true);
   send('touchstart', 50);
   assert.equal(send('touchend'), true);
@@ -77,5 +81,27 @@ test('region picker covers the visible view exactly once in compact groups', () 
     const keys = regions.flatMap(r => r.keys);
     assert.deepEqual(keys.sort(), visibleMuscles(parts).sort());
     assert.ok(regions.every(r => r.keys.length <= 7));
+  }
+});
+
+test('touch lens prefers open sides, stays stable and fits the visible viewport', () => {
+  const view = { width: 360, height: 710, offsetLeft: 0, offsetTop: 0 };
+  const at = (clientX, clientY, prev) => lensBounds({ clientX, clientY }, view, prev).edge;
+  assert.equal(at(45, 50), 'right');
+  assert.equal(at(315, 50), 'left');
+  assert.equal(at(180, 40), 'below');
+  assert.equal(at(180, 670), 'above');
+  assert.equal(at(119, 420, 'right'), 'right');
+  assert.equal(at(150, 420, 'right'), 'above');
+  for (const [width, height] of [[320, 568], [360, 710], [412, 710], [710, 360]]) {
+    const viewport = { width, height, offsetLeft: 10, offsetTop: 20 };
+    for (let x = 10; x <= width + 10; x += 10) {
+      for (let y = 20; y <= height + 20; y += 10) {
+        const r = lensBounds({ clientX: x, clientY: y }, viewport);
+        assert.ok(r.left >= 18 && r.top >= 28);
+        assert.ok(r.left + r.width <= width + 2 && r.top + r.height <= height + 12);
+        assert.ok(Math.max(r.left - x, x - r.left - r.width, r.top - y, y - r.top - r.height) >= 44);
+      }
+    }
   }
 });

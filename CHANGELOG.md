@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2.0.16 | 2026-12-27 | Touch magnifier and exercise editor zoom
+
+- Both exercise forms now clip Front and Back at the panel edges. All muscle maps show a 2.5x magnifier during touch inspection. Placement favors open sides, keeps a stable edge when possible and falls back vertically. Mouse hover and normal taps remain separate.
+- Mirrored setlog/js/map-controls.js, css/app.css, js/store.js and sw.js at root. Updated tests/map-controls.test.mjs, tests/duo.test.mjs, README.md, docs/FEATURES.md, docs/ARCHITECTURE.md, docs/TESTING.md and docs/CHANGELOG.md.
+- Node 24 direct checks (npm unavailable). Temporary Edge checks at 360 and 412 CSS pixels used simulated holds at 100% and 400%, measured lens alignment and bounds, verified full-width muscle hits and exercised blank and populated MusclePicker assignments plus pinch dismissal across five theme settings. Physical Android touch, actual hand occlusion, offline upgrades and both Auto appearances remain unverified. Release checkout C:/workspace/setlog209release based on 4e04b60.
+
 ## 2.0.15 | 2026-12-27 | Progress zoom clipping
 
 - Moved clipping from the narrow fitted figure to the existing full-width stage in Progress Front and Back. Kept fit, panel height, picker, zoom math, Both and editor unchanged.

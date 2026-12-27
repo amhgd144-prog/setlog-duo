@@ -6,7 +6,7 @@ For release parity compare `setlog/index.html`, `setlog/sw.js`, `setlog/manifest
 
 For artwork changes, check Both, Front and Back at 360 and 412 CSS pixels in Light, Dark, Auto (both system appearances), Strawberry Matcha and Intense Red. Confirm a hip abductor assignment survives switching views and clears from either side. Confirm all 30 group IDs are reachable across the two figures, both sides select the same group, and each selection matches the list in Progress and the editor. Check small adjacent regions, ordinary scrolling and offline reload. Automated seed coverage alone cannot verify anatomical alignment.
 
-In both muscle maps, hover and move away. Hold on Chest and slide to Lats, then release. Check the name stays opposite the finger, clears on release and leaves assignments and navigation unchanged. Check a normal tap, a quick swipe at 100%, pinch, zoom buttons, panning, reset and switching views while enlarged.
+In both muscle maps, hover and move away. Hold on Chest and slide to Lats, then release. Check the magnifier follows the finger without covering the contact point, clears on release and leaves assignments and navigation unchanged. Check a normal tap, a quick swipe at 100%, pinch, zoom buttons, panning, reset and switching views while enlarged.
 
 Restore a 2.0.1 catalog and verify the renamed Y-raise retains its ID. Check lower traps, serratus anterior and quadratus lumborum in both the editor and Progress. Confirm the Kelso shrug shows lower traps as secondary. Check a hidden legacy movement still appears in history after re-export.
 
@@ -41,6 +41,8 @@ Use synthetic Solo p2 and Duo workouts at 360 and 412 CSS pixels. Check light an
 
 Check that Both has no picker. Across the four regions Front has 20 unique names and Back has 19. Check the longest arm names and all seven front leg buttons at 360 and 412 CSS pixels. No inner scrolling or page jump should occur when tapping a name. Hover or hold a long name at 100% and 400%. Verify the label fits and both sides highlight. Pan away and tap a name to restore fit. Inspect a different muscle, release to return to the pinned highlight, then clear it. Verify the preview count matches the ranked list and Details opens the highlighted muscle with the selected person, period and count. Switch regions and views and confirm preview resets. Repeat in the editor to verify only its assignment list appears.
 
-## Progress zoom bounds
+## Progress and exercise editor zoom bounds
 
 At 360 and 412 CSS pixels, record the Front frame width, stage height and region tab position at 100%. At 400% use elementFromPoint to find a selectable muscle on each side beyond the original frame but within the stage. Verify both open the correct details, the stage height and tab position stay fixed and the figure cannot cover the tabs. Reset to the original fit and repeat on Back.
+
+Repeat in Create and Edit. In Both, Front and Back hold near shoulders, feet and each screen edge. At 100% and 400% slide across a boundary and check the name, ring and highlight track the touched point. Verify release, cancellation, pinch and view changes dismiss the lens without changing assignments. Then tap to assign and clear a muscle. Confirm mouse hover shows the text label alone.

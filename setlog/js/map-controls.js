@@ -13,33 +13,102 @@ export function zoomAt(previous, scale, x = 0, y = 0) {
 
 const distance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 
+// Client coordinates and fixed positioning share the layout viewport origin.
+export function lensBounds({ clientX: x, clientY: y }, viewport, previous) {
+  const left = viewport.offsetLeft + 8, top = viewport.offsetTop + 8;
+  const right = left + viewport.width - 16, bottom = top + viewport.height - 16;
+  const width = Math.min(184, right - left);
+  const height = Math.min(154, bottom - top);
+  const space = { left: x - left - width, right: right - x - width,
+    above: y - top - height, below: bottom - y - height };
+  // Allow 12px of drift before switching to avoid flicker at the boundary.
+  const side = space.left > space.right ? 'left' : 'right';
+  const vertical = space.above >= 56 || space.above > space.below ? 'above' : 'below';
+  const edge = space[previous] >= 44 ? previous
+    : space[side] >= 56 || space[side] > space[vertical] ? side : vertical;
+  const px = edge === 'left' ? x - width - 56 : edge === 'right' ? x + 56 : x - width / 2;
+  const py = edge === 'above' ? y - height - 56 : edge === 'below' ? y + 56 : y - height / 2;
+  return {
+    edge, width, height,
+    left: Math.max(left, Math.min(right - width, px)),
+    top: Math.max(top, Math.min(bottom - height, py)),
+  };
+}
+
+function createLens(svg) {
+  const doc = svg.ownerDocument;
+  const el = doc.createElement('div');
+  el.className = 'map-lens';
+  el.setAttribute('aria-hidden', 'true');
+  const pane = doc.createElement('div');
+  const title = doc.createElement('strong');
+  const copy = svg.cloneNode(true);
+  copy.style.transform = 'none';
+  pane.append(copy);
+  el.append(pane, title);
+  doc.body.append(el);
+  const paths = copy.querySelectorAll('[data-muscle]');
+  let last, placement;
+  return {
+    remove: () => el.remove(),
+    update(point, key, name) {
+      const viewport = doc.defaultView.visualViewport || {
+        offsetLeft: 0, offsetTop: 0, width: doc.documentElement.clientWidth, height: doc.documentElement.clientHeight,
+      };
+      const { edge, ...bounds } = lensBounds(point, viewport, placement);
+      placement = edge;
+      for (const [prop, n] of Object.entries(bounds)) el.style[prop] = n + 'px';
+      if (last !== key) {
+        last = key;
+        title.textContent = name || 'Slide to a muscle';
+        for (const path of paths) path.classList.toggle('identified', path.dataset.muscle === key);
+      }
+      // Reuse the live SVG projection so pinch zoom, pan and either figure stay aligned.
+      const matrix = svg.getScreenCTM();
+      if (!matrix) return;
+      const center = new DOMPoint(point.clientX, point.clientY).matrixTransform(matrix.inverse());
+      const scale = 2.5 * matrix.a;
+      const w = pane.clientWidth / scale, h = pane.clientHeight / scale;
+      copy.setAttribute('viewBox', [center.x - w / 2, center.y - h / 2, w, h].join(' '));
+    },
+  };
+}
+
 // A tap belongs to the app. Inspection, pinch and drag consume the gesture.
-export function mapControls(frame, names, onZoom, onIdentify = () => {}) {
+export function mapControls(frame, names, onZoom, onIdentify = () => {}, makeLens = createLens) {
   const svg = frame.querySelector('svg');
   const label = frame.querySelector('.map-label');
   const controller = new AbortController();
   const listen = (type, fn, passive = true) =>
     frame.addEventListener(type, fn, { passive, signal: controller.signal });
   let camera = { z: 1, x: 0, y: 0 };
-  let start, pinch, timer, active;
+  let start, pinch, timer, active, lens;
   let mode = 'idle';
   let suppress = false;
 
   function hide() {
+    lens?.remove();
+    lens = null;
     label.hidden = true;
     if (active) onIdentify(null);
     active = null;
   }
-  function identify({ clientX, clientY }) {
+  function identify(point) {
+    const { clientX, clientY } = point;
     const path = frame.ownerDocument.elementFromPoint(clientX, clientY)?.closest('[data-muscle]');
-    if (!path || !svg.contains(path)) return hide();
-    if (active !== path) {
-      hide();
-      active = path;
-      onIdentify(path.dataset.muscle);
-      label.textContent = names[path.dataset.muscle];
-      label.hidden = false;
+    const key = path && svg.contains(path) ? path.dataset.muscle : null;
+    if (key !== active) {
+      active = key;
+      onIdentify(key);
+      label.textContent = names[key] || '';
     }
+    if (mode === 'inspect') {
+      lens ??= makeLens(svg);
+      lens.update(point, key, names[key]);
+      return;
+    }
+    label.hidden = !key;
+    if (!key) return;
     const rect = frame.getBoundingClientRect();
     // Anchor at the opposite edge of the visible figure, outside the SVG transform.
     const top = Math.max(0, rect.top);
