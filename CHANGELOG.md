@@ -4,6 +4,11 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-28 | 2.0.23 partner visibility verification
+
+- Recorded the [stress results](docs/TESTING.md#partner-visibility-stress-results-2026-12-28) and linked them from the partner visibility row in docs/AGENT_GUIDE.md. Documentation only. Runtime, version and release summary unchanged.
+- Two disposable Edge runs completed 1,100 hide/add cycles in total. Both profiles and all saved records matched at every checkpoint. A separate immediate reload test restored the previous visibility preference in 3 of 12 trials, all after 31 rapid clicks. This issue remains open. Physical Android and interrupted writes remain unverified. Browser scripts and synthetic fixtures stayed outside Git.
+
 ## 2026-12-28 | Manual publishing from PowerShell
 
 - Updated AGENTS.md so agents test, review and commit locally, then provide the user with a PowerShell command to publish the reviewed commit. Removed automatic pushes and remote checks. No runtime or version change. Remote publication is left to the user.

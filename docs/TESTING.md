@@ -6,6 +6,17 @@
 2. Leave Person 2's linked workout and muscle details open in different tabs. Select Duo on Workout. Hide the partner and revisit all six tabs. Check that only the primary history, measurements, chart points, muscle counts, weekly bars and contributors remain. Check linked timing, partner links, profile selectors and Duo starts are gone. Both must still show both body views.
 3. Check template preview and repeat a workout. Reload offline. Verify CSV export is primary only and full JSON keeps both people. Add Duo partner during a primary Solo workout. Check its entries, the original partner's data and linked workouts. Hiding must be unavailable during a Duo or Person 2 Solo workout.
 
+### Partner visibility stress results, 2026-12-28
+
+Setlog 2.0.23 at 46f3b07 used the same runtime as d1265d6. Temporary desktop Edge scripts clicked the Settings button in disposable profiles. Each profile had 1,000 synthetic workouts (500 per person, including 400 linked pairs), 200 body weight entries (100 per person), distinct names and colors, one shared template and the exercise catalog. The scripts used the stored records directly for comparisons. They did not expand the History list or measure scrolling performance.
+
+- **360px dark and 412px light.** Each completed run used 10 rounds of 100 toggles. Each round mixed 20 spaced clicks, a burst of 79 and one click to restore visibility. The scripts reselected Person 2 between cycles, reloaded offline after hiding or restoring, and restored full JSON twice while hidden. An initial 360px launch stalled before the test and was retried.
+- **Drafts.** Each run added 100 toggles during a Person 1 Solo draft. The control blocked 100 attempts during Person 2 Solo and 100 during Duo. The saved drafts and the drafts recovered after offline reload matched the originals, including unfinished weight strings and notes. Combined, the two runs completed 2,200 toggles (1,100 hide/add cycles) and blocked 400 attempts. The write trace during toggles saw only settings and active profile writes.
+- **Record integrity.** At 27 checkpoints per run, the scripts compared IndexedDB, the app snapshot and parsed JSON backup against the original fixture. Both profiles, workouts (including links, sets and notes), measurements, exercises and templates matched after sorting records by ID. Settings and metadata were outside this comparison. Visibility was checked separately.
+- **Known issue with immediate reload.** A separate 390px light run alternated one click and 31 synchronous clicks, then called location.reload() immediately while offline. The previous visibility setting returned in 0 of 6 single-click trials and 3 of 6 burst trials. Two attempts to show the partner reopened hidden and one attempt to hide reopened visible. All records matched at all 13 checkpoints, including the baseline. The preference issue remains open. This small sample does not estimate normal-use failure rates.
+
+These local probes are outside Git. This follow-up did not cover physical Android devices, power loss, forced closure during a write or an installed upgrade.
+
 ## Agent guide and prior evidence
 
 For handoffs, run `node scripts/context.mjs workout`, `node scripts/context.mjs muscles` and `node scripts/context.mjs backup`. Verify each includes [the guide](AGENT_GUIDE.md), the change history and the [roadmap](ROADMAP.md) once. Check referenced files, release labels and links against the current checkout. Keep generated exports out of Git.
