@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-28 | Active checkout and backup
+
+- Updated AGENTS.md and docs/AGENT_GUIDE.md to direct Windows sessions on this PC to `C:\workspace\setlog-ui`. Read the current version there. The 2.0.20 working copy in `C:\Setlog` is reserved for backup and recovery.
+- Local backup notices in its AGENTS.md, README.md, docs/AGENT_GUIDE.md and CHANGELOG.md remain separate from this commit. Existing edits and runtime files were preserved. This is a documentation change. No filesystem permissions, chat launch directory, app version or release behavior changed.
+- Checked the routing text and both version constants. A fresh chat was not launched to test instruction loading.
+
 ## 2026-12-28 | 2.0.23 partner visibility verification
 
 - Recorded the [stress results](docs/TESTING.md#partner-visibility-stress-results-2026-12-28) and linked them from the partner visibility row in docs/AGENT_GUIDE.md. Documentation only. Runtime, version and release summary unchanged.

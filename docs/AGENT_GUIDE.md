@@ -4,9 +4,9 @@ Start here to find existing behavior, the code that owns it and the checks to ru
 
 ## Identify the copy first
 
-Version **2.0.23** adds reversible partner visibility. Start in the Partner visibility row below. The earlier checkout comparison follows.
+**Windows checkout on this PC.** Use `C:\workspace\setlog-ui` for Setlog development, tests, commits and manual publishing commands. `C:\Setlog` is a backup only. If starting there, switch to the active checkout and read its AGENTS.md and CHANGELOG.md before planning. Verify the version from the active files on each task.
 
-This review covers the shared-phone app through **2.0.22** (`25e5388`, reviewed 2026-12-28). The 2.0.20 baseline (`b5f10f3`) predates the layout and picker changes. All three versions use the same database format. An installation, a ZIP, a local branch and the current working files can all differ.
+On 2026-12-28 the active checkout was on `ui/refresh` with **2.0.23** (partner visibility in `d1265d6`). The version and branch are historical checkpoints. Use the checks below to identify later releases.
 
 1. Run `git status -sb`, `git log -3 --oneline --decorate` and `git worktree list`. Compare `APP_VERSION` in `setlog/js/store.js` with `VERSION` in `setlog/sw.js`. Inspect uncommitted changes before attributing a feature to a release. Separate clones have separate worktree lists.
 2. Edit runtime files in `setlog/`. Preview and tests read that tree. The Pages workflow uploads it on pushes to main. The root runtime is a tracked mirror. Check names and contents both ways, including removed assets. Leave the two READMEs distinct.

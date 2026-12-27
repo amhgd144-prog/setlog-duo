@@ -1,5 +1,7 @@
 # Working on Setlog Duo
 
+**Windows checkout on this PC.** Use `C:\workspace\setlog-ui` for Setlog development, tests, commits and manual publishing commands. `C:\Setlog` is a backup only. If starting there, switch to the active checkout and read its AGENTS.md and CHANGELOG.md before planning. Verify the version from the active files on each task.
+
 Read CHANGELOG.md before planning work. Update it with every change, including fixes, tests, tooling and documentation. Record the date, version if applicable, behavior, affected files and verification gaps. Keep local work and prototypes separate from committed app changes. Keep docs/CHANGELOG.md as the short release summary.
 
 For each completed update, run the checks below, review the diff and commit only the requested changes locally. Never include personal exports.
