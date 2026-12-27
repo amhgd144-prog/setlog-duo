@@ -1017,6 +1017,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 0.85; 
 .muscle-browser button:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
 .anatomy svg {width:100%;height:100%;display:block;margin:0;fill:var(--map-body)}
 .anatomy path[data-muscle] {cursor:pointer;pointer-events:visibleFill;transition:fill .15s}
+.anatomy .map-frame.inspecting path[data-muscle] {transition:none}
 .anatomy path[data-muscle]:active {stroke:var(--accent)}
 .map-lens path.identified,.anatomy path.identified {stroke:var(--ink);stroke-width:2.5px;vector-effect:non-scaling-stroke;fill:var(--accent)}
 .mlegend {justify-content:center;font-size:12px;margin:10px 0}

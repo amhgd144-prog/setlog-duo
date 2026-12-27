@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.20
+
+The muscle magnifier follows small finger movements sooner. Highlight colors switch immediately while inspecting a muscle.
+
 ## 2.0.19
 
 Fixed confirmation disappearing when lifting a finger after a hold. The magnifier now starts after a 200 ms hold instead of 380 ms.

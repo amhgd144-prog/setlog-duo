@@ -14,6 +14,12 @@ test('map zoom keeps the focal point, clamps panning and resets to fit', () => {
 
 test('hold and slide consumes release, a subsequent tap works and a swipe stays scrollable', async () => {
   const frame = new EventTarget();
+  const classes = new Set();
+  frame.classList = { add: c => classes.add(c), remove: c => classes.delete(c) };
+  const positions = [];
+  const movePointer = (clientX, isPrimary = true) => frame.dispatchEvent(Object.assign(new Event('pointermove'), {
+    pointerType: 'touch', isPrimary, clientX, clientY: 160,
+  }));
   const label = { style: {}, offsetWidth: 45, offsetHeight: 22 };
   const svg = { contains: () => true };
   frame.querySelector = (s) => s === 'svg' ? svg : label;
@@ -30,7 +36,7 @@ test('hold and slide consumes release, a subsequent tap works and a swipe stays 
   const previews = [];
   let highlight, magnified;
   const controls = mapControls(frame, { chest: 'Chest', lats: 'Lats' }, () => {}, key => { highlight = key; }, key => previews.push(key), () => ({
-    update(point, key) { magnified = key; },
+    update(point, key) { positions.push(point.clientX); magnified = key; },
     remove() { magnified = null; },
   }));
   const hover = y => frame.dispatchEvent(Object.assign(new Event('pointermove'), {
@@ -50,6 +56,14 @@ test('hold and slide consumes release, a subsequent tap works and a swipe stays 
   send('touchstart', 50);
   await new Promise(resolve => setTimeout(resolve, 270));
   assert.equal(magnified, 'chest');
+  assert.ok(classes.has('inspecting'));
+  movePointer(51);
+  movePointer(130, false);
+  assert.deepEqual(positions, [50, 51]);
+  assert.equal(send('touchmove', 51), false);
+  assert.deepEqual(positions, [50, 51]);
+  movePointer(101);
+  assert.equal(magnified, 'lats');
   assert.equal(send('touchmove', 170), false);
   assert.equal(magnified, 'lats');
   assert.equal(highlight, 'lats');
@@ -62,12 +76,16 @@ test('hold and slide consumes release, a subsequent tap works and a swipe stays 
   assert.equal(send('touchend'), false);
   assert.deepEqual(previews, ['lats']);
   assert.equal(magnified, null);
+  assert.ok(!classes.has('inspecting'));
+  movePointer(52);
+  assert.equal(magnified, null);
   assert.equal(label.hidden, true);
   send('touchstart', 50);
   assert.equal(send('touchend'), true);
   send('touchstart', 50);
   assert.equal(send('touchmove', 140), true);
   send('touchcancel');
+  assert.ok(!classes.has('inspecting'));
   assert.deepEqual(previews, ['lats']);
   send('touchstart', 50);
   await new Promise(resolve => setTimeout(resolve, 410));

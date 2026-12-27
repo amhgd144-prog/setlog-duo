@@ -38,3 +38,7 @@ map-controls.js creates a pointer-transparent temporary SVG copy on document.bod
 Each Muscles or MusclePicker screen in screens/muscles.js calls useMuscleChoice in anatomy.js once. Figure taps, grid names, text rows and map-controls.js inspection releases offer a pending key. Only the matching source renders the confirmation bar. Its action is the only caller of the details or role callback. Use the last ID shown under the lens, including null for a gap. Pinch, drag and touchcancel never offer a choice. View, region, profile or editor role changes clear pending choices. No draft or storage changes occur during preview.
 
 In 2.0.19 the touch inspection timer is 200 ms. Chromium can emit pointerleave between pointerup and touchend. Only the mouse pointerleave handler clears hover. Touch release must read the lens target before cleanup, while touchcancel must never offer a choice.
+
+## Inspection tracking (2.0.20)
+
+In map-controls.js, primary touch pointermove updates the lens only in inspect mode. touchmove remains the fallback and owns prevention of native movement. Skip consecutive matching coordinates so the same event pair does not draw twice. The inspecting class on the frame temporarily disables only the SVG muscle fill transition. hide clears the class and last position. Keep the 200 ms hold, placement, lazy lens creation and confirmation flow independent.

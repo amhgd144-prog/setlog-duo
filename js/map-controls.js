@@ -82,11 +82,13 @@ export function mapControls(frame, names, onZoom, onIdentify = () => {}, onRelea
   const listen = (type, fn, passive = true) =>
     frame.addEventListener(type, fn, { passive, signal: controller.signal });
   let camera = { z: 1, x: 0, y: 0 };
-  let start, pinch, timer, active, lens;
+  let start, pinch, timer, active, lens, lastPoint;
   let mode = 'idle';
   let suppress = false;
 
   function hide() {
+    if (lens) frame.classList.remove('inspecting');
+    lastPoint = null;
     lens?.remove();
     lens = null;
     label.hidden = true;
@@ -95,6 +97,11 @@ export function mapControls(frame, names, onZoom, onIdentify = () => {}, onRelea
   }
   function identify(point) {
     const { clientX, clientY } = point;
+    // A single physical move may deliver both pointermove and touchmove.
+    if (mode === 'inspect') {
+      if (lastPoint?.clientX === clientX && lastPoint.clientY === clientY) return;
+      lastPoint = point;
+    }
     const path = frame.ownerDocument.elementFromPoint(clientX, clientY)?.closest('[data-muscle]');
     const key = path && svg.contains(path) ? path.dataset.muscle : null;
     if (key !== active) {
@@ -165,6 +172,7 @@ export function mapControls(frame, names, onZoom, onIdentify = () => {}, onRelea
     begin(a);
     timer = setTimeout(() => {
       mode = 'inspect';
+      frame.classList.add('inspecting');
       suppress = true;
       identify(a);
     }, 200);
@@ -194,6 +202,12 @@ export function mapControls(frame, names, onZoom, onIdentify = () => {}, onRelea
     if (camera.z > 1) e.target.setPointerCapture(e.pointerId);
   });
   listen('pointermove', (e) => {
+    // Touch pointer events report small motions before native touchmove starts.
+    // Keep touchmove as a fallback and leave scroll, drag and pinch to it.
+    if (mode === 'inspect') {
+      if (e.pointerType === 'touch' && e.isPrimary) identify(e);
+      return;
+    }
     if (e.pointerType !== 'mouse') return;
     if (!e.buttons) identify(e);
     else move(e);

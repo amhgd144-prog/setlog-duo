@@ -54,3 +54,7 @@ On Progress, Create and Edit, test Both, Front and Back at 100% and 400%. Quick 
 ## Browser touch event order
 
 Use browser touch emulation or a touchscreen in addition to synthetic events. Trace touchstart, pointerup, pointerleave and touchend on the frame. Hold Chest for over 200 ms, slide to Abs and lift. The lens must survive touch pointerleave until touchend. Check Abs is pending, then confirm Details or Add as Primary. A short tap should preview without the lens. Mouse pointerleave still clears hover.
+
+## Fine motion during inspection
+
+In Progress, Create and Edit at 360 and 412 CSS pixels, use browser touch input. Hold Chest, move one CSS pixel and verify the lens viewBox updates before the first touchmove. Slide to Abs and check the muscle fill transition is disabled. Release, verify the usual 150 ms transition returns, and confirm the expected action. Also check swipe, pinch, pan and cancellation without committing.

@@ -4,6 +4,11 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2.0.20 | 2026-12-27 | Magnifier tracking and highlights
+
+- Use primary touch pointer movement during inspection, retain touchmove fallback and skip duplicate positions. Disable the 150 ms muscle fill transition only while inspecting. Hold delay, zoom, lens creation, placement and confirmation unchanged. Mirrored js/map-controls.js, css/app.css, js/store.js and sw.js under setlog/ and root. Updated tests/map-controls.test.mjs, tests/duo.test.mjs, README.md, docs/FEATURES.md, docs/ARCHITECTURE.md, docs/TESTING.md and docs/CHANGELOG.md.
+- Node 24 passed 67 tests directly (npm unavailable). Temporary Edge touch emulation at 360 and 412 CSS pixels verified a one-pixel lens update before touchmove, transition suppression and restoration, Chest to Abs, Details and confirmed draft add/remove in the actual Create and Edit forms. Checked pinch, pan and swipe at 412. Physical Android, offline upgrade and saving exercises to disk unverified. Release checkout C:/workspace/setlog209release based on 5e52bc8.
+
 ## 2.0.19 | 2026-12-27 | Touch release and magnifier startup
 
 - Reproduced touch pointerleave clearing the target before touchend. Limited that cleanup to mouse input and reduced the inspection delay from 380 to 200 ms. Mirrored js/map-controls.js, js/store.js and sw.js in setlog/ and root. Updated tests/map-controls.test.mjs, tests/duo.test.mjs, README.md, docs/FEATURES.md, docs/ARCHITECTURE.md, docs/TESTING.md and docs/CHANGELOG.md.
