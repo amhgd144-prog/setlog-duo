@@ -57,7 +57,7 @@ function TemplateSummary({ t, when }) {
 function TemplateCard({ t, onOpen, onMenu }) {
   const at = t.example ? 0 : lastUsed(t);
   const when = !t.example && html`<span class="when"><${Icon} name="clock" />${at ? relDay(at) : tr('Not done yet')}</span>`;
-  const Layout = S.settings.classicUI ? ClassicTemplate : TemplateSummary;
+  const Layout = S.settings.newUI ? TemplateSummary : ClassicTemplate;
   return html`<div class="tpl-card-wrap">
     <button class="tpl-card" onClick=${onOpen}><${Layout} t=${t} when=${when} /></button>
     ${onMenu && html`<button class="tpl-more" onClick=${onMenu} aria-label=${tr('Options for {name}', { name: t.name })}><${Icon} name="more" /></button>`}
@@ -240,7 +240,7 @@ export function WorkoutTab() {
   const order = [...folders.keys()].sort((a, b) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b)));
   const archivedIn = (f) => archived.filter((t) => (t.folder || '') === f).length;
   const a = S.active;
-  const classic = S.settings.classicUI;
+  const classic = !S.settings.newUI;
   const duoMode = startMode === 'duo';
   const sugPid = duoMode ? 'p1' : S.activeProfile;
   const sug = a ? null : suggestTemplate(Date.now(), sugPid);

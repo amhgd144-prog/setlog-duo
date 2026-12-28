@@ -110,7 +110,7 @@ function setThemeColor(pairs) {
 function applyTheme() {
   const t = S.settings.theme;
   const root = document.documentElement;
-  root.toggleAttribute('data-journal', !S.settings.classicUI);
+  root.toggleAttribute('data-journal', S.settings.newUI);
   const fixed = THEMES.includes(t);
   if (fixed) root.setAttribute('data-theme', t);
   else if (!window.SETLOG_PREVIEW) root.removeAttribute('data-theme'); // the preview host sets its own

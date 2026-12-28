@@ -470,9 +470,9 @@ export function SettingsScreen() {
 
     <div class="section"><span class="section-title">${tr('Appearance')}</span></div>
     <div class="group">
-      <div class="cell"><div class="cell-main"><div class="cell-title">Use classic UI</div>
-        <div class="cell-sub">Restore the previous Workout, Duo and Progress layouts.</div></div>
-        <${Switch} id="set-classic-ui" label="Use classic UI" checked=${st.classicUI} onChange=${v => set('classicUI', v)} /></div>
+      <div class="cell"><div class="cell-main"><div class="cell-title">Use new UI</div>
+        <div class="cell-sub">Try the redesigned Workout, Duo and Progress screens.</div></div>
+        <${Switch} id="set-new-ui" label="Use new UI" checked=${st.newUI} onChange=${v => set('newUI', v)} /></div>
       <label class="cell"><div class="cell-main"><div class="cell-title">${tr('Theme')}</div></div>
         <select id="set-theme" value=${st.theme} onChange=${(e) => set('theme', e.target.value)}>
           <option value="system">${tr('Auto')}</option><option value="light">${tr('Light')}</option><option value="dark">${tr('Dark')}</option>

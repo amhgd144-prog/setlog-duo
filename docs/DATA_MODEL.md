@@ -12,9 +12,9 @@ IndexedDB holds exercise definitions, templates, workouts, measurements and key-
 
 Active rest timers may include expired=true after the one-time alert. Older timers without this flag still count down. Elapsed time uses the original start timestamp. No rest measurements are added to completed workout records.
 
-## Layout preference (2.0.24)
+## Layout preference (2.0.25)
 
-`kv.settings.classicUI` is shared by both people and independent of theme and partner visibility. Only boolean true selects classic on load or restore. Missing and malformed values use the new layout. Full JSON carries this preference in schema 2. Switching writes settings only. Drafts, rest timestamps, records and CSV fields are unchanged.
+`kv.settings.newUI` is shared by both people and independent of theme and partner visibility. Only boolean true enables the redesign on load or restore. Missing and malformed values use Classic. The 2.0.24 classicUI flag is dropped during normalization regardless of its value, so upgrading or importing an older backup starts in Classic. Full JSON carries this preference in schema 2. Switching writes settings only. Drafts, rest timestamps, records and CSV fields are unchanged.
 
 ## Partner visibility (2.0.23)
 

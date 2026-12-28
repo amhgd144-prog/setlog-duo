@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-28 | 2.0.25 | Classic by default
+
+- Profile > Settings > Appearance > Use new UI opts into the redesign. store.js accepts only newUI=true and drops the old classicUI flag because 2.0.24 could persist its default. Both previous settings now open Classic. Full JSON keeps the new preference. No changes to workout data or timer logic.
+- Updated app.js, sheet.js, screens/profile.js, screens/workout.js and screens/progress.js, the service worker and mirrored files. Updated README.md, docs/CHANGELOG.md, AGENT_GUIDE.md, ARCHITECTURE.md, FEATURES.md, DATA_MODEL.md, WORKOUT_UI.md and TESTING.md.
+- Updated tests/duo.test.mjs and tests/recovery.test.mjs for version sync, legacy settings, JSON, malformed opt-ins and active drafts. All 85 tests passed via Node directly because npm was unavailable. Disposable Edge profiles at 360px and 412px passed both toggle directions and reloads with a Duo draft. Physical Android and installed service worker upgrade remain untested.
+
 ## 2026-12-28 | 2.0.24 | Workout layout and classic switch
 
 - Implemented the supplied three-screen design in screens/workout.js, icons.js, core/templates.js, ui.js and css/journal.css. The start panel and illustrated template previews use real profiles and planned set totals. Existing folder, menu, recency, suggestion and preview actions remain available.

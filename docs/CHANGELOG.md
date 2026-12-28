@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.25
+
+Classic is the default again, including after upgrading from 2.0.24. Enable **Profile > Settings > Appearance > Use new UI** to use the redesign. Setlog remembers this choice.
+
 ## 2.0.24
 
 Workout now shows illustrated templates and planned set totals. During Duo, both progress rings and rest timers stay in view. Exercise charts highlight the selected value and shade connected series. To bring back the previous layouts, turn on **Profile > Settings > Appearance > Use classic UI**.

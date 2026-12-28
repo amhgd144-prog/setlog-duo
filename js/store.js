@@ -33,7 +33,7 @@ export {
   validProfileId,
 } from './core/duo.js';
 
-export const APP_VERSION = '2.0.24';
+export const APP_VERSION = '2.0.25';
 
 export const DEFAULT_SETTINGS = {
   unit: 'kg',
@@ -58,7 +58,7 @@ export const DEFAULT_SETTINGS = {
   weekStart: 1,
   weeklyGoal: 3,
   theme: 'system',
-  classicUI: false,
+  newUI: false,
   bar: 20,
   plates: [25, 20, 15, 10, 5, 2.5, 1.25],
 };
@@ -296,7 +296,9 @@ function applyData(data, active = normalizeActiveDraft(data.kv?.active || null))
   S.profile = { name: '', ...(data.kv?.profile || {}) };
   S.profiles = normalizeProfiles(data.kv?.profiles, S.profile.name);
   S.profile.name = S.profiles[0].name;
-  S.settings.classicUI = S.settings.classicUI === true;
+  // 2.0.24 saved classicUI=false even without an explicit layout choice.
+  delete S.settings.classicUI;
+  S.settings.newUI = S.settings.newUI === true;
   S.settings.duoEnabled = S.settings.duoEnabled !== false || needsPartner(active);
   S.activeProfile = visibleProfileId(data.kv?.activeProfile);
   S.meta = { ...(data.kv?.meta || {}) };

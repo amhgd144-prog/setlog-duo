@@ -191,7 +191,7 @@ export function WorkoutSheet() {
   const scrollRef = useRef();
   if (!a || !nav.sheetOpen) return null;
   const duo = isDuoActive(a);
-  const paired = duo && !S.settings.classicUI;
+  const paired = duo && S.settings.newUI;
   const elapsed = (now - a.startedAt) / 1000;
 
   const workoutMenu = async () => {

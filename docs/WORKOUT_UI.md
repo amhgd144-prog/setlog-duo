@@ -2,13 +2,13 @@
 
 Run `node scripts/context.mjs ui` for this guide. Read the project instructions and current change history before editing. Paths in the tables start at `setlog/js/`.
 
-## Layout switch (2.0.24)
+## Layout switch (2.0.25)
 
-Profile > Settings > Appearance > **Use classic UI** calls setSetting('classicUI', value). The default is false. The same draft, history, filters and timer timestamps feed both layouts. No separate data store or restart. Keep new layout CSS in setlog/css/journal.css, after app.css and in the service worker. Only default dark and Auto dark receive navy overrides.
+Profile > Settings > Appearance > **Use new UI** calls setSetting('newUI', value). Default false means Classic. On load and restore, applyData ignores the previous classicUI key because 2.0.24 could save false without any user choice. The same draft, history, filters and timer timestamps feed both layouts. No separate data store or restart. Keep new layout CSS in setlog/css/journal.css, after app.css and in the service worker. Only default dark and Auto dark receive navy overrides.
 
 | File | Functions | Behavior to preserve |
 |---|---|---|
-| `screens/profile.js` | `SettingsScreen` | #set-classic-ui uses the normal settings write. Theme and partner visibility are independent. |
+| `screens/profile.js` | `SettingsScreen` | #set-new-ui uses the normal settings write. Theme and partner visibility are independent. |
 | `app.js` | `applyTheme` | data-journal on the root gates the tab bar. Screen variants journal-home and journal-progress scope the page styles. |
 | `screens/workout.js` | `WorkoutTab`, `TemplateCard`, `TemplateSummary`, `ClassicTemplate` | Share the preview button, menu and recency. Template names choose local equipment icons, with a dumbbell fallback. No artwork field is stored. |
 | `core/templates.js` | `templateOverview` | Sum planned rows across all resolvable entries including repeats. Shorten common equipment suffixes only in the first three preview names. |

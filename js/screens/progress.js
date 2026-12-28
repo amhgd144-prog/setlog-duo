@@ -17,8 +17,8 @@ export function ProgressTab(){
  const [view,switchTo]=useState('Exercises');
  useStore('nav','settings');
  if(nav.tab!=='progress')return null;
- return html`<${Screen} large="Progress" variant=${S.settings.classicUI ? '' : 'journal-progress'}>
- <div style=${{marginBottom:S.settings.classicUI?12:6}}><${Seg} options=${['Exercises','Muscles'].map(value=>({value,label:value}))} value=${view} onChange=${switchTo}/></div>
+ return html`<${Screen} large="Progress" variant=${S.settings.newUI ? 'journal-progress' : ''}>
+ <div style=${{marginBottom:S.settings.newUI?6:12}}><${Seg} options=${['Exercises','Muscles'].map(value=>({value,label:value}))} value=${view} onChange=${switchTo}/></div>
  <div hidden=${view!=='Exercises'}><${ExerciseGraph}/></div>
  ${view==='Muscles'&&html`<${Muscles}/>`}<//>`;
 }
@@ -28,7 +28,7 @@ function ExerciseGraph() {
   const [query,search] = useState('');
   const [editing,open] = useState(false);
   const [selectedMode,select] = useState('both');
-  const classic = S.settings.classicUI;
+  const classic = !S.settings.newUI;
   const mode = S.settings.duoEnabled ? selectedMode : 'p1';
   const history = S.settings.duoEnabled ? S.workouts : workoutsFor('p1');
   const [measure,setMetric] = useState('weight');

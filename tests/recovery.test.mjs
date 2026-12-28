@@ -164,9 +164,20 @@ test('only a primary Solo draft allows hiding and its typed values survive', asy
   }
 });
 
-test('classic UI persists in JSON, defaults off and keeps both active lanes and timers intact', async () => {
+test('2.0.24 settings open in Classic without losing other preferences', async () => {
+  for (const classicUI of [false, true]) {
+    const settings = { classicUI, theme: 'dark', duoEnabled: false };
+    await m.replaceAllData({ kv: { settings } });
+    assert.equal(m.S.settings.newUI, false);
+    assert.equal(m.S.settings.theme, 'dark');
+    assert.equal(m.S.settings.duoEnabled, false);
+    assert.equal('classicUI' in m.snapshot().kv.settings, false);
+  }
+});
+
+test('new UI persists in JSON, defaults off and keeps both active lanes and timers intact', async () => {
   await m.replaceAllData({ exercises: [{ id: 'bench', category: 'barbell', name: 'Bench' }], kv: {} });
-  assert.equal(m.S.settings.classicUI, false);
+  assert.equal(m.S.settings.newUI, false);
   const draft = m.startWorkout({ mode: 'duo' });
   m.addEntries(draft, ['bench']);
   const { p1, p2 } = draft.exercises[0].byProfile;
@@ -176,19 +187,19 @@ test('classic UI persists in JSON, defaults off and keeps both active lanes and 
   m.startRest(120, 'Bench', 'p2');
   await m.flushActive();
   const expected = structuredClone(draft);
-  for (const classic of [true, false, true]) {
-    m.setSetting('classicUI', classic);
+  for (const enabled of [true, false, true]) {
+    m.setSetting('newUI', enabled);
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(records.kv.get('settings').classicUI, classic);
+    assert.equal(records.kv.get('settings').newUI, enabled);
     assert.deepEqual(m.S.active, expected);
     assert.deepEqual(records.kv.get('active'), expected);
   }
   await m.discardActive();
   const saved = parseBackup(makeBackup(m.snapshot(), m.APP_VERSION)).data;
-  m.setSetting('classicUI', false);
+  m.setSetting('newUI', false);
   await m.replaceAllData(saved);
-  assert.equal(m.S.settings.classicUI, true);
-  saved.kv.settings.classicUI = 'false';
+  assert.equal(m.S.settings.newUI, true);
+  saved.kv.settings.newUI = 'true';
   await m.replaceAllData(saved);
-  assert.equal(m.S.settings.classicUI, false);
+  assert.equal(m.S.settings.newUI, false);
 });
