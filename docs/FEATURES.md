@@ -4,7 +4,9 @@ For exercise selection and workout navigation, see the [implementation guide](WO
 
 See the [agent guide](AGENT_GUIDE.md) for code, tests and differences between releases. The [roadmap](ROADMAP.md) tracks decisions and remaining questions.
 
-Profile > Settings > Theme controls the page. Auto follows the device. The installed app uses a dark launch background and requests a matching Android navigation bar for all themes. Before CSS loads, index.html allows the browser to use the device color scheme. The selected page theme still takes effect once loaded. The browser and Android control the final color and when an existing installation refreshes it.
+**Profile > Settings > Appearance > Use classic UI** restores the previous Workout screen, Duo bars and timer pills, exercise charts and tab bar. Turn it off for the new design. Minimize a running session to switch layouts, then resume. The choice persists for both profiles.
+
+Profile > Settings > Appearance > Theme controls the page. Auto follows the device. The installed app uses a dark launch background and requests a matching Android navigation bar for all themes. Before CSS loads, index.html allows the browser to use the device color scheme. The selected page theme still takes effect once loaded. The browser and Android control the final color and when an existing installation refreshes it.
 
 The muscle map and list cover 30 groups. Quadratus lumborum is a deep muscle shown approximately on the lower back. Use Exercises → More options → Show hidden exercises to review retired entries. Hiding keeps their workout records and IDs intact.
 
@@ -24,7 +26,7 @@ For the 20 additions in 2.0.1, upgrade and restore skip a new built-in when a cu
 
 | Location | Expected behavior | Reference |
 |---|---|---|
-| Mobile layout from 2.0.21 | Main page actions sit beside the title. Tap Workout options beside the active workout name to see the date and start time. Progress bars still open the exercise list. Progress > Exercises has its range selector below the plot or empty state. | ui.js, sheet.js, workout-controls.js, screens/progress.js |
+| Mobile layout (2.0.24) | Workout shows illustrated templates with planned set totals. Tap a Duo ring or elapsed time to jump and the adjacent timer to adjust rest. Workout options includes start time. The new Progress graph shows the latest or selected value above the plot and session sets below the summaries. Tap the value to open the workout. | ui.js, screens/workout.js, sheet.js, workout-controls.js, screens/progress.js |
 | Workout | Solo uses one profile. Duo shows separate sets, notes, timers and completion totals within each exercise. Shared templates stay reusable. | sheet.js, editor.js, core/duo.js |
 | Jump to exercise | Tap the elapsed time or a progress bar. All shows every card. Remaining shows cards with at least one unfinished participant, including an empty lane. A fully skipped card stays in All. The list and folded cards show each participant's progress with a check when all their sets are complete. Select a row to expand that exact card, even if an exercise repeats. | sheet.js, workout-controls.js, core/duo.js |
 | Next set | A colored edge and tint mark the first unchecked row in each active exercise for each participant. Checking set 3 before set 2 keeps the cue on set 2. Unchecking set 1 brings it back to set 1. | editor.js, core/duo.js |

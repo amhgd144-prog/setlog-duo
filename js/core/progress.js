@@ -32,3 +32,17 @@ export function pointsFor(workouts, ex, metric, { warmups=false, since=0, formul
   }
   return points.sort((a,b)=>a.x-b.x);
 }
+
+// Real calendar positions for monthly labels. Short and long spans use dated endpoints.
+export function chartDates(first, last) {
+  if (first === last) return [first];
+  const start = new Date(first), end = new Date(last);
+  const months = (end.getFullYear() - start.getFullYear()) * 12 + end.getMonth() - start.getMonth();
+  if (months < 2 || months > 5) return [first, last];
+  const dates = [first];
+  for (let i = 1; i < months; i++) {
+    const date = +new Date(start.getFullYear(), start.getMonth() + i, Math.min(start.getDate(), 28));
+    if ((last - date) / (last - first) >= 0.15) dates.push(date);
+  }
+  return [...dates, last];
+}

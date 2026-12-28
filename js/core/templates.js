@@ -152,3 +152,13 @@ export function cleanTemplateExercises(exercises, hasExercise = () => true) {
     }),
   }))).filter((e) => hasExercise(e.exerciseId));
 }
+
+// Only count entries the preview can open. Repeated exercises count separately.
+export function templateOverview(entries, catalog) {
+  const available = entries.filter(e => catalog.has(e.exerciseId));
+  const names = available.slice(0, 3).map(e => catalog.get(e.exerciseId).name.replace(/\s+\((?:barbell|dumbbell|machine|cable|smith machine|kettlebell)\)$/i, ''));
+  return {
+    names, more: available.length - names.length,
+    sets: available.reduce((n, e) => n + e.sets.length, 0),
+  };
+}

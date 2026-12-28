@@ -2,6 +2,9 @@
 import { html } from './lib.js';
 
 const P = {
+  bench: '<path stroke-width="1.3" d="M1 8h2m2 0h14m2 0h2M3 5h2v6H3zM19 5h2v6h-2zM5 11v10m14-10v10M4 21h2m12 0h2M5 18h14M8 15h8a1 1 0 0 1 1 1v2H7v-2a1 1 0 0 1 1-1Z"/>',
+  pulley: '<path stroke-width="1.4" d="M2 6l9-3h2l9 3M5 5v5m14-5v5M12 3v18m-5 0h10M9 15h6v2H9z"/>',
+  rack: '<path stroke-width="1.4" d="M1 11h2m2 0h14m2 0h2M3 7h2v8H3zM19 7h2v8h-2zM6 5v15M18 5v15M4 20h4m8 0h4M6 18h12"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/>',
   history: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3.5 2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',

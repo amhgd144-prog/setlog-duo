@@ -1,5 +1,14 @@
 # Release checks
 
+## Workout layout and classic switch (2.0.24)
+
+1. In a disposable profile check a fresh Workout tab and a saved template. With the partner visible choose Duo. Push has five movements and 15 sets. Verify the preview, ellipsis, create and folder controls. Hide the partner and check that only Solo remains.
+2. With both people visible, start Duo, rename the workout, check a set and copy it. Add a row for just one person. Compare both ring counts. Open both timers, skip one and check the other. Test overtime, long names, a jump by count and another by elapsed time.
+3. Minimize, change Profile > Settings > Appearance > Use classic UI and resume. Check both lanes, typed values, counts and original timer expiry. Reload after the settings write and repeat with classic off. Verify that the previous template list, chart and bars only appear with classic on.
+4. Chart six dated sessions, select a point underneath the other person's fill and open the correct workout. Check previous/next, the range, individual sets, warm-ups and the no-data case. Change theme and check for clipped controls. For release, test the installed app offline after updating.
+
+On 2026-12-28 disposable desktop Edge profiles with synthetic records passed the interaction checks at 320px Strawberry Matcha, 360px Dark, 375px Auto, 390px Intense Red and 412px Light. Visual comparison also used 390px Dark. Accelerated screenshot runs sometimes exceeded the database open timeout and displayed the single-copy warning. Real-time reload checks used IndexedDB. File-based tests do not exercise service worker installation or physical phone touch behavior.
+
 ## Partner visibility (2.0.23)
 
 1. At 360 and 412 CSS pixels, use two names, different bench press loads and set counts, linked history and a measurement. Start from a backup without `duoEnabled`. Select Person 2, leave an edited workout open and try Hide Duo partner in Profile > Settings. Verify the edit survives. Save or cancel the edit.

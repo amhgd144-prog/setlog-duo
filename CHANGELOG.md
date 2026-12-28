@@ -4,6 +4,15 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-28 | 2.0.24 | Workout layout and classic switch
+
+- Implemented the supplied three-screen design in screens/workout.js, icons.js, core/templates.js, ui.js and css/journal.css. The start panel and illustrated template previews use real profiles and planned set totals. Existing folder, menu, recency, suggestion and preview actions remain available.
+- sheet.js and workout-controls.js pin Duo names, progress rings and independent rest controls under the editable session header. The ring opens exercise navigation. The timer opens that person's rest dialog. The same editor, rest timing, unequal lane counts and Last time actions serve both layouts.
+- screens/progress.js and core/progress.js add a selected value, calendar labels, shaded series, range controls and summary columns. Keep scatter points separate and ignore pointer hits on the connecting lines and fills so a second series cannot intercept the first person's points.
+- Profile > Settings > Appearance > Use classic UI in screens/profile.js restores the older templates, Duo header and bars, charts and tab bar. store.js defaults classicUI to false. app.js applies the root layout attribute on settings updates. JSON schema 2 carries the preference. No workout migration.
+- Updated README.md, index.html, sw.js, version checks, the root runtime mirror, docs/CHANGELOG.md, AGENT_GUIDE.md, FEATURES.md, DATA_MODEL.md, ARCHITECTURE.md, WORKOUT_UI.md and TESTING.md. Added or updated tests/core, duo, journal and recovery (.test.mjs) for cache coverage, totals, calendar labels, draft safety and backup round trips.
+- Ran the package test command directly with Node because npm was unavailable. All 84 tests passed. Verified the 65 mirrored files and reviewed synthetic Edge screenshots and real-time checks in five sizes and themes including a minimized Duo reload. See docs/TESTING.md for the accelerated screenshot storage warning. Physical Android, installed updates and service worker lifecycle remain untested. Disposable browser profiles and scripts are outside Git.
+
 ## 2026-12-28 | Active checkout and backup
 
 - Updated AGENTS.md and docs/AGENT_GUIDE.md to direct Windows sessions on this PC to `C:\workspace\setlog-ui`. Read the current version there. The 2.0.20 working copy in `C:\Setlog` is reserved for backup and recovery.

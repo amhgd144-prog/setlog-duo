@@ -163,3 +163,32 @@ test('only a primary Solo draft allows hiding and its typed values survive', asy
     await m.discardActive();
   }
 });
+
+test('classic UI persists in JSON, defaults off and keeps both active lanes and timers intact', async () => {
+  await m.replaceAllData({ exercises: [{ id: 'bench', category: 'barbell', name: 'Bench' }], kv: {} });
+  assert.equal(m.S.settings.classicUI, false);
+  const draft = m.startWorkout({ mode: 'duo' });
+  m.addEntries(draft, ['bench']);
+  const { p1, p2 } = draft.exercises[0].byProfile;
+  Object.assign(p1.sets[0], { w: '60', r: '8', done: true });
+  p2.sets[0].w = '42,';
+  m.startRest(60, 'Bench', 'p1');
+  m.startRest(120, 'Bench', 'p2');
+  await m.flushActive();
+  const expected = structuredClone(draft);
+  for (const classic of [true, false, true]) {
+    m.setSetting('classicUI', classic);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(records.kv.get('settings').classicUI, classic);
+    assert.deepEqual(m.S.active, expected);
+    assert.deepEqual(records.kv.get('active'), expected);
+  }
+  await m.discardActive();
+  const saved = parseBackup(makeBackup(m.snapshot(), m.APP_VERSION)).data;
+  m.setSetting('classicUI', false);
+  await m.replaceAllData(saved);
+  assert.equal(m.S.settings.classicUI, true);
+  saved.kv.settings.classicUI = 'false';
+  await m.replaceAllData(saved);
+  assert.equal(m.S.settings.classicUI, false);
+});

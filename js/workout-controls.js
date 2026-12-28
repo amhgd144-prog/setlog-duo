@@ -59,12 +59,27 @@ function CardProgress({ counts }) {
   </span>`;
 }
 
-export function ProgressBars({ a, onJump }) {
+export function ProgressBars({ a, onJump, renderRest }) {
   const counts = a.exercises.flatMap(entry => exerciseProgress(entry, a.profileId));
   return (a.byProfile || a.mode === 'duo' ? ['p1', 'p2'] : [a.profileId]).map((pid) => {
     const mine = counts.filter(c => c.id === pid);
     const done = mine.reduce((sum, c) => sum + c.done, 0);
     const total = mine.reduce((sum, c) => sum + c.total, 0);
+    if (renderRest) {
+      const name = profileLabel(pid);
+      return html`<div class="participant-status" style=${{ '--user-color': getProfile(pid).color }}>
+        <button class="session-count" disabled=${!a.exercises.length} onClick=${onJump}
+          aria-label=${name + ', ' + done + '/' + total + ' sets. Jump to exercise'} aria-haspopup="dialog">
+          <svg viewBox="0 0 44 44" fill="none" stroke-width="6" aria-hidden="true">
+            <circle cx="22" cy="22" r="19" stroke="currentColor" opacity=".14" />
+            ${done > 0 && html`<circle cx="22" cy="22" r="19" pathLength=${total} stroke="var(--user-color)"
+              transform="rotate(-90 22 22)" stroke-linecap="round" stroke-dasharray=${done + ' ' + total} />`}
+          </svg>
+          <span>${name}</span><small>${done}/${total}</small>
+        </button>
+        ${renderRest(pid)}
+      </div>`;
+    }
     return html`<button class="session-count" disabled=${!a.exercises.length} onClick=${onJump} aria-haspopup="dialog">
       <span>${profileLabel(pid)}</span
       ><progress

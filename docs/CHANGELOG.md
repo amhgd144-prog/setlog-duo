@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.24
+
+Workout now shows illustrated templates and planned set totals. During Duo, both progress rings and rest timers stay in view. Exercise charts highlight the selected value and shade connected series. To bring back the previous layouts, turn on **Profile > Settings > Appearance > Use classic UI**.
+
 ## 2.0.23
 
 Training alone? In Profile > Settings > Profiles, choose Hide Duo partner to remove partner controls across the app, including Progress and Muscles. Add Duo partner brings the same profile and history back. Full backups still include both people.

@@ -118,6 +118,20 @@ function DuoRestPill({ profileId }) {
   </button>`;
 }
 
+function ParticipantRest({ profileId }) {
+  useStore('active', 'profiles', 'profile');
+  const name = profileLabel(profileId);
+  const r = activeRestFor(S.active, profileId);
+  const now = useNow(250, !!r);
+  const timing = r && restText(r, now);
+  return html`<button class=${'participant-rest tnum' + (timing?.clock.length > 6 ? ' long-rest' : '')} id=${'rest-pill-' + profileId}
+    onClick=${() => openRestModal(profileId)}
+    aria-label=${timing ? name + ', ' + timing.label : tr('{name} rest timer', { name })}>
+    ${timing ? html`<span>Rest</span><strong>${timing.clock}</strong><small>${timing.rested}</small>`
+      : html`<${Icon} name="timer" size=${18} /><span>—</span>`}
+  </button>`;
+}
+
 export function openRestModal(profileId = null) {
   openDialog((close) => html`<${RestModal} close=${close} profileId=${profileId} />`);
 }
@@ -177,6 +191,7 @@ export function WorkoutSheet() {
   const scrollRef = useRef();
   if (!a || !nav.sheetOpen) return null;
   const duo = isDuoActive(a);
+  const paired = duo && !S.settings.classicUI;
   const elapsed = (now - a.startedAt) / 1000;
 
   const workoutMenu = async () => {
@@ -204,37 +219,37 @@ export function WorkoutSheet() {
     if (ok && await discardActive()) { closeSheet(); toast(tr('Workout discarded')); }
   };
 
+  const title = html`<input class="wo-name grow" id="workout-name" value=${a.name} aria-label=${tr('Workout name')} enterkeyhint="done"
+    onInput=${(e) => { a.name = e.target.value; touchActive(); }} />`;
+  const menu = html`<button class="icon-btn accent" onClick=${workoutMenu} aria-label=${tr('Workout options')}><${Icon} name="more" /></button>`;
+  const jump = () => jumpToExercise(a, scrollRef.current);
   const header = html`<div class="wo-head">
-    <div class="row">
-      <input class="wo-name grow" id="workout-name" value=${a.name} aria-label=${tr('Workout name')} enterkeyhint="done"
-        onInput=${(e) => { a.name = e.target.value; touchActive(); }} />
-      <button class="icon-btn accent" onClick=${workoutMenu} aria-label=${tr('Workout options')}><${Icon} name="more" /></button>
-    </div>
+    ${!paired && html`<div class="row">${title}${menu}</div>`}
     ${S.draftWarning && html`<p role="alert">${S.draftWarning}</p>`}
-    <${ProgressBars} a=${a} onJump=${() => jumpToExercise(a, scrollRef.current)}/>
+    ${!paired && html`<${ProgressBars} a=${a} onJump=${jump}/>`}
     ${a.templateNotes && html`<div class="card small ink2 tpl-notes"><${Icon} name="note" size=${16} /><span>${a.templateNotes}</span></div>`}
     ${(a.showNotes || a.notes) && html`<textarea class="textarea wo-notes" placeholder=${tr('How did it go?')} value=${a.notes}
       onInput=${(e) => { a.notes = e.target.value; touchActive(); }}></textarea>`}
   </div>`;
   const footer = html`<button class="btn btn-danger btn-block" onClick=${discard}>${tr('Discard workout')}</button>`;
 
-  return html`<div class="sheet" inert=${S.closing} role="dialog" aria-label=${tr('Current workout')}>
+  return html`<div class=${paired ? "sheet journal-duo" : "sheet"} inert=${S.closing} role="dialog" aria-label=${tr('Current workout')}>
     <header class="nav solid">
       <div class="nav-inner">
         <div class="nav-side" style="gap:6px">
           <button class="nav-btn" onClick=${closeSheet} aria-label=${tr('Minimize workout')}><${Icon} name="chevronDown" /></button>
-          ${!duo && html`<${RestPill} />`}
+          ${paired ? title : !duo && html`<${RestPill} />`}
         </div>
         <button class="nav-title tnum jump-trigger" disabled=${!a.exercises.length}
           aria-label=${'Jump to exercise, elapsed ' + fmtClock(elapsed)}
-          onClick=${() => jumpToExercise(a, scrollRef.current)}>
-          ${a.exercises.length > 0 && html`<${Icon} name="list" size=${18}/>`}${fmtClock(elapsed)}
+          onClick=${jump}>
+          ${!paired && a.exercises.length > 0 && html`<${Icon} name="list" size=${18}/>`}${fmtClock(elapsed)}
         </button>
-        <div class="nav-side right"><button class="btn btn-done btn-sm" id="finish-workout" onClick=${finishFlow}>${tr('Finish')}</button></div>
+        <div class="nav-side right">${paired && menu}<button class="btn btn-done btn-sm" id="finish-workout" onClick=${finishFlow}>${tr('Finish')}</button></div>
       </div>
       ${duo && html`<div class="duo-timer-bar" aria-label=${tr('Rest timer')}>
-        <${DuoRestPill} profileId="p1" />
-        <${DuoRestPill} profileId="p2" />
+        ${paired ? html`<${ProgressBars} a=${a} onJump=${jump} renderRest=${pid => html`<${ParticipantRest} profileId=${pid} />`} />`
+          : html`<${DuoRestPill} profileId="p1" /><${DuoRestPill} profileId="p2" />`}
       </div>`}
     </header>
     <div class="scroll" ref=${scrollRef}><div class="page">

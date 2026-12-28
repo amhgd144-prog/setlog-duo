@@ -251,7 +251,7 @@ test('core/themes.js matches the colours in app.css (run `npm run themes` after 
 });
 
 // ---------- offline ----------
-test('the service worker caches every module the app loads', () => {
+test('the service worker caches app modules and stylesheets', () => {
   const assets = new Set([...read(path.join(APP, 'sw.js')).matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]));
   const seen = new Set();
   const visit = (rel) => {
@@ -261,6 +261,9 @@ test('the service worker caches every module the app loads', () => {
     for (const m of src.matchAll(/\bfrom\s+'(\.{1,2}\/[^']+)'/g)) visit(path.posix.normalize(path.posix.join(path.posix.dirname(rel), m[1])));
   };
   visit('js/app.js');
+  const page = read(path.join(APP, 'index.html'));
+  for (const [, css] of page.matchAll(/href="(css\/[^"]+\.css)"/g)) seen.add(css);
+  assert.ok(seen.has('css/journal.css'));
   const missing = [...seen].filter((f) => !assets.has(f));
   assert.deepEqual(missing, []);
 });

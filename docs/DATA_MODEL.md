@@ -12,6 +12,10 @@ IndexedDB holds exercise definitions, templates, workouts, measurements and key-
 
 Active rest timers may include expired=true after the one-time alert. Older timers without this flag still count down. Elapsed time uses the original start timestamp. No rest measurements are added to completed workout records.
 
+## Layout preference (2.0.24)
+
+`kv.settings.classicUI` is shared by both people and independent of theme and partner visibility. Only boolean true selects classic on load or restore. Missing and malformed values use the new layout. Full JSON carries this preference in schema 2. Switching writes settings only. Drafts, rest timestamps, records and CSV fields are unchanged.
+
 ## Partner visibility (2.0.23)
 
 `kv.settings.duoEnabled` defaults to true. Only explicit false hides p2. On hide or load, constrain the active profile to p1 without changing record ownership. A recovered Duo or p2 Solo draft takes priority over a conflicting hidden setting. The schema stays at 2. JSON retains the setting, both profiles, linked IDs and all saved records. Visibility only affects the choice of CSV export in Settings.
