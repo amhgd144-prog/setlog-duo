@@ -1,12 +1,15 @@
 // History tab: per-profile workout list, calendar, workout detail and editing.
 import { exerciseTimes, editedTimes } from '../core/exercise-time.js';
+import { historyTrend } from '../core/progress.js';
+import { historyTemplates } from '../core/templates.js';
+import { LineChart } from '../charts.js';
 import { EntryTime } from './timing-ui.js';
 import { tr } from '../i18n.js';
 import { html, useState, useRef } from '../lib.js';
 import { Icon } from '../icons.js';
 import {
   S, useStore, stats, getWorkout, deleteWorkout, saveWorkout, exName, applyExercisePatches,
-  workoutsFor, profileLabel, withProfileCalc, profileOfRecord, pairedDuoWorkout, setActiveProfile,
+  workoutsFor, allSessions, profileLabel, withProfileCalc, profileOfRecord, pairedDuoWorkout, setActiveProfile,
 } from '../store.js';
 import { workoutVolume, bestSet, est1RM, hasLoadRecords, PR_LABEL } from '../calc.js';
 import { WorkoutEditor } from '../editor.js';
@@ -63,10 +66,22 @@ export function WorkoutCard({ w, onClick }) {
 }
 
 export function HistoryTab() {
-  useStore('workouts', 'exercises', 'settings', 'profiles', 'profile', 'activeProfile');
+  useStore('workouts', 'exercises', 'settings', 'profiles', 'profile', 'activeProfile', 'templates');
   const [view, setView] = useState('list');
   const [limit, setLimit] = useState(30);
-  const ws = workoutsFor(S.activeProfile);
+  const [filter, setFilter] = useState(null);
+  const all = workoutsFor(S.activeProfile);
+  const options = historyTemplates(all, S.templates);
+  const selected = filter?.pid === S.activeProfile && options.some(t => t.id === filter.id) ? filter.id : '';
+  const ws = selected ? all.filter(w => w.templateId === selected) : all;
+  const picker = options.length > 0 && html`<label class="history-filter">Template
+    <select aria-label="Filter by template" class="select" value=${selected} onChange=${e => {
+      setFilter({ pid: S.activeProfile, id: e.target.value });
+      setLimit(30);
+    }}>
+      <option value="">All</option>
+      ${options.map(t => html`<option key=${t.id} value=${t.id}>${t.label} (${t.count})</option>`)}
+    </select><${Icon} name="chevronDown" size=${16} /></label>`;
   const past = html`<button class="btn btn-tinted btn-block past-log" onClick=${() => push('workout-edit', { forProfile: S.activeProfile })}><${Icon} name="plus" size=${18} />Log past workout</button>`;
   const toggle = html`<button class="nav-btn" id="history-view" onClick=${() => setView(view === 'list' ? 'cal' : 'list')}
     aria-label=${view === 'list' ? tr('Show calendar') : tr('Show list')}><${Icon} name=${view === 'list' ? 'calendar' : 'list'} /></button>`;
@@ -79,7 +94,8 @@ export function HistoryTab() {
   if (view === 'cal') {
     return html`<${Screen} variant="journal-history" large=${tr('History')} nav=${{ right: toggle }}>
       <${ProfileSwitcher} style="margin-bottom:12px" />${past}
-      <${Calendar} ws=${ws} />
+      ${picker}
+      <${Calendar} key=${S.activeProfile + ':' + selected} ws=${ws} />
     <//>`;
   }
   const groups = [];
@@ -92,6 +108,7 @@ export function HistoryTab() {
   const monthCount = (m) => ws.filter((w) => startOfMonth(w.startedAt) === m).length;
   return html`<${Screen} variant="journal-history" large=${tr('History')} nav=${{ right: toggle }}>
     <${ProfileSwitcher} style="margin-bottom:6px" />${past}
+    ${picker}
     ${groups.map((g) => html`<div key=${g.m}>
       <div class="month-head"><h3>${fmt.monthYear(g.m)}</h3><span>${plural(monthCount(g.m), 'workout')}</span></div>
       ${g.items.map((w) => html`<${WorkoutCard} key=${w.id} w=${w} onClick=${() => push('workout-detail', { id: w.id })} />`)}
@@ -178,6 +195,39 @@ async function repeatWorkoutFlow(w, pid) {
   else beginWorkout({ fromWorkout: w, mode: 'solo', profileId: pid });
 }
 
+const limitedTrend = {
+  format: 'This exercise logs neither weight nor reps.',
+  empty: 'No working set to compare in this workout.',
+  single: 'Only one workout with a comparable set.',
+  mixed: 'One weight is missing. Reps may be at different loads.',
+  timed: 'Same weight. This exercise logs time instead of reps.',
+};
+
+function ExerciseTrend({ workout, entry, category, pid }) {
+  const { points, metric, results, reason } = historyTrend(allSessions(entry.exerciseId, pid), workout, entry, category);
+  const kg = results.at(-1)?.kg;
+  const unit = (entry.category || category) === 'assisted_bw' ? 'kg assistance' : 'kg';
+  const load = value => fmtNum(value, 4) + ' ' + unit;
+  const label = metric === 'weight' ? 'Weight (' + unit + ')'
+    : metric === 'reps' ? (kg == null ? 'Reps' : 'Reps at ' + load(kg)) : 'Best set';
+  const result = p => [p.kg != null && load(p.kg), p.r != null && plural(p.r, 'rep')].filter(Boolean).join(' × ');
+  const sameDay = results.length === 2 && startOfDay(results[0].x) === startOfDay(results[1].x);
+  return html`<div class="history-trend">
+    ${points && html`<div class="row"><strong>${label}</strong>
+      <small>Best sets · ${plural(points.length, 'workout')}</small></div>
+      <${LineChart} compact height=${86} points=${points} label=${'Best set · ' + label}
+        fmtAxis=${v => fmtNum(v, 4)} pointLabel=${result} />`}
+    ${reason && html`<small>${limitedTrend[reason]}</small>`}
+    ${results.length > 0 && html`<div class="trend-results">
+      ${results.map(p => html`<div key=${p.id}>
+        <small>${p.id === workout.id ? 'This workout' : 'Previous'}</small>
+        <strong>${result(p)}</strong>
+        <small>${fmt.short(p.x)}${sameDay && ' · ' + fmt.time(p.x)}</small>
+      </div>`)}
+    </div>`}
+  </div>`;
+}
+
 export function WorkoutDetailScreen({ id }) {
   useStore('workouts', 'exercises', 'settings', 'profiles', 'profile');
   const w = getWorkout(id);
@@ -252,6 +302,8 @@ export function WorkoutDetailScreen({ id }) {
               : oneRm ? `1RM ${fmtW(oneRm, 1)}` : ''}</span>
           </div>`;
         })}
+        ${S.settings.historyTrends !== false && html`<${ExerciseTrend} workout=${w} entry=${e}
+          category=${ex?.category} pid=${pid} />`}
       </div>`;
     })}
     <div class="stack" style="margin-top:18px">

@@ -33,7 +33,7 @@ export {
   validProfileId,
 } from './core/duo.js';
 
-export const APP_VERSION = '2.0.27';
+export const APP_VERSION = '2.0.28';
 
 export const DEFAULT_SETTINGS = {
   unit: 'kg',
@@ -42,6 +42,7 @@ export const DEFAULT_SETTINGS = {
   sound: true,
   keepAwake: true,
   duoEnabled: true,
+  historyTrends: true,
   showExamples: true,
   askTemplateUpdate: true,
   language: 'auto', // 'auto' | 'en' | 'de'; mirrored to localStorage by i18n.js

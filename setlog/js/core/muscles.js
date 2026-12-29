@@ -62,24 +62,52 @@ export function mapping(ex) {
     });
   return m;
 }
+export function directExercises(exercises, key) {
+  return [...exercises.values()].filter(ex => !ex.hidden && mapping(ex)[key] === 0)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function* mappedSets(entries, exercises) {
+  for (const e of entries) {
+    const sets = e.sets.filter(s => s.type !== 'warmup');
+    if (!sets.length) continue;
+    const ex = exercises.get(e.exerciseId);
+    yield { e, sets, ex, assignments: Object.entries(mapping(ex)) };
+  }
+}
+
+const roleWeights = (factor = 0.5) => [1, factor, 0];
+
+export function plannedEngagement(entries, exercises) {
+  const weights = roleWeights();
+  const values = Object.fromEntries(Object.keys(groups).map(k => [k, 0]));
+  for (const { sets, assignments } of mappedSets(entries, exercises)) {
+    for (const [k, r] of assignments) {
+      if (Object.hasOwn(groups, k) && roles[r]) values[k] += sets.length * weights[r];
+    }
+  }
+  return values;
+}
+
+export function heatLevel(value, max) {
+  return Math.ceil(value * 5 / Math.max(1, max));
+}
+
 export function totals(workouts, exercises, since, until = Infinity, factor = 0.5) {
   const result = Object.fromEntries(
     Object.keys(groups).map((k) => [k, { counts: [0, 0, 0], weighted: 0, rows: [] }]),
   );
   const missing = new Set();
+  const weights = roleWeights(factor);
   for (const w of workouts) {
     if (w.startedAt < since || w.startedAt >= until) continue;
-    for (const e of w.exercises) {
-      const sets = e.sets.filter((s) => s.type !== 'warmup');
-      if (!sets.length) continue;
-      const ex = exercises.get(e.exerciseId),
-        m = mapping(ex);
-      if (!Object.keys(m).length) missing.add(e.exerciseId);
-      for (const [k, r] of Object.entries(m)) {
+    for (const { e, ex, sets, assignments } of mappedSets(w.exercises, exercises)) {
+      if (!assignments.length) missing.add(e.exerciseId);
+      for (const [k, r] of assignments) {
         if (!result[k] || !roles[r]) continue;
         const a = result[k];
         a.counts[r] += sets.length;
-        a.weighted += sets.length * [1, factor, 0][r];
+        a.weighted += sets.length * weights[r];
         a.rows.push({ w, ex, e, sets, r });
       }
     }
@@ -96,7 +124,7 @@ export function muscleTrends(workouts, exercises, { days, metric = 'weighted', f
   const current = totals(workouts, exercises, since, now + 1, factor);
   const history = days ? totals(workouts, exercises, 0, since, factor).result : null;
   const starts = Array.from({ length: 6 }, (_, i) => addDays(today, i * 7 - 41));
-  const weights = metric === 'weighted' ? [1, factor, 0] : roles.map((_, i) => Number(i === +metric));
+  const weights = metric === 'weighted' ? roleWeights(factor) : roles.map((_, i) => Number(i === +metric));
   for (const [key, group] of Object.entries(current.result)) {
     const dates = new Set();
     const weeks = starts.map(start => ({ start, n: 0 }));

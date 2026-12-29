@@ -10,7 +10,9 @@ All six tabs use one layout. Keep theme tokens, the tab bar, page headings and f
 |---|---|---|
 | `screens/profile.js` | `SettingsScreen` | Theme and partner visibility remain independent. No layout control. |
 | `app.js` | `applyTheme` | Keep the root theme and browser colors in sync. The journal variants on Screen scope each tab’s styles. |
-| `screens/workout.js` | `WorkoutTab`, `TemplateCard`, `TemplateSummary` | Share the preview button, menu and recency. Template names choose local equipment icons, with a dumbbell fallback. No artwork field is stored. |
+| `screens/workout.js` | `WorkoutTab`, `TemplateCard`, `TemplateSummary` | Share the preview button, menu and recency. TemplateMap uses the shared figures and plannedEngagement. Recompute on template and exercise updates. The figures pass taps through to the preview button. No artwork field is stored. |
+| `anatomy.js` | `TemplateMap`, `Figure` | Static front and back figures share paths with the interactive maps. |
+| `core/muscles.js` | `plannedEngagement`, `heatLevel` | Exclude warm-ups from planned engagement and scale per template. |
 | `core/templates.js` | `templateOverview` | Sum planned rows across all resolvable entries including repeats. Shorten common equipment suffixes only in the first three preview names. |
 | `sheet.js` | `ParticipantRest`, `RestPill`, `restText` | Duo has two timers and Solo has one. Both use the same rest calculation and dialog. Keep the timer separate from the jump button. |
 | `workout-controls.js` | `ProgressBars` | With renderRest, render two pinned rings with independent counts. Solo uses a scrolling bar. Zero sets leave the ring empty. |

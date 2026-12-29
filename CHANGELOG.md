@@ -4,6 +4,14 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-29 | 2.0.28 | History comparisons and muscle previews
+
+- History detail shows a compact graph per exercise through the opened session, plus the last two dated results. Rank working sets by kg then reps across repeated cards, with reps-only and limited states. Reuse the owner's allSessions and LineChart. Settings > Appearance > History exercise graphs defaults on. The History list and calendar filter by saved template IDs. No changes to Progress charts, active entry or the backup schema.
+- Replace name-based template icons with the shared front and back figures using planned weighted sets. Muscle details list visible primary exercises independently of logged contributions and periods. See [examples](docs/CALCULATIONS.md).
+- Mirrored setlog/ and Pages changes in css/journal.css, js/{anatomy,charts,store}.js, js/core/{muscles,progress,templates}.js, js/screens/{history,muscles,profile,workout}.js and sw.js. Updated tests/{duo,exercise-time-ui,history-preview,recovery}.test.mjs, README.md and docs/{AGENT_GUIDE,CALCULATIONS,CHANGELOG,DATA_MODEL,FEATURES,TESTING,WORKOUT_UI}.md.
+- npm unavailable. Ran the package command directly with Node 24. All 115 tests passed and 67 runtime files matched byte for byte. [Edge checks](docs/TESTING.md#history-and-muscle-previews-2028) used synthetic data at five widths, a 2.0.27 worker upgrade and offline recovery. Physical Android and installed PWA upgrades unverified. Disposable browser scripts and screenshots stayed outside the repository.
+- Verified all files against local release 2.0.27 (131e141) before editing. Used a separate index based on that commit for release/setlog-2.0.28. The linked checkout remains on ui/refresh at 29cf011. No remote operations.
+
 ## 2026-12-29 | 2.0.27 | One layout across all six tabs
 
 - Retired Classic, its Settings switch, alternate templates, Duo timer strip and chart branches. Ignore classicUI and newUI in loaded or restored settings. Keep theme, partner visibility, draft and timer behavior and the current JSON schema.

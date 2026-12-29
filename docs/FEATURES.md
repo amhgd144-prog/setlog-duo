@@ -46,6 +46,13 @@ For the 20 additions in 2.0.1, upgrade and restore skip a new built-in when a cu
 | History | Timed workouts show a Time column. Open one for individual start and end times and interleaving. [Exercise time](EXERCISE_TIME.md) needs at least two checked working sets. Log a past session or edit existing sets, notes and dates. Linked Duo timing can be changed together. | screens/history.js |
 | Profile and Measure | Profile-specific records and measurements, shared app settings, JSON restore and CSV interchange. Discarding an active workout requires confirmation. | screens/profile.js, screens/measure.js, io.js, sheet.js |
 
+## History and muscle previews (2.0.28)
+
+- In History, the Template selector appears when that person has linked sessions. Choose a template to filter the list and calendar, open a result for all its sets, or choose All to include every session. Names follow the current template including its folder. Archived links remain available. Missing definitions get numbered Unavailable template labels. Example starts, repeats and imports without saved links stay in All even when the names match.
+- Open a past workout to see up to eight comparable best sets per exercise through that session, including sessions from other templates. The last two results show dates and recorded values. Tap the line to inspect earlier points. The preview uses kg even if the normal set rows use lb. Profile > Settings > Appearance > History exercise graphs turns off the previews for both profiles. Active entry, summary cards and full charts keep their existing behavior.
+- A template's front and back show relative planned engagement. Stronger color means more weighted working sets within that template. An unassigned exercise contributes no color. Tap anywhere on the figures to open the usual preview.
+- Progress > Muscles > Details shows Direct exercises from the visible library even with zero sessions. The first four are visible immediately. Expand More exercises for the rest. Choose one to open its detail for the selected person. Contributions and History still cover all logged roles for the chosen period.
+
 ## Training without a partner
 
 In **Profile > Settings > Profiles**, tap **Hide Duo partner** to use Person 1 everywhere. Workout and template starts and history repeats go straight to Solo. Profile switchers, linked workout controls and partner counts disappear. Progress charts, muscle totals, six-week bars and exercise details use only Person 1. Both on a muscle map still means front and back.

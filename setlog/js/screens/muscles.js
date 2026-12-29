@@ -1,12 +1,11 @@
 import { html, useState } from '../lib.js';
-import { groups, roles, muscleTrends } from '../core/muscles.js';
-import { Body, useMuscleChoice } from '../anatomy.js';
+import { groups, roles, muscleTrends, directExercises, heatLevel } from '../core/muscles.js';
+import { Body, useMuscleChoice, palette } from '../anatomy.js';
 import { S, useStore, workoutsFor, profileLabel, visibleProfileId } from '../store.js';
 import { push, Seg, Screen } from '../ui.js';
 import { setText } from '../format.js';
 import { fmt, relDayLower } from '../util.js';
 
-const palette = ['rest', 'heat1', 'heat2', 'heat3', 'heat4', 'heat5'].map((name) => 'var(--map-' + name + ')');
 const colors = ['var(--map-primary)', 'var(--map-secondary)', 'var(--map-stabilizer)'];
 const keys = Object.keys(groups);
 export function MusclePicker({ map, change }) {
@@ -78,7 +77,7 @@ export function Muscles() {
   const number = k => result[k].value;
   const sorted = keys.slice().sort((a, b) => number(b) - number(a));
   const max = Math.max(1, number(sorted[0]));
-  const color = (k) => palette[Math.ceil((number(k) * 5) / max)];
+  const color = (k) => palette[heatLevel(number(k), max)];
   const select = (k) => push('muscle', { k, pid, days, factor, metric });
   const choice = useMuscleChoice(select, () => 'Details', number);
   return html`<div class="mus">
@@ -141,6 +140,9 @@ export function MuscleDetail({ k, pid, days, factor, metric = 'weighted' }) {
     [limit, more] = useState(15);
   const who = visibleProfileId(selected);
   const a = muscleTrends(workoutsFor(who), S.exercises, { days, metric, factor }).result[k];
+  const direct = directExercises(S.exercises, k);
+  const directRow = ex => html`<button key=${ex.id} class="mrow"
+    onClick=${() => push('exercise', { id: ex.id, profileId: who })}>${ex.name}<span>›</span></button>`;
   const { weeks } = a;
   const max = Math.max(1, ...weeks.map((v) => v.n));
   const contributions = new Map();
@@ -172,6 +174,14 @@ export function MuscleDetail({ k, pid, days, factor, metric = 'weighted' }) {
         </div>
         <small>Seven-day blocks ending today</small>
       </div>
+      <section class="plot direct-exercises">
+        <strong>Direct exercises (${direct.length})</strong>
+        <div><small>${direct.length ? 'Primary muscle in the exercise library' : 'No visible exercises list this muscle as primary.'}</small></div>
+        ${direct.slice(0, 4).map(directRow)}
+        ${direct.length > 4 && html`<details><summary>More exercises (${direct.length - 4})</summary>
+          ${direct.slice(4).map(directRow)}
+        </details>`}
+      </section>
       <strong>Contributing exercises · all roles</strong>
       ${[...contributions.values()].map(({ ex, n, r }) => html`<button class="mrow" onClick=${() => push('exercise', { id: ex.id, profileId: who })}>${ex.name}<span>${n} ${roles[r]} ›</span></button>`)}
       <strong>History · ${new Set(a.rows.map((x) => x.w.id)).size} sessions</strong>

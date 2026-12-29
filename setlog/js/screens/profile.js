@@ -470,6 +470,9 @@ export function SettingsScreen() {
 
     <div class="section"><span class="section-title">${tr('Appearance')}</span></div>
     <div class="group">
+      <div class="cell"><div class="cell-main"><div class="cell-title">History exercise graphs</div>
+        <div class="cell-sub">Show best sets below each exercise in past workouts.</div></div>
+        <${Switch} checked=${st.historyTrends !== false} label="History exercise graphs" id="set-history-trends" onChange=${v => set('historyTrends', v)} /></div>
       <label class="cell"><div class="cell-main"><div class="cell-title">${tr('Theme')}</div></div>
         <select id="set-theme" value=${st.theme} onChange=${(e) => set('theme', e.target.value)}>
           <option value="system">${tr('Auto')}</option><option value="light">${tr('Light')}</option><option value="dark">${tr('Dark')}</option>

@@ -1,4 +1,40 @@
-import { isWorking, hasLoadRecords, setVolume, est1RM, usesWeight, usesTime } from './calc.js';
+import { isWorking, hasLoadRecords, setVolume, est1RM, usesWeight, usesReps, usesTime } from './calc.js';
+
+// allSessions(exerciseId, profileId) supplies newest-first entries. Reduce repeated
+// cards to one result per workout before choosing a metric for the opened date.
+export function historyTrend(sessions, workout, card, defaultCategory) {
+  const category = card.category || defaultCategory;
+  const best = new Map();
+  const weighted = usesWeight(category);
+  const reps = usesReps(category);
+  if (!weighted && !reps) return { results: [], reason: 'format' };
+  for (const { workoutId, startedAt, entry } of sessions) {
+    if (workoutId !== workout.id && startedAt >= workout.startedAt) continue;
+    if ((entry.category || defaultCategory) !== category) continue;
+    for (const s of entry.sets) {
+      if (!isWorking(s)) continue;
+      const kg = weighted && Number.isFinite(s.w) && s.w >= 0 ? s.w : null;
+      const r = reps && Number.isFinite(s.r) && s.r > 0 ? s.r : null;
+      if (reps ? r === null : kg === null) continue;
+      const prev = best.get(workoutId);
+      if (!prev || (kg ?? -1) > (prev.kg ?? -1) || (kg === prev.kg && r > prev.r)) {
+        best.set(workoutId, { id: workoutId, x: startedAt, kg, r });
+      }
+    }
+  }
+  const latest = best.get(workout.id);
+  if (!latest) return { results: [], reason: 'empty' };
+  const ordered = [...best.values()];
+  const results = ordered.slice(0, 2).reverse();
+  const previous = ordered[1];
+  if (!previous) return { results, reason: 'single' };
+  const changed = latest.kg !== previous.kg;
+  if (changed && (latest.kg === null || previous.kg === null)) return { results, reason: 'mixed' };
+  if (!changed && !reps) return { results, reason: 'timed' };
+  const points = ordered.filter(p => changed ? p.kg !== null : p.kg === latest.kg)
+    .slice(0, 8).reverse().map(p => ({ ...p, y: changed ? p.kg : p.r }));
+  return { results, points, metric: changed ? 'weight' : 'reps' };
+}
 
 // Group repeated entries by workout ID, never by calendar date.
 export function pointsFor(workouts, ex, metric, { warmups=false, since=0, formula }={}) {
