@@ -4,19 +4,37 @@ An offline workout tracker for one or two people sharing a phone. This fork buil
 
 [Open Setlog Duo](https://amhgd144-prog.github.io/setlog-duo/)
 
+## What you can do
+
+- Log Solo or Duo workouts with templates, previous sets, and rest timers.
+- Review sessions and a calendar in History, or log a past workout.
+- Explore exercise trends and the muscle map in Progress.
+- Search the exercise library and view details, records, notes, and history.
+- Track body and circumference measurements over time.
+- See weekly stats, records, calculators, and backup options in Profile.
+
+## Get started
+
+Open Setlog Duo using the link above. On Android, use Chrome's **Add to Home screen** → **Install** to add it to your phone.
+
 ## Your first workout
 
 1. Start a workout in Solo or Duo. Choose a template or add exercises as you go.
 2. Enter weight and reps or time, then tap the checkmark after each set. In Duo, each person has their own sets and rest timer on the same phone.
 3. Finish the workout to save it. Open History to review it or Progress to see exercise trends and muscle activity.
 
-Check each working set as you finish it. History shows the time from your first checkmark to your last for each exercise. Compare sessions under **Progress > Exercises > Exercise time**. See [how timing works](docs/EXERCISE_TIME.md).
+- Check each working set as you finish it. History shows the time from your first checkmark to your last for each exercise. Compare sessions under **Progress > Exercises > Exercise time**. See [how timing works](docs/EXERCISE_TIME.md).
 
-Training alone? Choose **Profile > Settings > Profiles > Hide Duo partner**. Use **Add Duo partner** there to bring back Person 2 and their history.
+- Training alone? Choose **Profile > Settings > Profiles > Hide Duo partner**. Use **Add Duo partner** there to bring back Person 2 and their history.
 
-Next time, look under **Previous** as you log. Going from 60 kg × 10 to 60 kg × 12 shows **+2 reps**. If the weight changes, you’ll see the weight difference instead.
+- Next time, look under **Previous** as you log. Going from 60 kg × 10 to 60 kg × 12 shows **+2 reps**. If the weight changes, you’ll see the weight difference instead.
 
-Your workouts stay in this browser on this device. Export a JSON backup in Profile → Settings before changing phones or clearing browser data.
+## Data, backups, and limits
+
+- Your workouts stay in this browser on this device. Export a JSON backup in Profile → Settings before changing phones or clearing browser data.
+- Phone and desktop data are separate. Keep regular JSON backups private.
+- Restore JSON only if needed: restoring replaces local data. Never clear site data to update.
+
 
 ## Android and updates
 
@@ -26,15 +44,21 @@ Your workouts stay in this browser on this device. Export a JSON backup in Profi
 4. Check both profiles. Only restore JSON if needed, since restore replaces local data. Never clear site data to update.
 5. Turn on airplane mode, close and reopen, then check History and Progress → Muscles before leaving home. Keep regular JSON backups. Phone and desktop data are separate.
 
+## License
+
+Distributed under the [MIT License](LICENSE).
+
+## For developers
+
 For desktop testing run `node scripts/preview.mjs` and visit http://localhost:8080. This serves only `setlog/`. See [release checks](docs/TESTING.md) for the test commands. No npm install needed.
 
-## Project guide
+### Project guide
 
 The static app lives in `setlog/`. No build step is needed. See [LICENSE](LICENSE).
 
 Start with [AGENTS.md](AGENTS.md) and the [agent guide](docs/AGENT_GUIDE.md) to find a feature, its code and tests. Check [current behavior](docs/FEATURES.md) and [open questions](docs/ROADMAP.md) before planning. See [architecture](docs/ARCHITECTURE.md), [data compatibility](docs/DATA_MODEL.md), [calculations](docs/CALCULATIONS.md), [testing](docs/TESTING.md) and [release notes](docs/CHANGELOG.md). DUO-1.8.md and docs/upstream/ are historical references.
 
-## Starting a new session
+### Starting a new session
 
 The source of truth for runtime edits is `setlog/`. Tests and preview use it. Mirror runtime changes to the corresponding root paths for Pages. Keep this README separate from `setlog/README.md`. A local ZIP or generated text export can be stale. Check the working tree and remote before editing.
 
