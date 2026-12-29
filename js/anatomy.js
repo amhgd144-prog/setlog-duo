@@ -1,10 +1,25 @@
 import { html, useState, useRef, useLayoutEffect } from './lib.js';
 import { mapControls } from './map-controls.js';
 import { Seg } from './ui.js';
-import { groups, muscleRegions } from './core/muscles.js';
+import { groups, muscleRegions, heatLevel } from './core/muscles.js';
 import { figures } from './anatomy-paths.js';
 
 const views = ['Both', 'Front', 'Back'].map((value) => ({ value, label: value }));
+
+export const palette = ['rest', 'heat1', 'heat2', 'heat3', 'heat4', 'heat5'].map(name => 'var(--map-' + name + ')');
+
+// Reuse the map artwork without mounting any gesture handlers inside a template button.
+export function TemplateMap({ values }) {
+  const max = Math.max(...Object.values(values));
+  const color = key => palette[heatLevel(values[key], max)];
+  const names = Object.keys(values).filter(k => values[k] > 0).sort((a, b) => values[b] - values[a]);
+  return html`<svg class="tpl-map" viewBox="0 0 1120 1254" role="img"
+    aria-label=${names.length ? 'Planned engagement, highest first: ' + names.map(k => groups[k]).join(', ') : 'No mapped working sets'}
+    fill="var(--map-body)" stroke="var(--surface)" stroke-linejoin="round" stroke-width="6">
+    <${Figure} view="Front" x=${280} color=${color} />
+    <${Figure} view="Back" x=${840} color=${color} />
+  </svg>`;
+}
 
 function Figure({ view, x, color, select, highlight }) {
   const { head, parts } = figures[view];
@@ -12,7 +27,7 @@ function Figure({ view, x, color, select, highlight }) {
     ${[1, -1].map((side) => html`
       <g transform=${'scale(' + side + ' 1)'}>
         ${parts.map(([key, d, detail]) => key
-          ? html`<path class=${highlight === key ? "identified" : undefined} d=${d} data-muscle=${key} aria-label=${groups[key]} fill=${color(key)} onClick=${() => select(key)} />`
+          ? html`<path class=${highlight === key ? "identified" : undefined} d=${d} data-muscle=${key} aria-label=${groups[key]} fill=${color(key)} onClick=${select && (() => select(key))} />`
           : html`<path d=${d} stroke=${detail ? 'var(--surface)' : 'none'} pointer-events="none" />`
         )}
       </g>

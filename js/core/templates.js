@@ -2,6 +2,24 @@
 // writing it back, and cleaning template data. Plain data in, plain data out.
 import { remapSupersets } from './drafts.js';
 
+// Only saved IDs establish a link. Keep archived and orphaned links filterable.
+export function historyTemplates(workouts, templates) {
+  const counts = new Map();
+  for (const w of workouts) {
+    if (w.templateId) counts.set(w.templateId, (counts.get(w.templateId) || 0) + 1);
+  }
+  const byId = new Map(templates.map(t => [t.id, t]));
+  let missing = 0;
+  const labels = new Map();
+  return [...counts].map(([id, count]) => {
+    const t = byId.get(id);
+    const name = t ? [t.folder, t.name].filter(Boolean).join(' / ') : 'Unavailable template ' + ++missing;
+    const n = (labels.get(name) || 0) + 1;
+    labels.set(name, n);
+    return { id, count, label: name + (n > 1 ? ' #' + n : '') };
+  });
+}
+
 const VALUE_KEYS = ['w', 'r', 'd', 't'];
 const setType = (s) => s.type || 'normal';
 const setBucket = (s) => (setType(s) === 'warmup' ? 'warmup' : 'work');

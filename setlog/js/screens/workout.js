@@ -1,5 +1,5 @@
 // Workout tab: Solo / Duo quick start, shared templates, template editor.
-import { html, useState, useRef } from '../lib.js';
+import { html, useState, useRef, useMemo } from '../lib.js';
 import { Icon } from '../icons.js';
 import {
   S, useStore, setSetting, getTemplate, saveTemplate, deleteTemplate, copyTemplate, templateFolders, getWorkout,
@@ -9,6 +9,8 @@ import {
 import { EXAMPLE_TEMPLATES } from '../seed.js';
 import { WorkoutEditor } from '../editor.js';
 import { beginWorkout } from '../sheet.js';
+import { TemplateMap } from '../anatomy.js';
+import { plannedEngagement } from '../core/muscles.js';
 import { templateOverview } from '../core/templates.js';
 import { entryToDraft, draftEntries, remapSupersets } from '../core/drafts.js';
 import {
@@ -32,9 +34,10 @@ function lastUsed(t, profileId = S.activeProfile) {
 
 function TemplateSummary({ t, when }) {
   const { names, more, sets } = templateOverview(t.exercises, S.exercises);
-  const art = /pull|back/i.test(t.name) ? 'pulley' : /leg|lower|squat/i.test(t.name) ? 'rack'
-    : /push|chest|upper|bench/i.test(t.name) ? 'bench' : 'dumbbell';
-  return html`<span class=${'equipment ' + art}><${Icon} name=${art} /></span>
+  // Draft edits also notify WorkoutTab. Only redraw the figures for catalog or template changes.
+  const map = useMemo(() => html`<${TemplateMap} values=${plannedEngagement(t.exercises, S.exercises)} />`,
+    [t, S.v.templates, S.v.exercises]);
+  return html`${map}
     <span class="tpl-copy">
       <span class="name">${t.name}</span>
       <span class="lines">${names.join(', ') || tr('No exercises')}${more > 0 && ', ' + tr('+ {n} more', { n: more })}</span>
@@ -278,6 +281,7 @@ export function WorkoutTab() {
         <button class="btn btn-tinted btn-sm icon-only" id="new-folder" onClick=${newFolder} aria-label=${tr('New folder')}><${Icon} name="folder" size=${18} /></button>
         <button class="btn btn-tinted btn-sm icon-only" id="templates-menu" onClick=${templatesMenu} aria-label=${tr('Template options')}><${Icon} name="more" size=${18} /></button>
       </div></div>
+    ${(live.length > 0 || archived.length > 0 || showExamples) && html`<p class="tpl-key">Stronger color shows more planned engagement.</p>`}
     ${!live.length && !folders.size && !showExamples && html`<p class="footnote">Tap + to create a template or save a workout from History.</p>`}
     ${order.map((f) => {
       const list = folders.get(f);

@@ -44,29 +44,31 @@ export function niceTicks(min, max, count = 4, { zero = false, time = false } = 
  * fmtAxis(v), fmtVal(v): number -> string
  */
 export function LineChart({
-  points, height = 200, fmtAxis = String, fmtVal = String, time = false, emptyText = tr('No data yet'), label,
+  points, compact = false, pointLabel, height = 200, fmtAxis = String, fmtVal = String, time = false, emptyText = tr('No data yet'), label,
 }) {
   const [ref, width] = useWidth();
   const [sel, setSel] = useState(null);
   if (!points.length) return html`<div class="chart" ref=${ref}><div class="chart-empty">${emptyText}</div></div>`;
 
-  const padL = 44, padR = 16, padT = 22, padB = 26;
+  const padL = compact ? Math.max(36, ...points.map(p => fmtAxis(p.y).length * 7 + 10)) : 44;
+  const padR = 16, padT = 22, padB = 26;
   const W = Math.max(width, 200), H = height;
   const iw = W - padL - padR, ih = H - padT - padB;
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs);
-  const ticks = niceTicks(Math.min(...ys), Math.max(...ys), 4, { time });
+  const low = Math.min(...ys), high = Math.max(...ys);
+  const ticks = compact ? (low === high ? [low] : [low, high]) : niceTicks(low, high, 4, { time });
   const y0 = ticks[0], y1 = ticks[ticks.length - 1];
   const tickStep = ticks.length > 1 ? ticks[1] - ticks[0] : 1;
   const dec = tickStep >= 1 ? 0 : tickStep >= 0.1 ? 1 : 2;
   const sx = (x) => (x1 === x0 ? padL + iw / 2 : padL + ((x - x0) / (x1 - x0)) * iw);
-  const sy = (y) => padT + ih - ((y - y0) / (y1 - y0 || 1)) * ih;
+  const sy = (y) => y0 === y1 ? padT + ih / 2 : padT + ih - ((y - y0) / (y1 - y0)) * ih;
   const d = points.map((p, i) => `${i ? 'L' : 'M'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join('');
   const area = points.length > 1
     ? `${d}L${sx(points[points.length - 1].x).toFixed(1)},${padT + ih}L${sx(points[0].x).toFixed(1)},${padT + ih}Z` : '';
   const spanDays = (x1 - x0) / 86400000;
   const xLabel = (t) => (spanDays > 300 ? `${fmt.monthShort(t)} ${String(new Date(t).getFullYear()).slice(2)}` : fmt.dayMonth(t));
-  const xTicks = points.length === 1 ? [x0] : [x0, x0 + (x1 - x0) / 2, x1];
+  const xTicks = points.length === 1 ? [x0] : compact ? [x0, x1] : [x0, x0 + (x1 - x0) / 2, x1];
   const showDots = points.length <= 24;
   const last = points[points.length - 1];
 
@@ -94,7 +96,7 @@ export function LineChart({
       <path class="line" d=${d} />
       ${showDots && points.slice(0, -1).map((p, i) => html`<circle key=${'p' + i} class="pt" cx=${sx(p.x)} cy=${sy(p.y)} r="3.5" />`)}
       <circle class="pt" cx=${sx(last.x)} cy=${sy(last.y)} r="5" />
-      ${!sp && html`<text class="endlabel" x=${Math.min(sx(last.x), W - padR)} y=${Math.max(sy(last.y) - 11, 12)} text-anchor="end">${fmtVal(last.y)}</text>`}
+      ${!compact && !sp && html`<text class="endlabel" x=${Math.min(sx(last.x), W - padR)} y=${Math.max(sy(last.y) - 11, 12)} text-anchor="end">${fmtVal(last.y)}</text>`}
       ${sp && html`<g>
         <line class="cross" x1=${sx(sp.x)} x2=${sx(sp.x)} y1=${padT - 6} y2=${padT + ih} />
         <circle class="pt" cx=${sx(sp.x)} cy=${sy(sp.y)} r="6" />
@@ -102,7 +104,7 @@ export function LineChart({
       <rect x="0" y="0" width=${W} height=${H} fill="transparent" />
     </svg>
     ${sp && html`<div class="chart-tip" style=${`left:${(tipLeft / W) * 100}%;top:-6px`}>
-      <strong>${fmtVal(sp.y)}</strong>${fmt.medium(sp.x)}</div>`}
+      <strong>${pointLabel ? pointLabel(sp) : fmtVal(sp.y)}</strong>${fmt.medium(sp.x)}</div>`}
   </div>`;
 }
 

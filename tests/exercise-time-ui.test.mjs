@@ -154,6 +154,8 @@ test('Workout keeps template totals and paired start with legacy flags, Settings
   render(h(WorkoutTab,{}),root);
   assert.equal(root.cls('journal-home').length,1);
   assert.ok(root.cls('tpl-total').length);
+  assert.equal(root.cls('tpl-map').length, root.cls('tpl-total').length);
+  assert.deepEqual(root.cls('tpl-map')[0].find(n => n.attrs['data-view']).map(n => n.attrs['data-view']), ['front','back']);
   const mode=root.find(n=>n.attrs.id==='start-mode')[0];
   await mode.find(n=>n.localName==='button')[1].fire('click');
   assert.equal(root.cls('start-pair').length,1);
@@ -185,4 +187,49 @@ test('all six tabs render their shared layout variants with a hidden partner', a
     assert.equal(root.cls('profile-switch').length,0,tab);
     render(null,root);
   }
+});
+
+test('History filters linked sessions but graphs use all prior workouts of the owner', async () => {
+  const { HistoryTab } = await import(dir+'screens/history.js');
+  const current = make(4, 'p1', 'Bench', 120);
+  const other = make(3, 'p2', 'Bench', 140);
+  const earlier = make(2, 'p1', 'Bench', 150);
+  current.templateId = 'lower';
+  earlier.name = 'Lower 1';
+  other.exercises[0].sets[1].r = 88;
+  earlier.exercises[0].sets[1].r = 12;
+  nav.tab = 'history';
+  nav.stacks.history = [];
+  S.activeProfile = 'p1';
+  S.settings.duoEnabled = true;
+  delete S.settings.historyTrends;
+  S.templates = [{ id: 'lower', name: 'Lower 1', exercises: [] }];
+  S.workouts = [current, other, earlier];
+  S.exercises = new Map(['Press','Bench'].map(id => [id,{ id, name: id, category: 'reps' }]));
+  emit('workouts','exercises','settings','templates');
+  const root = new Element('div');
+  render(h(HistoryTab,{}),root);
+  assert.equal(root.cls('wcard').length,2);
+  assert.equal(root.cls('history-trend').length,0);
+  const select = root.find(n => n.attrs['aria-label'] === 'Filter by template')[0];
+  select.value = 'lower';
+  await select.fire('change');
+  assert.equal(root.cls('wcard').length,1);
+  await root.cls('wcard')[0].fire('click');
+  assert.equal(nav.stacks.history.at(-1).props.id,current.id);
+  select.value = '';
+  await select.fire('change');
+  assert.equal(root.cls('wcard').length,2);
+  S.activeProfile = 'p2';
+  render(h(WorkoutDetailScreen,{id:current.id}),root);
+  assert.equal(root.cls('history-trend').length,2);
+  const preview = root.cls('history-trend')[0];
+  assert.match(preview.text,/12 reps/);
+  assert.doesNotMatch(preview.text,/88 reps|0 kg/);
+  assert.equal(preview.find(n=>n.localName==='circle').length,2);
+  S.settings.historyTrends = false;
+  render(h(WorkoutDetailScreen,{id:current.id}),root);
+  assert.equal(root.cls('history-trend').length,0);
+  assert.ok(root.cls('entry-time').length);
+  render(null,root);
 });

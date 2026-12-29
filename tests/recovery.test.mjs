@@ -166,6 +166,14 @@ test('only a primary Solo draft allows hiding and its typed values survive', asy
   }
 });
 
+test('History exercise graphs default on and preserve explicit opt-out in JSON', async () => {
+  await m.replaceAllData({ kv: { settings: {} } });
+  assert.equal(m.S.settings.historyTrends, true);
+  m.setSetting('historyTrends', false);
+  await m.replaceAllData(parseBackup(makeBackup(m.snapshot(), m.APP_VERSION)).data);
+  assert.equal(m.S.settings.historyTrends, false);
+});
+
 test('legacy layout preferences disappear on restore without changing theme or visibility', async () => {
   for (const flags of [{}, { classicUI: true }, { classicUI: false }, { newUI: true },
     { newUI: false }, { newUI: 'true', classicUI: true }]) {

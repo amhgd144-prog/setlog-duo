@@ -1,5 +1,11 @@
 # Release checks
 
+## History and muscle previews (2.0.28)
+
+Run `node --test tests/history-preview.test.mjs tests/exercise-time-ui.test.mjs tests/recovery.test.mjs` and the complete suite. With disposable data, check both profiles and compare the two dated results with the checked sets. Exercise a renamed template, All, calendar and opening a workout. Check the switch across reloads. Review example and saved template maps, start Duo and open a zero-history muscle's direct exercises. Check the existing charts and active recovery offline.
+
+On 2026-12-29 Edge 159 passed sequential mobile checks at 320px Strawberry Matcha, 360px Dark, 375px Auto dark, 390px Intense Red and 412px Light. Three concurrent launches timed out before loading. Each sequential run used six synthetic sessions per person, three linked to a differently named template. Checked both chart metrics, full Progress, template filter and calendar, switch persistence, direct exercise navigation for never-logged Biceps, template start, Duo timers and offline resume. A separate 360px worker update from 2.0.27 retained the entire serialized Duo draft with both timers, a checkmark and unfinished input. Offline reload used the 2.0.28 cache. Physical Android and installed PWA updates remain unverified.
+
 ## Exercise time (2.0.26)
 
 Run `node --test tests/exercise-time*.test.mjs tests/recovery.test.mjs` for focused checks and the full suite before committing. Use disposable storage for these browser checks.

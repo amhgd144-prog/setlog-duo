@@ -12,6 +12,10 @@ IndexedDB holds exercise definitions, templates, workouts, measurements and key-
 
 Active rest timers may include expired=true after the one-time alert. Older timers without this flag still count down. Elapsed time uses the original start timestamp. No rest measurements are added to completed workout records.
 
+## History previews (2.0.28)
+
+The shared optional setting `kv.settings.historyTrends` defaults to true. Only explicit false hides the graphs. Existing settings persistence and schema 2 JSON include it. The filter is local view state keyed to the selected profile. It reads saved workout.templateId and never writes inferred links. Trend points, direct exercises and planned engagement are derived on demand. No changes to workouts, templates, exercise definitions, drafts or CSV.
+
 ## Exercise time (2.0.26)
 
 Optional `set.completedAt` holds epoch milliseconds at the validated checkmark. Unchecking removes it. Both recovery copies and schema 2 JSON carry this field. The saved set normally has no `done` flag. Untimed legacy sets and unchecked rows accepted at Finish have no timestamp. No migration, new database, interval field or CSV change. Templates, repeat and copy start fresh. Keep `set.t` for entered duration in seconds.
