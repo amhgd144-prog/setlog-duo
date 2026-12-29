@@ -39,7 +39,7 @@ export function WorkoutCard({ w, onClick }) {
       <div class="name">${w.name}</div>
       ${S.settings.duoEnabled && w.duoGroupId && html`<span class="duo-tag">${tr('Duo')}</span>`}
     </div>
-    <div class="date">${fmt.medium(w.startedAt)} · ${fmt.time(w.startedAt)}</div>
+    <div class="date"><${Icon} name="calendar" size=${15} />${fmt.medium(w.startedAt)} · ${fmt.time(w.startedAt)}</div>
     <div class="facts">
       <span><${Icon} name="clock" />${fmtDur((w.endedAt || w.startedAt) - w.startedAt)}</span>
       ${vol > 0 && html`<span><${Icon} name="weight" />${volume(vol)}</span>`}
@@ -67,17 +67,17 @@ export function HistoryTab() {
   const [view, setView] = useState('list');
   const [limit, setLimit] = useState(30);
   const ws = workoutsFor(S.activeProfile);
-  const past = html`<button class="btn btn-tinted btn-block past-log" onClick=${() => push('workout-edit', { forProfile: S.activeProfile })}>+ Log past workout</button>`;
+  const past = html`<button class="btn btn-tinted btn-block past-log" onClick=${() => push('workout-edit', { forProfile: S.activeProfile })}><${Icon} name="plus" size=${18} />Log past workout</button>`;
   const toggle = html`<button class="nav-btn" id="history-view" onClick=${() => setView(view === 'list' ? 'cal' : 'list')}
     aria-label=${view === 'list' ? tr('Show calendar') : tr('Show list')}><${Icon} name=${view === 'list' ? 'calendar' : 'list'} /></button>`;
   if (!ws.length) {
-    return html`<${Screen} large=${tr('History')}>
+    return html`<${Screen} variant="journal-history" large=${tr('History')}>
       <${ProfileSwitcher} style="margin-bottom:12px" />${past}
       <${Empty} icon="history" title=${tr('No workouts yet')} text=${tr('Finished workouts land here with their best sets, records and totals. Coming from Strong? Import your history in Profile → Settings.')} />
     <//>`;
   }
   if (view === 'cal') {
-    return html`<${Screen} large=${tr('History')} nav=${{ right: toggle }}>
+    return html`<${Screen} variant="journal-history" large=${tr('History')} nav=${{ right: toggle }}>
       <${ProfileSwitcher} style="margin-bottom:12px" />${past}
       <${Calendar} ws=${ws} />
     <//>`;
@@ -90,7 +90,7 @@ export function HistoryTab() {
     cur.items.push(w);
   }
   const monthCount = (m) => ws.filter((w) => startOfMonth(w.startedAt) === m).length;
-  return html`<${Screen} large=${tr('History')} nav=${{ right: toggle }}>
+  return html`<${Screen} variant="journal-history" large=${tr('History')} nav=${{ right: toggle }}>
     <${ProfileSwitcher} style="margin-bottom:6px" />${past}
     ${groups.map((g) => html`<div key=${g.m}>
       <div class="month-head"><h3>${fmt.monthYear(g.m)}</h3><span>${plural(monthCount(g.m), 'workout')}</span></div>

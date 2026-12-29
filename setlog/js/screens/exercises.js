@@ -43,7 +43,7 @@ export function ExercisesTab() {
     if (c === 'hidden') setShowHidden(!showHidden);
   };
   let lastL = null;
-  return html`<${Screen} large=${tr('Exercises')} scrollKey=${JSON.stringify([q, part, sort, showHidden, S.activeProfile])} nav=${{
+  return html`<${Screen} variant="journal-exercises" large=${tr('Exercises')} scrollKey=${JSON.stringify([q, part, sort, showHidden, S.activeProfile])} nav=${{
     left: html`<button class="nav-btn" onClick=${menu} aria-label=${tr('More options')}><${Icon} name="more" /></button>`,
     right: html`<button class="nav-btn" id="new-exercise" onClick=${create} aria-label=${tr('New exercise')}><${Icon} name="plus" /></button>`,
   }}>
@@ -60,10 +60,11 @@ export function ExercisesTab() {
         lastL = L;
         const n = count(ex.id);
         const last = all.get(ex.id)?.[0]?.startedAt;
-        return html`${head && html`<div class="letter-head" style="padding-left:14px;background:var(--surface)">${L}</div>`}
+        return html`${head && html`<div class="letter-head">${L}</div>`}
           <button class="cell" key=${ex.id} onClick=${() => push('exercise', { id: ex.id })}>
             <div class="cell-main"><div class="cell-title">${ex.name}${ex.hidden ? html` <span class="tag">${tr('Hidden')}</span>` : ''}</div>
-              <div class="cell-sub">${exerciseSubtitle(ex)}${n ? ` · ${plural(n, 'time')} · ${relDayLower(last)}` : ''}</div></div>
+              <div class="cell-sub">${exerciseSubtitle(ex)}</div></div>
+            ${n > 0 && html`<span class="exercise-recency"><strong>${plural(n, 'time')}</strong>${relDayLower(last)}</span>`}
             <span class="chev"><${Icon} name="chevronRight" /></span>
           </button>`;
       })}

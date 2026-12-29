@@ -2,19 +2,19 @@
 
 Run `node scripts/context.mjs ui` for this guide. Read the project instructions and current change history before editing. Paths in the tables start at `setlog/js/`.
 
-## Layout switch (2.0.25)
+## Shared layout (2.0.27)
 
-Profile > Settings > Appearance > **Use new UI** calls setSetting('newUI', value). Default false means Classic. On load and restore, applyData ignores the previous classicUI key because 2.0.24 could save false without any user choice. The same draft, history, filters and timer timestamps feed both layouts. No separate data store or restart. Keep new layout CSS in setlog/css/journal.css, after app.css and in the service worker. Only default dark and Auto dark receive navy overrides.
+All six tabs use one layout. Keep theme tokens, the tab bar, page headings and flat start panel in setlog/css/app.css. Regenerate js/core/themes.js with node scripts/themes-from-css.mjs after color changes. Keep shared selectors and screen-specific styles in setlog/css/journal.css after app.css. Both are cached. Dark and Auto dark share the navy palette across screens, dialogs and sheets. On load and restore, store.js ignores both retired layout flags.
 
 | File | Functions | Behavior to preserve |
 |---|---|---|
-| `screens/profile.js` | `SettingsScreen` | #set-new-ui uses the normal settings write. Theme and partner visibility are independent. |
-| `app.js` | `applyTheme` | data-journal on the root gates the tab bar. Screen variants journal-home and journal-progress scope the page styles. |
-| `screens/workout.js` | `WorkoutTab`, `TemplateCard`, `TemplateSummary`, `ClassicTemplate` | Share the preview button, menu and recency. Template names choose local equipment icons, with a dumbbell fallback. No artwork field is stored. |
+| `screens/profile.js` | `SettingsScreen` | Theme and partner visibility remain independent. No layout control. |
+| `app.js` | `applyTheme` | Keep the root theme and browser colors in sync. The journal variants on Screen scope each tab’s styles. |
+| `screens/workout.js` | `WorkoutTab`, `TemplateCard`, `TemplateSummary` | Share the preview button, menu and recency. Template names choose local equipment icons, with a dumbbell fallback. No artwork field is stored. |
 | `core/templates.js` | `templateOverview` | Sum planned rows across all resolvable entries including repeats. Shorten common equipment suffixes only in the first three preview names. |
-| `sheet.js` | `ParticipantRest`, `DuoRestPill`, `restText` | New Duo and classic use the same per-person rest calculation and dialog. Keep the timer separate from the jump button. |
-| `workout-controls.js` | `ProgressBars` | With renderRest, render two pinned rings with independent counts. Without it, use scrolling bars. Zero sets leave the ring empty. |
-| `screens/progress.js` | `ExerciseGraph` | Keep selection and workout links in both layouts. In the new chart use a fill only for connected multi-point series. Keep polygon and polyline transparent to pointer events. |
+| `sheet.js` | `ParticipantRest`, `RestPill`, `restText` | Duo has two timers and Solo has one. Both use the same rest calculation and dialog. Keep the timer separate from the jump button. |
+| `workout-controls.js` | `ProgressBars` | With renderRest, render two pinned rings with independent counts. Solo uses a scrolling bar. Zero sets leave the ring empty. |
+| `screens/progress.js` | `ExerciseGraph` | Keep selection and workout links. Use a fill only for connected multi-point series. Keep polygon and polyline transparent to pointer events. |
 | `core/progress.js` | `pointsFor`, `chartDates` | Monthly labels represent dates, never extra observations. Retain one point per session or one per individual set. |
 
 ## Find and add exercises
@@ -34,7 +34,7 @@ Profile > Settings > Appearance > **Use new UI** calls setSetting('newUI', value
 
 | File | Functions | Behavior to preserve |
 |---|---|---|
-| `sheet.js` | `WorkoutSheet` | Elapsed time, rings and classic bars open the same list. |
+| `sheet.js` | `WorkoutSheet` | Elapsed time, Duo rings and the Solo bar open the same list. |
 | `workout-controls.js` | `jumpToExercise`, `JumpDialog` | Read displayed card order. Match by draft entry ID because a movement can repeat. All opens by default. Changing the filter remounts the list at the top. A jump expands the chosen card and focuses its title. |
 | `core/duo.js` | `exerciseProgress`, `hasRemainingSets` | Omit skipped participants. Any participating lane with zero sets or unfinished sets keeps the card in Remaining. All includes fully skipped and finished cards. |
 | `workout-controls.js` | `CardProgress`, `useFold` | Jump rows and folded cards share per-person counts. Show a check only when all sets are done and the total is positive. Keep the 850 ms completion delay and original draft order. |

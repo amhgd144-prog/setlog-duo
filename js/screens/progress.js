@@ -19,8 +19,8 @@ export function ProgressTab(){
  const [view,switchTo]=useState('Exercises');
  useStore('nav','settings');
  if(nav.tab!=='progress')return null;
- return html`<${Screen} large="Progress" variant=${S.settings.newUI ? 'journal-progress' : ''}>
- <div style=${{marginBottom:S.settings.newUI?6:12}}><${Seg} options=${['Exercises','Muscles'].map(value=>({value,label:value}))} value=${view} onChange=${switchTo}/></div>
+ return html`<${Screen} large="Progress" variant="journal-progress">
+ <div style="margin-bottom:6px"><${Seg} options=${['Exercises','Muscles'].map(value=>({value,label:value}))} value=${view} onChange=${switchTo}/></div>
  <div hidden=${view!=='Exercises'}><${ExerciseGraph}/></div>
  ${view==='Muscles'&&html`<${Muscles}/>`}<//>`;
 }
@@ -30,7 +30,6 @@ function ExerciseGraph() {
   const [query,search] = useState('');
   const [editing,open] = useState(false);
   const [selectedMode,select] = useState('both');
-  const classic = !S.settings.newUI;
   const mode = S.settings.duoEnabled ? selectedMode : 'p1';
   const histories = useMemo(() => {
     const ids = mode === 'both' ? ['p1','p2'] : [mode];
@@ -75,11 +74,11 @@ function ExerciseGraph() {
   const pts=series.flatMap(s=>s.points).sort((a,b)=>a.x-b.x);
   const selected=pts.find(p=>p.key===selection)||pts.at(-1);
   const first=pts[0]?.x,last=pts.at(-1)?.x;
-  const ticks=pts.length?niceTicks(Math.min(...pts.map(p=>p.y)),Math.max(...pts.map(p=>p.y)),classic?4:5,{time}).filter(t=>t>=0):[];
+  const ticks=pts.length?niceTicks(Math.min(...pts.map(p=>p.y)),Math.max(...pts.map(p=>p.y)),5,{time}).filter(t=>t>=0):[];
   if(ticks.length===1) ticks.push(ticks[0]+1);
-  const left = classic ? 58 : ticks.some(t => format(t).length > 5) ? 62 : 38;
-  const x=p=>last===first?(classic?190:180):left+(p.x-first)/(last-first)*(326-left);
-  const dates = !selected ? [] : classic && first !== last ? [first,last] : chartDates(first, last);
+  const left = ticks.some(t => format(t).length > 5) ? 62 : 38;
+  const x=p=>last===first?180:left+(p.x-first)/(last-first)*(326-left);
+  const dates = !selected ? [] : chartDates(first, last);
   const axisDate = t => dates.length > 2 ? new Date(t).toLocaleDateString(undefined, {month:'short'})
     : new Date(first).getFullYear() !== new Date(last).getFullYear() ? fmt.short(t) : date(t);
   const range = html`<${Seg} id="progress-range" options=${ranges} value=${months} onChange=${setMonths} />`;
@@ -105,7 +104,6 @@ function ExerciseGraph() {
       </div>
       ${elapsed && html`<p class="time-note">First to last completed ${warmups ? '' : 'working '}set, including rest between sets.</p>`}
       ${selected ? html`<section class="plot">
-        ${classic ? html`<div class="legend">${series.map(s=>html`<strong style=${{color:s.color}}>${s.pid==='p1'?'●':'◆'} ${profileLabel(s.pid)}</strong>`)}<small>${time?'min:sec':unit}</small></div>` : html`
         <div class="progress-point">
           <button class="point-detail" onClick=${openSession}>
             <span>${selected===pts.at(-1)?'Latest':'Selected'}${mode==='both' && ' · ' + profileLabel(selected.pid)}</span>
@@ -118,49 +116,38 @@ function ExerciseGraph() {
           </div>
         </div>
         ${mode==='both' && html`<div class="legend">${series.map(s=>html`<strong style=${{'--series':s.color}}>${s.pid==='p1'?'●':'◆'} ${profileLabel(s.pid)}</strong>`)}</div>`}
-        `}
         <svg viewBox="0 0 344 190" role="img" aria-label=${labels[metric]}>
           ${ticks.map(t=>html`<g><line x1=${left} x2="326" y1=${y({y:t})} y2=${y({y:t})} stroke="var(--line-strong)" /><text x=${left-10} y=${y({y:t})+4} text-anchor="end">${format(t)}</text></g>`)}
           ${series.map(s=>{
             const line = s.points.map(p=>x(p)+','+y(p)).join(' ');
             return html`<g style=${{'--series':s.color}}>
               ${metric!=='sets' && s.points.length > 1 && html`
-                ${!classic && html`<defs><linearGradient id=${'area-'+s.pid} x1="0" x2="0" y1="0" y2="1">
+                <defs><linearGradient id=${'area-'+s.pid} x1="0" x2="0" y1="0" y2="1">
                   <stop stop-color=${s.color} stop-opacity=${mode==='both' ? .35 : .78} />
                   <stop offset="1" stop-color=${s.color} stop-opacity=".04" />
                 </linearGradient></defs>
-                <polygon pointer-events="none" points=${x(s.points[0])+',158 '+line+' '+x(s.points.at(-1))+',158'} fill=${'url(#area-'+s.pid+')'} />`}
-                <polyline pointer-events="none" points=${line} fill="none" stroke=${classic?s.color:'var(--series-line)'} stroke-width=${classic?2:2.5} stroke-linejoin="round" stroke-dasharray=${s.pid==='p2'?'5 3':'none'} />`}
+                <polygon pointer-events="none" points=${x(s.points[0])+',158 '+line+' '+x(s.points.at(-1))+',158'} fill=${'url(#area-'+s.pid+')'} />
+                <polyline pointer-events="none" points=${line} fill="none" stroke="var(--series-line)" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray=${s.pid==='p2'?'5 3':'none'} />`}
               ${s.points.map(p=>html`<g transform=${'translate('+x(p)+' '+y(p)+')'} onClick=${()=>pick(p.key)}>
-                ${classic ? html`
-                  ${selected===p && html`<circle r="9" fill="none" stroke=${p.color} />`}
-                  <path d=${s.pid==='p1'?'M-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0':'M0 -5L5 0L0 5L-5 0Z'} fill=${p.color} stroke="var(--surface)" />
-                ` : html`
-                  ${selected===p && html`<circle class="point-halo" r="7" fill=${p.color} stroke="white" stroke-width="2.5" />`}
-                  <path d=${s.pid==='p1'?'M-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0':'M0 -4L4 0L0 4L-4 0Z'} fill=${selected===p?p.color:'white'} stroke=${selected===p?p.color:'var(--series-line)'} stroke-width="1.5" />
-                `}
+                ${selected===p && html`<circle class="point-halo" r="7" fill=${p.color} stroke="white" stroke-width="2.5" />`}
+                <path d=${s.pid==='p1'?'M-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0':'M0 -4L4 0L0 4L-4 0Z'} fill=${selected===p?p.color:'white'} stroke=${selected===p?p.color:'var(--series-line)'} stroke-width="1.5" />
                 <circle r="12" fill="transparent" /></g>`)}
             </g>`;
           })}
           ${dates.map(t=>html`<text text-anchor=${dates.length>2||last===first?'middle':t===first?'start':'end'} x=${x({x:t})} y="180">${axisDate(t)}</text>`)}
         </svg>
-        ${classic ? html`<div class="progress-point">${prev}
-        <button class="point-detail" onClick=${openSession}>
-          <strong style=${{color:selected.color}}>${profileLabel(selected.pid)} · ${value(selected.y)}</strong>
-          <small>${stamp(selected.x)}</small>
-          <small>${itemText}</small>
-        </button>${next}</div>` : range}
+        ${range}
       </section>` : html`<p class="footnote">${elapsed ? 'No recorded times in this range. Check off each set as you finish it. Timing needs at least two checkmarks.' : 'No matching sets. Try All or include warm-ups.'}</p>`}
-      ${(classic || !selected) && range}
+      ${!selected && range}
       ${pts.length > 0 && series.map(({pid,color,points})=>{
         if(!points.length) return html`<p class="footnote">${profileLabel(pid)} · No data in this range</p>`;
         if (elapsed) return html`<${TimeStats} pid=${pid} color=${color} points=${points} selected=${selected} />`;
         const start=points[0].y,end=points.at(-1).y,delta=end-start;
         const change=(delta<0?'−':delta>0?'+':'')+value(Math.abs(delta))+(start?' ('+(delta>0?'+':'')+fmtNum(delta/start*100,1)+'%)':'');
-        return html`<section class="plot summary-plot"><div class="legend"><strong style=${classic?{color}:{'--series':color}}>${profileLabel(pid)}</strong><span>${change}</span></div>
+        return html`<section class="plot summary-plot"><div class="legend"><strong style=${{'--series':color}}>${profileLabel(pid)}</strong><span>${change}</span></div>
           <div class="progress-stats">${[['Start',start],['Latest',end],['Best',Math.max(...points.map(p=>p.y))]].map(([k,v])=>html`<div><small>${k}</small><strong>${value(v)}</strong></div>`)}</div></section>`;
       })}
-      ${!classic && selected && html`<button class="point-sets" onClick=${openSession}>
+      ${selected && html`<button class="point-sets" onClick=${openSession}>
         <strong>${profileLabel(selected.pid)} · ${stamp(selected.x)}</strong>
         <span>${itemText}</span>
       </button>`}

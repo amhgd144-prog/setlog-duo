@@ -166,20 +166,23 @@ test('only a primary Solo draft allows hiding and its typed values survive', asy
   }
 });
 
-test('2.0.24 settings open in Classic without losing other preferences', async () => {
-  for (const classicUI of [false, true]) {
-    const settings = { classicUI, theme: 'dark', duoEnabled: false };
+test('legacy layout preferences disappear on restore without changing theme or visibility', async () => {
+  for (const flags of [{}, { classicUI: true }, { classicUI: false }, { newUI: true },
+    { newUI: false }, { newUI: 'true', classicUI: true }]) {
+    const settings = { ...flags, theme: 'dark', duoEnabled: false };
     await m.replaceAllData({ kv: { settings } });
-    assert.equal(m.S.settings.newUI, false);
-    assert.equal(m.S.settings.theme, 'dark');
-    assert.equal(m.S.settings.duoEnabled, false);
-    assert.equal('classicUI' in m.snapshot().kv.settings, false);
+    const saved = parseBackup(makeBackup(m.snapshot(), m.APP_VERSION)).data.kv.settings;
+    for (const current of [m.S.settings, saved]) {
+      assert.equal('newUI' in current, false);
+      assert.equal('classicUI' in current, false);
+      assert.equal(current.theme, 'dark');
+      assert.equal(current.duoEnabled, false);
+    }
   }
 });
 
-test('new UI persists in JSON, defaults off and keeps both active lanes and timers intact', async () => {
+test('shared theme changes keep both running lanes and timers intact', async () => {
   await m.replaceAllData({ exercises: [{ id: 'bench', category: 'barbell', name: 'Bench' }], kv: {} });
-  assert.equal(m.S.settings.newUI, false);
   const draft = m.startWorkout({ mode: 'duo' });
   m.addEntries(draft, ['bench']);
   const { p1, p2 } = draft.exercises[0].byProfile;
@@ -189,19 +192,12 @@ test('new UI persists in JSON, defaults off and keeps both active lanes and time
   m.startRest(120, 'Bench', 'p2');
   await m.flushActive();
   const expected = structuredClone(draft);
-  for (const enabled of [true, false, true]) {
-    m.setSetting('newUI', enabled);
+  for (const theme of ['dark', 'light', 'system']) {
+    m.setSetting('theme', theme);
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(records.kv.get('settings').newUI, enabled);
+    assert.equal(records.kv.get('settings').theme, theme);
     assert.deepEqual(m.S.active, expected);
     assert.deepEqual(records.kv.get('active'), expected);
   }
   await m.discardActive();
-  const saved = parseBackup(makeBackup(m.snapshot(), m.APP_VERSION)).data;
-  m.setSetting('newUI', false);
-  await m.replaceAllData(saved);
-  assert.equal(m.S.settings.newUI, true);
-  saved.kv.settings.newUI = 'true';
-  await m.replaceAllData(saved);
-  assert.equal(m.S.settings.newUI, false);
 });

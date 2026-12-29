@@ -86,7 +86,7 @@ export function ProfileTab() {
     && (!S.meta.backupSnoozedAt || Date.now() - S.meta.backupSnoozedAt > 7 * DAY);
   const showInstall = !isPreview() && !isStandalone() && !S.meta.installHintDismissed;
 
-  return html`<${Screen} large=${titleName} nav=${{
+  return html`<${Screen} variant="journal-profile" large=${titleName} nav=${{
     right: html`<button class="nav-btn" id="open-settings" onClick=${() => push('settings')} aria-label=${tr('Settings')}><${Icon} name="gear" /></button>`,
   }}>
     <${ProfileSwitcher} style="margin:-2px 0 12px" />
@@ -105,10 +105,10 @@ export function ProfileTab() {
         <button class="link-btn" style="color:var(--ink-3)" onClick=${() => setMeta({ backupSnoozedAt: Date.now() })}>${tr('Later')}</button></div></div></div>`}
 
       <div class="tiles">
-        <div class="tile"><div class="k">${tr('Workouts')}</div><div class="v">${fmtNum(ws.length, 0)}</div><div class="d">${tr('all time')}</div></div>
-        <div class="tile"><div class="k">${tr('This week')}</div><div class="v">${thisWeek}<span class="muted" style="font-size:16px">/${goal}</span></div>
+        <div class="tile"><div class="k"><${Icon} name="dumbbell" />${tr('Workouts')}</div><div class="v">${fmtNum(ws.length, 0)}</div><div class="d">${tr('all time')}</div></div>
+        <div class="tile"><div class="k"><${Icon} name="calendar" />${tr('This week')}</div><div class="v">${thisWeek}<span class="muted" style="font-size:16px">/${goal}</span></div>
           <div class="d">${thisWeek >= goal ? tr('goal reached') : tr('{n} to go', { n: goal - thisWeek })}</div></div>
-        <div class="tile"><div class="k">${tr('Streak')}</div><div class="v">${streak}</div><div class="d">${streak === 1 ? tr('week on goal') : tr('weeks on goal')}</div></div>
+        <div class="tile"><div class="k"><${Icon} name="flame" />${tr('Streak')}</div><div class="v">${streak}</div><div class="d">${streak === 1 ? tr('week on goal') : tr('weeks on goal')}</div></div>
       </div>
 
       <div class="card">
@@ -470,9 +470,6 @@ export function SettingsScreen() {
 
     <div class="section"><span class="section-title">${tr('Appearance')}</span></div>
     <div class="group">
-      <div class="cell"><div class="cell-main"><div class="cell-title">Use new UI</div>
-        <div class="cell-sub">Try the redesigned Workout, Duo and Progress screens.</div></div>
-        <${Switch} id="set-new-ui" label="Use new UI" checked=${st.newUI} onChange=${v => set('newUI', v)} /></div>
       <label class="cell"><div class="cell-main"><div class="cell-title">${tr('Theme')}</div></div>
         <select id="set-theme" value=${st.theme} onChange=${(e) => set('theme', e.target.value)}>
           <option value="system">${tr('Auto')}</option><option value="light">${tr('Light')}</option><option value="dark">${tr('Dark')}</option>

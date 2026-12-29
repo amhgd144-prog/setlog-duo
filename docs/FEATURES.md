@@ -4,7 +4,7 @@ For exercise selection and workout navigation, see the [implementation guide](WO
 
 See the [agent guide](AGENT_GUIDE.md) for code, tests and differences between releases. The [roadmap](ROADMAP.md) tracks decisions and remaining questions.
 
-Classic is the default for new installs and upgrades from 2.0.24. Turn on **Profile > Settings > Appearance > Use new UI** for the redesigned Workout, Duo, Progress and tab bar. Turn it off to return to Classic. Minimize a running session to switch layouts, then resume. The choice persists for both profiles.
+All six tabs use one layout. Workout has a plain start panel and illustrated templates. History groups the date, duration, volume and records above each exercise list. Exercises separates usage counts and last use from logging instructions. Measure highlights current values. Profile groups workouts, weekly goal and streak together. Changing themes keeps the same controls.
 
 Profile > Settings > Appearance > Theme controls the page. Auto follows the device. The installed app uses a dark launch background and requests a matching Android navigation bar for all themes. Before CSS loads, index.html allows the browser to use the device color scheme. The selected page theme still takes effect once loaded. The browser and Android control the final color and when an existing installation refreshes it.
 
@@ -26,7 +26,7 @@ For the 20 additions in 2.0.1, upgrade and restore skip a new built-in when a cu
 
 | Location | Expected behavior | Reference |
 |---|---|---|
-| Optional new UI (2.0.25) | Workout shows illustrated templates with planned set totals. Tap a Duo ring or elapsed time to jump and the adjacent timer to adjust rest. Workout options includes start time. The new Progress graph shows the latest or selected value above the plot and session sets below the summaries. Tap the value to open the workout. | ui.js, screens/workout.js, sheet.js, workout-controls.js, screens/progress.js |
+| Shared layout (2.0.27) | Workout shows illustrated templates with planned set totals. Tap a Duo ring or elapsed time to jump and the adjacent timer to adjust rest. Workout options includes start time. The Progress graph shows the latest or selected value above the plot and session sets below the summaries. Tap the value to open the workout. | ui.js, screens/workout.js, sheet.js, workout-controls.js, screens/progress.js |
 | Workout | Solo uses one profile. Duo shows separate sets, notes, timers and completion totals within each exercise. Shared templates stay reusable. | sheet.js, editor.js, core/duo.js |
 | Jump to exercise | Tap the elapsed time or a progress bar. All shows every card. Remaining shows cards with at least one unfinished participant, including an empty lane. A fully skipped card stays in All. The list and folded cards show each participant's progress with a check when all their sets are complete. Select a row to expand that exact card, even if an exercise repeats. | sheet.js, workout-controls.js, core/duo.js |
 | Next set | A colored edge and tint mark the first unchecked row in each active exercise for each participant. Checking set 3 before set 2 keeps the cue on set 2. Unchecking set 1 brings it back to set 1. | editor.js, core/duo.js |

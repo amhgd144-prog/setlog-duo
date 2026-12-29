@@ -23,7 +23,7 @@ export function TimeStats({ pid, color, points, selected }) {
   const change = !prev ? 'No earlier match' : diff === 0 ? 'Same time' :
     fmtClock(Math.abs(diff)) + (diff < 0 ? ' shorter' : ' longer');
   return html`<section class="plot summary-plot time-stats">
-    <div class="legend"><strong style=${{color, '--series':color}}>${profileLabel(pid)}</strong><span>${change}</span></div>
+    <div class="legend"><strong style=${{'--series':color}}>${profileLabel(pid)}</strong><span>${change}</span></div>
     <div class="progress-stats">
       <div><small>${current === points.at(-1) ? 'Latest' : 'Selected'}</small><strong>${fmtClock(current.y)}</strong></div>
       <div><small>Previous</small><strong>${prev ? fmtClock(prev.y) : '—'}</strong></div>

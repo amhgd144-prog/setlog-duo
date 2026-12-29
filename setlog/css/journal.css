@@ -1,63 +1,67 @@
-/* Journal layout. Classic keeps the original app.css tokens and components. */
-:root[data-journal] { --tabbar-h: 66px; }
-[data-journal] .tab svg { height: 33px; width: 48px; padding: 4px 11px; border-radius: 12px; }
-[data-journal] .tab.on svg { background: color-mix(in srgb, var(--accent) 19%, transparent); }
+/* Shared tab controls. The palettes and shell live in app.css. */
+.screen :is(.profile-switch, .seg) {
+  border-radius: 13px; padding: 3px; box-shadow: inset 0 0 0 1px var(--line);
+}
+.screen :is(.profile-switch, .seg) button {
+  height: 38px; border-radius: 10px; font-size: 15px; min-width: 0;
+  text-overflow: ellipsis; overflow: hidden;
+}
+.screen :is(.profile-switch, .seg) button.on {
+  background: var(--selected-bg, var(--surface)); color: var(--selected-ink, var(--ink)); font-weight: 750;
+}
+.screen .seg:has(button:nth-child(5)) button { font-size: 14px; padding-inline: 2px; }
+:is(.journal-measure,.journal-profile) .section-title, .journal-history .month-head h3 {
+  text-transform: none; font-size: 20px; font-weight: 750; letter-spacing: -.025em; color: var(--ink);
+}
+:is(.journal-measure,.journal-exercises,.journal-profile) .cell { padding-block: 13px; gap: 9px; }
+:is(.journal-measure,.journal-exercises,.journal-profile) .cell-sub { margin-top: 4px; }
+:is(.journal-measure,.journal-profile) .cell-icon {
+  width: 36px; height: 36px; border-radius: 11px; color: var(--accent-text);
+}
 
-:is(.journal-home,.journal-progress,.journal-duo) {
-  --panel-edge: color-mix(in srgb, var(--primary) 34%, var(--line));
-  --hero: color-mix(in srgb, var(--primary) 12%, var(--surface));
-  --selected-bg: var(--surface);
-  --selected-ink: var(--ink);
+/* Weekly summary, records and tools */
+.journal-profile .tiles {
+  background: var(--surface); outline: 1px solid var(--line); border-radius: var(--radius);
+  gap: 0; padding-block: 15px; text-align: center;
 }
-:root[data-journal][data-theme="dark"] :is(.journal-home,.journal-progress,.journal-duo,.tabbar) {
-  --bg: #090f1b; --surface: #131c2d; --surface-2: #192336; --surface-3: #202c41;
-  --ink: #f7f9ff; --ink-2: #d2dbec; --ink-3: #a1afc7;
-  --line: #27354b; --line-strong: #3a485e;
-  --accent: #3188ff; --accent-text: #88bcff; --accent-soft: #1b335b;
-  --primary: #247afa; --primary-text: #92c1ff;
-  --bar-bg: #0d1625; --hero: #0c2049;
-  --selected-bg: #ebeff8; --selected-ink: #080e19;
+.journal-profile .tile { padding: 0 4px; border-radius: 0; overflow-wrap: anywhere; }
+.journal-profile .tile + .tile { border-left: 1px solid var(--line-strong); }
+.journal-profile .tile .k { display: grid; justify-items: center; gap: 6px; color: var(--ink-2); }
+.journal-profile .tile svg { width: 21px; height: 21px; color: var(--accent-text); }
+.journal-profile .tile .v { font-size: clamp(22px, 7vw, 30px); font-variant-numeric: tabular-nums; }
+.journal-profile .card-title { font-size: 19px; letter-spacing: -.02em; }
+.journal-profile .pr-list .cell-value { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+
+/* History */
+.journal-history .past-log { margin: 6px 0 0; border-radius: 13px; }
+.journal-history .cal { margin-top: 16px; outline: 1px solid var(--line); }
+.journal-history .cal-day { border-radius: 12px; }
+.journal-history .month-head { margin: 22px 2px 12px; }
+.journal-history .month-head span { color: var(--ink-2); }
+.journal-history .wcard .name { font-size: 20px; letter-spacing: -.02em; }
+.journal-history .wcard .date { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+.journal-history .facts { margin-top: 13px; gap: 8px; border: none; padding: 0; }
+.journal-history .facts span { background: var(--surface-3); padding: 5px 8px; border-radius: 8px; font-weight: 650; }
+.journal-history .facts span.gold { background: var(--gold-soft); }
+.journal-history .ex-lines { border-top: 1px solid var(--line); padding-top: 10px; row-gap: 8px; }
+.journal-history .exercise-clock { color: var(--accent-text); }
+.journal-history .wcard .duo-tag { color: var(--accent-text); background: var(--accent-soft); padding: 4px 8px; }
+
+/* Exercise catalog */
+.journal-exercises .page { padding-top: 0; }
+.journal-exercises .sticky-top { padding: 0 0 12px; }
+.journal-exercises .search { border-radius: 13px; }
+.journal-exercises .letter-head {
+  padding: 8px 14px; background: var(--surface-3); color: var(--accent-text); font-size: 15px;
 }
-@media (prefers-color-scheme: dark) {
-  :root[data-journal]:not([data-theme]) :is(.journal-home,.journal-progress,.journal-duo,.tabbar) {
-    --bg: #090f1b; --surface: #131c2d; --surface-2: #192336; --surface-3: #202c41;
-    --ink: #f7f9ff; --ink-2: #d2dbec; --ink-3: #a1afc7;
-    --line: #27354b; --line-strong: #3a485e;
-    --accent: #3188ff; --accent-text: #88bcff; --accent-soft: #1b335b;
-    --primary: #247afa; --primary-text: #92c1ff;
-    --bar-bg: #0d1625; --hero: #0c2049;
-    --selected-bg: #ebeff8; --selected-ink: #080e19;
-  }
-}
-:is(.journal-home,.journal-progress) {
-  background: radial-gradient(ellipse 110% 32% at 87% 0, color-mix(in srgb, var(--primary) 28%, transparent), transparent), var(--bg);
-}
-:is(.journal-home,.journal-progress) > .page-heading {
-  background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
-}
-:is(.journal-home,.journal-progress) .page-heading .nav-inner { height: 68px; }
-:is(.journal-home,.journal-progress) .large-title { font-size: 31px; letter-spacing: -.025em; }
-.journal-home .page-heading, .journal-home .start-card {
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='125' viewBox='0 0 250 125'%3E%3Cpath fill='none' stroke='%236baafa' stroke-opacity='.38' stroke-width='.8' d='M0 110 C110 110 64 -6 200 -10 M44 120 C138 111 90 -1 250 1 M94 127 C177 99 129 24 264 31 M146 130 C192 101 166 62 268 59'/%3E%3C/svg%3E");
-}
-.journal-home .page-heading { background: var(--wave) right -10px bottom -37px no-repeat; }
-.journal-home .page { padding: 9px 14px 32px; }
-.journal-home .start-card {
-  padding: 18px 14px 20px; border-radius: 20px; gap: 17px; border-color: var(--panel-edge);
-  background: var(--wave) right -44px bottom 0 no-repeat,
-    radial-gradient(ellipse at 90% 120%,color-mix(in srgb,var(--primary) 55%,transparent), transparent 54%),
-    linear-gradient(140deg,color-mix(in srgb,var(--primary) 23%,transparent),transparent 45%),var(--hero);
-  box-shadow: inset 0 0 25px color-mix(in srgb,var(--primary) 12%,transparent);
-}
-:is(.journal-home,.journal-progress) .seg {
-  border-radius: 13px; padding: 3px; box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-:is(.journal-home,.journal-progress) .seg button {
-  height: 37px; border-radius: 10px; font-size: 16px; min-width: 0;
-}
-:is(.journal-home,.journal-progress) .seg button.on {
-  background: var(--selected-bg); color: var(--selected-ink); font-weight: 750;
-}
+.exercise-recency { display: grid; gap: 4px; text-align: right; max-width: 30%; font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
+.exercise-recency strong { font-size: 14px; color: var(--accent-text); }
+.journal-measure #log-bodyweight { min-height: 50px; border-radius: 14px; }
+.journal-measure .cell-value { color: var(--accent-text); font-size: 17px; font-weight: 700; max-width: 40%; overflow-wrap: anywhere; }
+
+/* Workout */
+.journal-home .page { padding: 4px 14px 32px; }
+.journal-home .start-card { gap: 14px; }
 .journal-home .start-card .seg { background: var(--surface-2); }
 .journal-home .start-card .seg button { height: 40px; font-size: 17px; }
 .start-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; }
@@ -67,7 +71,7 @@
 }
 .start-pair .profile-badge + .profile-badge { border-left: 1px solid var(--line-strong); }
 .start-pair .profile-badge .ini { width: 35px; height: 35px; font-size: 17px; }
-.journal-home .start-card .btn-lg { height: 57px; border-radius: 15px; font-size: clamp(16px,4.8vw,20px); }
+.journal-home .start-card .btn-lg { min-height: 52px; height: auto; padding: 10px; border-radius: 14px; font-size: clamp(16px,4.6vw,18px); }
 .journal-home .start-card .btn-lg svg { width: 26px; height: 26px; }
 .journal-home .section { margin: 25px 4px 14px; }
 .journal-home .section h2 { font-size: clamp(21px,6.5vw,26px); letter-spacing: -.025em; }
@@ -78,7 +82,6 @@
 .journal-home .section .btn svg { transform: scale(1.25); }
 .journal-home .section + .example-heading { margin: 0 4px 10px; }
 .journal-home .section + .example-heading h2 { color: var(--ink-2); font-size: 16px; }
-.journal-home .tpl-grid { grid-template-columns: 1fr; gap: 12px; }
 .journal-home .tpl-card {
   flex-direction: row; align-items: center; min-height: 104px; gap: 13px;
   border-radius: 17px; padding: 10px 9px 10px 14px;
@@ -93,7 +96,7 @@
 .equipment.rack { background: #bda2fa; }
 .equipment svg { width: 75%; height: 75%; }
 .tpl-copy { display: grid; gap: 4px; flex: 1; min-width: 0; }
-.journal-home .tpl-card-wrap .tpl-card .name { font-size: 20px; padding-right: 0; }
+.journal-home .tpl-card .name { font-size: 20px; }
 .journal-home .tpl-card .lines { line-height: 1.4; overflow-wrap: anywhere; }
 .tpl-total {
   display: flex; align-items: center; gap: 3px; color: var(--accent-text);
@@ -104,7 +107,7 @@
 .journal-home .tpl-card-wrap:has(.tpl-more) .tpl-total { margin-top: 16px; }
 
 /* Duo header and lanes. The jump and rest actions are separate targets. */
-.journal-duo .nav { background: var(--bg); border: 0; }
+.sheet .nav { background: var(--bg); border: 0; }
 .journal-duo .nav-inner { height: 68px; padding: 0 12px 0 5px; gap: 6px; }
 .journal-duo .nav-side:first-child { flex: 1; min-width: 0; }
 .journal-duo .wo-name { font-size: 22px; min-width: 0; text-overflow: ellipsis; }
@@ -142,8 +145,8 @@
 .journal-duo .wo-head:empty { display: none; }
 .journal-duo .ex-block.duo { margin-top: 6px; margin-bottom: 15px; padding: 5px 0 0; border-radius: 16px; }
 .journal-duo .ex-head { padding-left: 6px; gap: 5px; }
-.journal-duo .ex-title { color: var(--ink); font-size: 20px; }
-.journal-duo .ex-tags .tag:not(.ss) { background: var(--surface-3); color: var(--ink); font-size: 15px; padding: 5px 10px; }
+.sheet .ex-title { color: var(--ink); font-size: 20px; }
+.sheet .ex-tags .tag:not(.ss) { background: var(--surface-3); color: var(--ink); font-size: 15px; padding: 5px 10px; }
 .journal-duo .duo-lanes { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; background: var(--bg); }
 .journal-duo .duo-lane {
   --lane: color-mix(in srgb,var(--user-color) 6%,var(--surface));
@@ -159,16 +162,23 @@
 .journal-duo .set-row { height: 43px; background: transparent; }
 .journal-duo .set-row[aria-current="step"] { background: color-mix(in srgb,var(--user-color) 10%,transparent); }
 .journal-duo .set-row.done { background: color-mix(in srgb,var(--done) 20%,var(--surface)); }
-.journal-duo .set-row .set-input:not(:focus):not(.invalid) {
+.sheet .set-row .set-input:not(:focus):not(.invalid) {
   background: color-mix(in srgb,var(--surface) 55%,transparent);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb,var(--ink-2) 40%,transparent);
 }
-.journal-duo .check.on { background: var(--primary); color: var(--primary-ink); }
-.journal-duo .set-actions .btn { background: var(--accent-soft); height: 38px; border-radius: 9px; }
+.sheet .check.on { background: var(--primary); color: var(--primary-ink); }
+.sheet .set-actions .btn { background: var(--accent-soft); height: 38px; border-radius: 9px; }
+
+/* Keep Solo's rest pill and scrolling progress bar. */
+.journal-solo .nav-inner { height: 58px; gap: 7px; }
+.journal-solo .wo-name { font-size: 22px; }
+.journal-solo .ex-title { font-size: 18px; overflow-wrap: anywhere; }
+.journal-solo .jump-trigger { height: 40px; max-width: 124px; margin: 0 auto; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--line); }
 
 /* Exercise history */
 .journal-progress .page { padding-top: 0; }
 .journal-progress .progress-view { gap: 11px; }
+.journal-progress .mus .select { border: 1px solid var(--line-strong); min-height: 40px; }
 .journal-progress .pick-ex { font-size: 20px; min-height: 42px; padding: 5px 5px 5px 0; }
 .journal-progress .pick-ex svg { transform: scale(1.35); }
 .journal-progress .pick-ex[aria-expanded=true] svg { transform: rotate(180deg) scale(1.35); }
@@ -180,8 +190,8 @@
 .journal-progress .point-detail { text-align: left; color: var(--ink-2); font-size: 15px; overflow-wrap: anywhere; }
 .journal-progress .point-detail strong { display: block; color: var(--ink); font-size: 36px; line-height: 1.15; }
 .point-nav { display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--ink-2); }
-.journal-progress .plot svg { margin: 0 0 6px; font-size: 12px; }
-.journal-progress .plot g, .journal-progress .plot .legend strong {
+.journal-progress .plot > svg { margin: 0 0 6px; font-size: 12px; }
+.journal-progress .plot > svg g, .journal-progress .plot .legend strong {
   --series-line: color-mix(in srgb,var(--series) 65%,var(--ink));
   color: var(--series-line);
 }

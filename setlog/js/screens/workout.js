@@ -30,17 +30,6 @@ function lastUsed(t, profileId = S.activeProfile) {
   return S.settings.duoEnabled && profileId === 'p1' ? (t.lastUsedAt || 0) : 0;
 }
 
-function ClassicTemplate({ t, when }) {
-  const lines = t.exercises.filter(e => S.exercises.has(e.exerciseId));
-  return html`<div class="name">${t.name}</div>
-    <div class="lines">
-      ${lines.slice(0, 4).map((e, i) => html`<div key=${i}><span>${S.exercises.get(e.exerciseId).name}</span><strong>${plural(e.sets.length, 'set')}</strong></div>`)}
-      ${lines.length > 4 && html`<div class="muted">${tr('+ {n} more', { n: lines.length - 4 })}</div>`}
-      ${!lines.length && html`<div class="muted">${tr('No exercises')}</div>`}
-    </div>
-    ${when}`;
-}
-
 function TemplateSummary({ t, when }) {
   const { names, more, sets } = templateOverview(t.exercises, S.exercises);
   const art = /pull|back/i.test(t.name) ? 'pulley' : /leg|lower|squat/i.test(t.name) ? 'rack'
@@ -57,9 +46,8 @@ function TemplateSummary({ t, when }) {
 function TemplateCard({ t, onOpen, onMenu }) {
   const at = t.example ? 0 : lastUsed(t);
   const when = !t.example && html`<span class="when"><${Icon} name="clock" />${at ? relDay(at) : tr('Not done yet')}</span>`;
-  const Layout = S.settings.newUI ? TemplateSummary : ClassicTemplate;
   return html`<div class="tpl-card-wrap">
-    <button class="tpl-card" onClick=${onOpen}><${Layout} t=${t} when=${when} /></button>
+    <button class="tpl-card" onClick=${onOpen}><${TemplateSummary} t=${t} when=${when} /></button>
     ${onMenu && html`<button class="tpl-more" onClick=${onMenu} aria-label=${tr('Options for {name}', { name: t.name })}><${Icon} name="more" /></button>`}
   </div>`;
 }
@@ -240,7 +228,6 @@ export function WorkoutTab() {
   const order = [...folders.keys()].sort((a, b) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b)));
   const archivedIn = (f) => archived.filter((t) => (t.folder || '') === f).length;
   const a = S.active;
-  const classic = !S.settings.newUI;
   const duoMode = startMode === 'duo';
   const sugPid = duoMode ? 'p1' : S.activeProfile;
   const sug = a ? null : suggestTemplate(Date.now(), sugPid);
@@ -248,7 +235,7 @@ export function WorkoutTab() {
     onOpen=${() => previewTemplate(t, startMode)} onMenu=${() => templateMenu(t)} />`)}</div>`;
 
   const newTemplate = () => push('template-edit', {});
-  return html`<${Screen} large=${classic ? tr('Start workout') : tr('Workout')} variant=${classic ? '' : 'journal-home'}>
+  return html`<${Screen} large=${tr('Workout')} variant="journal-home">
     ${a ? html`<div class="start-card">
       <div class="row">
         <span style="width:8px;height:8px;border-radius:50%;background:var(--done);flex:none"></span>
@@ -271,11 +258,7 @@ export function WorkoutTab() {
       ${S.settings.duoEnabled && html`<${Seg} id="start-mode" value=${startMode} onChange=${setStartMode}
         options=${[{ value: 'solo', label: tr('Solo') }, { value: 'duo', label: tr('Duo') }]} />`}
       ${duoMode
-        ? classic ? html`<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">
-            <${ProfileBadge} id="p1" small /><span class="muted small">&</span><${ProfileBadge} id="p2" small />
-          </div>
-          <div class="muted small center" style="margin-top:-6px">${tr('Starts both profiles in one shared session.')}</div>`
-        : html`<div class="start-pair"><${ProfileBadge} id="p1" /><${ProfileBadge} id="p2" /></div>`
+        ? html`<div class="start-pair"><${ProfileBadge} id="p1" /><${ProfileBadge} id="p2" /></div>`
         : html`<${ProfileSwitcher} compact />`}
       ${sug && html`<div class="suggest">
         <div class="suggest-label">${tr('Suggested')}</div>
@@ -286,17 +269,16 @@ export function WorkoutTab() {
       </div>`}
       <button class=${'btn btn-block btn-lg ' + (sug ? 'btn-tinted' : 'btn-primary')} id="start-empty"
         onClick=${() => beginWorkout({ mode: startMode, profileId: S.activeProfile })}>
-        <${Icon} name="plus" />${classic && duoMode ? tr('Start Duo workout') : tr('Start an empty workout')}</button>
+        <${Icon} name="plus" />${tr('Start an empty workout')}</button>
     </div>`}
 
     <div class="section"><h2>${tr('Templates')}</h2>
       <div class="row" style="gap:6px">
-        <button class="btn btn-tinted btn-sm" id="new-template" aria-label="New template" onClick=${newTemplate}><${Icon} name="plus" size=${18} />${classic && tr('Template')}</button>
+        <button class="btn btn-tinted btn-sm" id="new-template" aria-label="New template" onClick=${newTemplate}><${Icon} name="plus" size=${18} /></button>
         <button class="btn btn-tinted btn-sm icon-only" id="new-folder" onClick=${newFolder} aria-label=${tr('New folder')}><${Icon} name="folder" size=${18} /></button>
         <button class="btn btn-tinted btn-sm icon-only" id="templates-menu" onClick=${templatesMenu} aria-label=${tr('Template options')}><${Icon} name="more" size=${18} /></button>
       </div></div>
-    ${classic && !live.length && !folders.size && html`<p class="footnote" style="margin-top:0">${showExamples ? tr('Save the workouts you repeat as templates. Start from an example, tap + Template, or finish a workout and tap “Save as template” in History.') : tr('Save the workouts you repeat as templates. Tap + Template, or finish a workout and tap “Save as template” in History.')}</p>`}
-    ${!classic && !live.length && !folders.size && !showExamples && html`<p class="footnote">Tap + to create a template or save a workout from History.</p>`}
+    ${!live.length && !folders.size && !showExamples && html`<p class="footnote">Tap + to create a template or save a workout from History.</p>`}
     ${order.map((f) => {
       const list = folders.get(f);
       return html`<div key=${'f' + f}>

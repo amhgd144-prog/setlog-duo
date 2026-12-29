@@ -56,10 +56,13 @@ function renderProgress(newUI, duoEnabled, workouts) {
 }
 
 for (const newUI of [false,true]) {
-  test((newUI ? 'New UI' : 'Classic')+' compares exercise times and opens matching History', async () => {
+  test('legacy newUI=' + newUI + ' always renders the same comparison chart and History links', async () => {
     const root = renderProgress(newUI,true,[
       make(3,'p1','Bench',210), make(2,'p2','Squat',155), make(1,'p1','Bench',295),
     ]);
+    assert.equal(root.cls('journal-progress').length,1);
+    assert.equal(root.cls('point-nav').length,1);
+    assert.equal(root.cls('point-sets').length,1);
     const select = root.find(n=>n.localName==='select')[0];
     select.value = 'elapsed';
     await select.fire('change');
@@ -135,4 +138,51 @@ for (const mode of ['solo','duo']) test(mode+' editor timestamps each check and 
   await click(1);
   assert.ok(a[1].completedAt>=a[0].completedAt);
   render(null,root);
+});
+
+const {WorkoutTab}=await import(dir+'screens/workout.js');
+const {SettingsScreen}=await import(dir+'screens/profile.js');
+
+test('Workout keeps template totals and paired start with legacy flags, Settings has no layout switch', async () => {
+  S.active=null;
+  S.settings.duoEnabled=true;
+  S.settings.showExamples=true;
+  S.settings.newUI=false;
+  S.settings.classicUI=true;
+  S.templates=[];
+  const root=new Element('div');
+  render(h(WorkoutTab,{}),root);
+  assert.equal(root.cls('journal-home').length,1);
+  assert.ok(root.cls('tpl-total').length);
+  const mode=root.find(n=>n.attrs.id==='start-mode')[0];
+  await mode.find(n=>n.localName==='button')[1].fire('click');
+  assert.equal(root.cls('start-pair').length,1);
+  render(h(SettingsScreen,{}),root);
+  assert.equal(root.find(n=>n.attrs.id==='set-new-ui').length,0);
+  assert.match(root.text,/Theme/);
+  render(null,root);
+});
+
+test('all six tabs render their shared layout variants with a hidden partner', async () => {
+  S.settings.duoEnabled=false;
+  S.activeProfile='p1';
+  S.settings.classicUI=true;
+  S.settings.newUI=false;
+  const tabs=[
+    ['workout','home',WorkoutTab],
+    ['history','history',(await import(dir+'screens/history.js')).HistoryTab],
+    ['profile','profile',(await import(dir+'screens/profile.js')).ProfileTab],
+    ['progress','progress',ProgressTab],
+    ['exercises','exercises',(await import(dir+'screens/exercises.js')).ExercisesTab],
+    ['measure','measure',(await import(dir+'screens/measure.js')).MeasureTab],
+  ];
+  for(const [tab,variant,Tab] of tabs) {
+    nav.tab=tab;
+    const root=new Element('div');
+    render(h(Tab,{}),root);
+    assert.equal(root.cls('journal-'+variant).length,1,tab);
+    assert.equal(root.cls('page-heading').length,1,tab);
+    assert.equal(root.cls('profile-switch').length,0,tab);
+    render(null,root);
+  }
 });

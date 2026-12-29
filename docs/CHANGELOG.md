@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.27
+
+The redesigned layout now covers all six tabs. Workout has a plain background without the blue wave. History highlights workout stats, Exercises puts usage beside each movement, Measure highlights the latest values and Profile groups your weekly stats. The Classic switch has been removed. Existing themes and older backups still work.
+
 ## 2.0.26
 
 History shows the elapsed time between the first and last working set you check off. In Progress, choose Exercise time to compare matching sessions for each person. The picker lists only exercises you have logged. Older workouts stay available without invented times.

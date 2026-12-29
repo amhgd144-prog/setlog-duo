@@ -82,8 +82,9 @@ function Row({ def, profileId }) {
     }
   }
   return html`<button class="cell" onClick=${() => push('measure-detail', { type: def.id })}>
+    ${def.group === 'core' && html`<span class="cell-icon"><${Icon} name=${def.kind === 'weight' ? 'scale' : def.kind === 'kcal' ? 'flame' : 'user'} /></span>`}
     <div class="cell-main"><div class="cell-title">${def.label}</div><div class="cell-sub">${sub}</div></div>
-    <div class="cell-value tnum" style="color:var(--ink);font-weight:650">${last ? fmtVal(def, last.value) : ''}</div>
+    <div class="cell-value tnum">${last ? fmtVal(def, last.value) : ''}</div>
     <span class="chev"><${Icon} name="chevronRight" /></span>
   </button>`;
 }
@@ -93,10 +94,10 @@ export function MeasureTab() {
   const pid = S.activeProfile;
   const core = MEASUREMENTS.filter((m) => m.group === 'core');
   const body = MEASUREMENTS.filter((m) => m.group === 'body');
-  return html`<${Screen} large=${tr('Measure')}>
+  return html`<${Screen} variant="journal-measure" large=${tr('Measure')}>
     <${ProfileSwitcher} style="margin-bottom:12px" />
     <button class="btn btn-primary btn-block btn-lg" id="log-bodyweight" onClick=${() => logMeasurement(MEASUREMENT_BY_ID.bodyweight, pid)}>
-      <${Icon} name="scale" />${tr('Log body weight ({name})', { name: profileLabel(pid) })}</button>
+      <${Icon} name="scale" /><span class="ellipsis">${tr('Log body weight ({name})', { name: profileLabel(pid) })}</span></button>
     <div class="section"><span class="section-title">${tr('Body')}</span></div>
     <div class="group">${core.map((d) => html`<${Row} key=${d.id} def=${d} profileId=${pid} />`)}</div>
     <div class="section"><span class="section-title">${tr('Circumference')}</span></div>

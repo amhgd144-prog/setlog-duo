@@ -96,7 +96,7 @@ class ErrorBoundary extends PComponent {
 // colour from the theme-color meta, which is replaced (not edited) so iOS
 // notices the change.
 const THEMES = ['light', 'dark', 'strawberry-matcha', 'intense-red'];
-const SYSTEM_COLORS = [['#f1f3f6', '(prefers-color-scheme: light)'], ['#0b0d11', '(prefers-color-scheme: dark)']];
+const SYSTEM_COLORS = [['#f1f3f6', '(prefers-color-scheme: light)'], ['#090f1b', '(prefers-color-scheme: dark)']];
 function setThemeColor(pairs) {
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
   for (const [content, media] of pairs) {
@@ -110,7 +110,6 @@ function setThemeColor(pairs) {
 function applyTheme() {
   const t = S.settings.theme;
   const root = document.documentElement;
-  root.toggleAttribute('data-journal', S.settings.newUI);
   const fixed = THEMES.includes(t);
   if (fixed) root.setAttribute('data-theme', t);
   else if (!window.SETLOG_PREVIEW) root.removeAttribute('data-theme'); // the preview host sets its own

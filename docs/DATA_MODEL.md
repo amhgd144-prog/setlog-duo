@@ -18,9 +18,9 @@ Optional `set.completedAt` holds epoch milliseconds at the validated checkmark. 
 
 History edits restore timestamps by entry ID, exercise ID and set ID. Shift them by the change in workout start, independently for a linked record only when requested. A shortened end can exclude an interval without deleting its timestamps. See [exercise timing](EXERCISE_TIME.md).
 
-## Layout preference (2.0.25)
+## Retired layout preferences (2.0.27)
 
-`kv.settings.newUI` is shared by both people and independent of theme and partner visibility. Only boolean true enables the redesign on load or restore. Missing and malformed values use Classic. The 2.0.24 classicUI flag is dropped during normalization regardless of its value, so upgrading or importing an older backup starts in Classic. Full JSON carries this preference in schema 2. Switching writes settings only. Drafts, rest timestamps, records and CSV fields are unchanged.
+On load and restore, applyData drops both `kv.settings.classicUI` and `kv.settings.newUI` from the in-memory settings regardless of value. No database rewrite is needed. New JSON snapshots omit both keys. Theme, partner visibility, schema 2, CSV and draft recovery are unchanged.
 
 ## Partner visibility (2.0.23)
 

@@ -4,6 +4,14 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-29 | 2.0.27 | One layout across all six tabs
+
+- Retired Classic, its Settings switch, alternate templates, Duo timer strip and chart branches. Ignore classicUI and newUI in loaded or restored settings. Keep theme, partner visibility, draft and timer behavior and the current JSON schema.
+- Removed the Workout wave and background gradients. Shared the redesigned palette, headings and controls across tabs. Updated the Solo sheet, History summaries and calendar, exercise recency column, Measure values and Profile summary. Preserved exercise timing, per-person data and muscle map gestures.
+- Mirrored setlog/ and Pages changes to css/{app,journal}.css, index.html, manifest.webmanifest, sw.js, js/{app,sheet,store}.js, js/core/themes.js (regenerated) and js/screens/{exercises,history,measure,profile,progress,timing-ui,workout}.js. Updated README.md, docs/{AGENT_GUIDE,ARCHITECTURE,CHANGELOG,DATA_MODEL,EXERCISE_TIME,FEATURES,TESTING,WORKOUT_UI}.md and tests/{duo,exercise-time-ui,recovery}.test.mjs.
+- npm unavailable. Ran the package command directly with Node 24. All 107 tests passed and the 67 runtime paths matched byte for byte. [Edge checks](docs/TESTING.md#shared-layout-2027) covered five sizes and themes, a 2.0.26 service worker upgrade with an intact Duo draft and offline recovery. Disposable fixtures and screenshots stayed outside Git. Physical Android and installed app updates unverified.
+- At entry the files matched local 2.0.26 commit cad6427, including files untracked by ui/refresh. The linked worktree denied index.lock. Used a separate index based on cad6427 for release/setlog-2.0.27 in the same repository. The checked-out branch remains ui/refresh at 29cf011. No remote operations.
+
 ## 2026-12-29 | 2.0.26 | Exercise time and performed exercises
 
 - Adapted the 2.0.0 reference to `ui/refresh` at `29cf011` in C:/workspace/setlog-ui (2.0.25). Record validated Solo and Duo checkmarks before the immediate draft flush. Undo removes the time. History shows per-card working intervals and shifts matching checkmarks with edited dates. JSON and recovery retain optional millisecond timestamps. Old records stay untimed. CSV and schema 2 are unchanged.
