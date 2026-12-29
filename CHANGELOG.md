@@ -4,6 +4,11 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-29 | 2.0.30 | Desktop template text
+
+- Removed the 700px three-column override from setlog/css/app.css and its Pages copy. The existing single-column template grid now fits the map, labels, menu and set count within the 720px page. Phone styling, calculations and storage are unchanged.
+- Updated both js/store.js and sw.js copies, README.md, docs/{AGENT_GUIDE,CHANGELOG,FEATURES,TESTING}.md and tests/{duo,journal}.test.mjs. Based on 2.0.29 (9708d9b) using a separate release index. Node 24 ran the package command directly because npm was unavailable. All 117 tests passed and 67 runtime files matched. [Desktop and phone checks](docs/TESTING.md#desktop-templates-2030) used synthetic fixtures outside Git. Physical devices and installed updates remain unverified.
+
 ## 2026-12-29 | 2.0.29 | Muscle history first and collapsible lists
 
 - Progress > Muscles > Details shows History below the weekly chart, then Direct exercises and Contributing exercises. Each list starts expanded and toggles independently. Each history row labels the selected muscle using the existing Primary, Secondary or Stabilizer assignment. The full workout link, person, period, pagination and counting behavior remain intact. No storage or calculation changes.

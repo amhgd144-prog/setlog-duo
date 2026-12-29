@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { chartDates } from '../setlog/js/core/progress.js';
 import { templateOverview } from '../setlog/js/core/templates.js';
@@ -19,4 +20,11 @@ test('calendar labels cross years, keep real endpoints and avoid crowded final l
   assert.deepEqual(chartDates(day(0,31), day(2,1)), [day(0,31),day(2,1)]);
   assert.deepEqual(chartDates(day(1), day(1)), [day(1)]);
   assert.deepEqual(chartDates(day(1), day(20)), [day(1),day(20)]);
+});
+
+test('Workout template grids keep a single flexible column at every breakpoint', () => {
+  const css = ['app', 'journal'].map(name =>
+    readFileSync(new URL('../setlog/css/' + name + '.css', import.meta.url), 'utf8')).join('\n');
+  const columns = [...css.matchAll(/\.tpl-grid\s*\{[^}]*?grid-template-columns:\s*([^;}]+)/g)];
+  assert.deepEqual(columns.map(match => match[1].replace(/\s/g, '')), ['minmax(0,1fr)']);
 });

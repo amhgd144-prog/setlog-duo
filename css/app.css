@@ -834,9 +834,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 0.85; 
 .install-steps { margin: 6px 0 0; padding-left: 20px; line-height: 1.6; }
 .kbd-ico { display: inline-block; vertical-align: -3px; width: 16px; height: 16px; }
 
-@media (min-width: 700px) {
-  .tpl-grid { grid-template-columns: repeat(3, 1fr); }
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

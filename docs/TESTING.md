@@ -1,5 +1,9 @@
 # Release checks
 
+## Desktop templates (2.0.30)
+
+Check saved templates and examples on both sides of the old 700px breakpoint. A disposable Edge profile with three synthetic templates and six examples reproduced overflow at 700, 720, 1024, 1280 and 1920px. After removing the three-column override, all nine cards fit without overflow at those widths plus 320, 360, 412 and 699px. At 1280px the text area grew from 8 to 477px. The 360px screenshots matched byte for byte. Opening a template also passed at 1440px. Two initial local launches stalled before loading. The successful runs used a fixed loopback port and a disposable browser with proxy bypass. Physical devices remain unverified.
+
 ## Muscle detail lists (2.0.29)
 
 Run `node --test tests/exercise-time-ui.test.mjs tests/muscles.test.mjs`. The component regression covers section order and initial state, three roles under Direct counting, warm-up exclusion, 17 history entries in one session, Show more, profile switching, workout links and empty history.

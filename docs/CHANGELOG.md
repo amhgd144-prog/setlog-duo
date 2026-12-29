@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.30
+
+Workout template cards keep one row each on wider screens so exercise names fit beside the muscle preview. The phone layout stays the same.
+
 ## 2.0.29
 
 In Progress > Muscles > Details, History now appears before both exercise lists. Each logged exercise shows whether the selected muscle was Primary, Secondary or a Stabilizer. Tap any of the three headings to collapse or expand its list.
