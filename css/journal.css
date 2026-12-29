@@ -61,9 +61,23 @@
 .trend-results { display: flex; gap: 10px; margin-top: 7px; font-variant-numeric: tabular-nums; }
 .trend-results > div { flex: 1; display: grid; gap: 2px; overflow-wrap: anywhere; }
 .trend-results > div + div { text-align: right; color: var(--accent-text); }
-.direct-exercises .mrow { min-height: 44px; overflow-wrap: anywhere; }
+
+/* Progress > Muscles > Details */
+.mus .mus-section { padding-block: 0; }
+.mus .mus-section[open] { padding-bottom: 10px; }
+.mus-section > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none;
+  min-height: 48px; padding-block: 9px; font-size: 16px; font-weight: 700; color: var(--ink);
+}
+.mus-section > summary::-webkit-details-marker { display: none; }
+.mus-section > summary svg { flex: none; color: var(--accent-text); }
+.mus-section:not([open]) > summary svg { transform: rotate(-90deg); }
+.mus-section .mhistory { border-top: 1px solid var(--line); border-radius: 0; padding: 12px 0; }
+.mhistory .row { justify-content: space-between; flex-wrap: wrap; }
+.mus-section .mrow { min-height: 44px; overflow-wrap: anywhere; }
+.mus-section .mrow span:last-child { flex: none; }
 .direct-exercises details { padding: 0; }
-.direct-exercises summary { padding-block: 12px; color: var(--accent-text); }
+.direct-exercises details summary { padding-block: 12px; color: var(--accent-text); }
 
 /* Exercise catalog */
 .journal-exercises .page { padding-top: 0; }

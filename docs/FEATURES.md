@@ -41,10 +41,20 @@ For the 20 additions in 2.0.1, upgrade and restore skip a new built-in when a cu
 | Last time | Compare the two most recent sessions for this exercise and person. Choose either date from the latest five. Choosing the opposite date swaps columns. One session appears alone. Rows follow recorded order, including warm-ups, drops and failure sets. A dash marks a missing set. Notes stay under their own date. Note icon indicates a note last time. Previous columns prefer matching template and compatible category. Expand extra sets and tap one to add an unchecked row. Templates stay unchanged. | workout-controls.js, core/sessions.js |
 | Exercise arrow | Collapse or expand. Finishing every participating lane folds the card and moves it below unfinished exercises after 850 ms. Manual collapse keeps its place. Expand to review, then uncheck or add a set to return the card to its original position among unfinished exercises. Template and saved order stay unchanged. | workout-controls.js, editor.js, core/duo.js |
 | Progress → Exercises | Pick a movement performed by the selected person or either person under Both. Search covers all dates. Select Exercise time to compare intervals, or Longest duration for manually logged seconds. Open a point to inspect its workout. | screens/progress.js |
-| Progress → Muscles | Choose person, period and counting method. Preview a muscle from the map or ranked list and confirm Details for totals, six weekly bars, contributors and sessions. Tap a history row for the workout. | screens/muscles.js |
+| Progress → Muscles | Choose person, period and counting method. Preview a muscle from the map or ranked list and confirm Details for totals, six weekly bars, History, Direct exercises and Contributing exercises. Tap a history row for the workout. | screens/muscles.js |
 | Exercises → Create or Edit | Choose logging category including Weight + Time. Select a role, tap a region or list item and confirm the proposed change. Confirm Remove to clear an existing role. Changes reclassify both profiles’ history. | pickers.js |
 | History | Timed workouts show a Time column. Open one for individual start and end times and interleaving. [Exercise time](EXERCISE_TIME.md) needs at least two checked working sets. Log a past session or edit existing sets, notes and dates. Linked Duo timing can be changed together. | screens/history.js |
 | Profile and Measure | Profile-specific records and measurements, shared app settings, JSON restore and CSV interchange. Discarding an active workout requires confirmation. | screens/profile.js, screens/measure.js, io.js, sheet.js |
+
+## Muscle detail lists (2.0.29)
+
+In **Progress > Muscles > Details**, tap any of the three headings below the weekly chart to collapse or expand that section independently. All three start open when you enter the screen.
+
+1. **History** shows the date, exercise and sets with the selected muscle's current role on each entry. For example, Bench Press (Barbell) shows Primary for Chest, Secondary for Triceps and Stabilizer for Rotator cuff. The count uses distinct workouts. Show more adds older entries. Tap a row to open its workout.
+2. **Direct exercises** lists visible exercises that target the muscle as primary, even with no logged history.
+3. **Contributing exercises** groups the selected person's logged sets by exercise for the period, including all roles.
+
+Role labels use the same exercise assignments as the totals. Switching the counting method changes the statistics while History keeps all roles visible. Collapsing sections does not change any records.
 
 ## History and muscle previews (2.0.28)
 

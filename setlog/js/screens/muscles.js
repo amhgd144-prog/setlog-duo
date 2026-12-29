@@ -1,10 +1,11 @@
+import { Icon } from '../icons.js';
 import { html, useState } from '../lib.js';
 import { groups, roles, muscleTrends, directExercises, heatLevel } from '../core/muscles.js';
 import { Body, useMuscleChoice, palette } from '../anatomy.js';
 import { S, useStore, workoutsFor, profileLabel, visibleProfileId } from '../store.js';
 import { push, Seg, Screen } from '../ui.js';
 import { setText } from '../format.js';
-import { fmt, relDayLower } from '../util.js';
+import { fmt, plural, relDayLower } from '../util.js';
 
 const colors = ['var(--map-primary)', 'var(--map-secondary)', 'var(--map-stabilizer)'];
 const keys = Object.keys(groups);
@@ -134,6 +135,13 @@ export function Muscles() {
     </section>
   </div>`;
 }
+function MuscleSection({ title, children, className = '' }) {
+  return html`<details open class=${('mus-section ' + className).trim()}>
+    <summary>${title}<${Icon} name="chevronDown" size=${18} /></summary>
+    ${children}
+  </details>`;
+}
+
 export function MuscleDetail({ k, pid, days, factor, metric = 'weighted' }) {
   useData();
   const [selected, user] = useState(pid),
@@ -174,19 +182,30 @@ export function MuscleDetail({ k, pid, days, factor, metric = 'weighted' }) {
         </div>
         <small>Seven-day blocks ending today</small>
       </div>
-      <section class="plot direct-exercises">
-        <strong>Direct exercises (${direct.length})</strong>
+      <${MuscleSection} title=${'History · ' + plural(new Set(a.rows.map(x => x.w.id)).size, 'session')}>
+        ${!a.rows.length && html`<small>No sets logged in this period.</small>`}
+        ${a.rows.slice(0, limit).map(({ w, ex, e, sets, r }) => html`<button class="mhistory"
+          onClick=${() => push('workout-detail', { id: w.id })}>
+          <span class="row">
+            <small>${fmt.short(w.startedAt)} · ${fmt.time(w.startedAt)}</small>
+            <span class="tag">${roles[r]}</span>
+          </span>
+          <b>${ex.name}</b>${sets.map(s => setText(s, e.category || ex.category)).join(' · ')}
+        </button>`)}
+        ${a.rows.length > limit && html`<button class="btn btn-block" onClick=${() => more(limit + 20)}>Show more</button>`}
+      <//>
+      <${MuscleSection} className="direct-exercises" title=${'Direct exercises (' + direct.length + ')'}>
         <div><small>${direct.length ? 'Primary muscle in the exercise library' : 'No visible exercises list this muscle as primary.'}</small></div>
         ${direct.slice(0, 4).map(directRow)}
         ${direct.length > 4 && html`<details><summary>More exercises (${direct.length - 4})</summary>
           ${direct.slice(4).map(directRow)}
         </details>`}
-      </section>
-      <strong>Contributing exercises · all roles</strong>
-      ${[...contributions.values()].map(({ ex, n, r }) => html`<button class="mrow" onClick=${() => push('exercise', { id: ex.id, profileId: who })}>${ex.name}<span>${n} ${roles[r]} ›</span></button>`)}
-      <strong>History · ${new Set(a.rows.map((x) => x.w.id)).size} sessions</strong>
-      ${a.rows.slice(0, limit).map(({ w, ex, e, sets }) => html`<button class="mhistory" onClick=${() => push('workout-detail', { id: w.id })}><small>${fmt.short(w.startedAt)} · ${fmt.time(w.startedAt)}</small><b>${ex.name}</b>${sets.map((s) => setText(s, e.category || ex.category)).join(' · ')}</button>`)}
-      ${a.rows.length > limit && html`<button class="btn" onClick=${() => more(limit + 20)}>Show more</button>`}
+      <//>
+      <${MuscleSection} title="Contributing exercises · all roles">
+        ${!contributions.size && html`<small>No contributions in this period.</small>`}
+        ${[...contributions.values()].map(({ ex, n, r }) => html`<button class="mrow"
+          onClick=${() => push('exercise', { id: ex.id, profileId: who })}>${ex.name}<span>${n} ${roles[r]} ›</span></button>`)}
+      <//>
     </div><//
   >`;
 }

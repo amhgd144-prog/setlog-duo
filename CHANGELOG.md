@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-29 | 2.0.29 | Muscle history first and collapsible lists
+
+- Progress > Muscles > Details shows History below the weekly chart, then Direct exercises and Contributing exercises. Each list starts expanded and toggles independently. Each history row labels the selected muscle using the existing Primary, Secondary or Stabilizer assignment. The full workout link, person, period, pagination and counting behavior remain intact. No storage or calculation changes.
+- Updated setlog/js/screens/muscles.js, setlog/css/journal.css, setlog/js/store.js, setlog/sw.js and the Pages copies. Updated tests/{exercise-time-ui,duo}.test.mjs, README.md and docs/{AGENT_GUIDE,FEATURES,TESTING,CHANGELOG,ROADMAP}.md. S/A/B/C rankings remain deferred.
+- Based on the verified local 2.0.28 merge f8740c1. Used a separate index for release/setlog-2.0.29 and preserved ui/refresh. Node 24 ran the package command directly because npm was unavailable. All 116 tests passed and all 67 runtime paths matched. [Mobile checks](docs/TESTING.md#muscle-detail-lists-2029) passed at three widths with disposable data outside Git. Physical Android and installed updates unverified.
+
 ## 2026-12-29 | 2.0.28 | README integration
 
 - Combined the fetched README.md layout (2c0f204) with the version and feature notes from 20aa966. Only README.md and this log differ from the tested release. Kept both commits in the local release history and left ui/refresh unchanged.

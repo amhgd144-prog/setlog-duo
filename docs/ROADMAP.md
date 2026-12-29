@@ -18,6 +18,8 @@ Hover, hold-and-slide identification, zoom and pan shipped in 2.0.4.
 
 ## Discussed, outside the reviewed implementation
 
+- A future S, A, B and C exercise ranking for each selected muscle. The user deferred this section. Ranking criteria and assignments remain open. The current Primary, Secondary and Stabilizer labels describe muscle roles only.
+
 - A second muscle view with individual target ranges or recovery recommendations. The current view measures logged activity. No personalized thresholds were agreed.
 - Automatic muscle suggestions for custom names, copying mappings between exercises and bulk assignment. Search aliases and upgrade deduplication serve different purposes.
 - A separate RIR field, comparisons between consecutive sets within a session adjusted for effort or rest, and a reminder for completely untouched planned exercises.

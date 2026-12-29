@@ -233,3 +233,49 @@ test('History filters linked sessions but graphs use all prior workouts of the o
   assert.ok(root.cls('entry-time').length);
   render(null,root);
 });
+
+test('muscle history precedes both exercise lists and labels each mapped role across profiles and pages', async () => {
+  const { MuscleDetail } = await import(dir+'screens/muscles.js');
+  nav.tab = 'progress';
+  nav.stacks.progress = [];
+  S.settings.duoEnabled = true;
+  const names = ['Press','Fly','Hold'];
+  S.exercises = new Map(names.map((id, r) => [id, { id, name: id, category: 'reps', muscles: { chest: r } }]));
+  const workout = (profileId, count) => ({
+    id: profileId + '-upper', profileId, startedAt: Date.now() - 3600000,
+    exercises: Array.from({ length: count }, (_, i) => ({
+      exerciseId: names[i % 3], id: 'e' + i, sets: [{ type: 'warmup', r: 100 }, { r: 8 + i }],
+    })),
+  });
+  S.workouts = [workout('p1', 17), workout('p2', 1)];
+  emit('workouts','exercises','settings');
+  const root = new Element('div');
+  render(h(MuscleDetail, { k: 'chest', pid: 'p1', days: 7, factor: 0.5, metric: '0' }), root);
+  const sections = root.cls('mus-section');
+  assert.equal(sections.length, 3);
+  for (const section of sections) {
+    assert.equal(section.localName, 'details');
+    assert.ok('open' in section.attrs);
+    assert.equal(section.firstChild.localName, 'summary');
+  }
+  assert.ok(sections[0].cls('mhistory').length);
+  assert.ok(sections[1].cls('direct-exercises').length);
+  assert.match(sections[2].firstChild.text, /Contributing exercises/);
+  const tags = () => root.cls('mhistory').map(row => row.cls('tag')[0].text);
+  assert.match(root.text, /History.*1 session.*Show more.*Direct exercises.*Contributing exercises/);
+  assert.equal(tags().length, 15);
+  assert.deepEqual(tags().slice(0,3), ['Primary','Secondary','Stabilizer']);
+  assert.doesNotMatch(root.text, /100 reps/);
+  await root.find(n => n.localName === 'button' && n.text === 'Show more')[0].fire('click');
+  assert.deepEqual(tags().slice(15), ['Primary','Secondary']);
+  await root.cls('seg')[0].find(n => n.localName === 'button')[1].fire('click');
+  assert.deepEqual(tags(), ['Primary']);
+  await root.cls('mhistory')[0].fire('click');
+  assert.equal(nav.stacks.progress.at(-1).props.id, 'p2-upper');
+  S.workouts = [];
+  emit('workouts');
+  render(h(MuscleDetail, { k: 'chest', pid: 'p1', days: 7, factor: 0.5 }), root);
+  assert.match(root.text, /History.*0 sessions.*Direct exercises.*Press/);
+  assert.deepEqual(tags(), []);
+  render(null, root);
+});

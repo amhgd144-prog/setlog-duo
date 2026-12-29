@@ -1,5 +1,11 @@
 # Release checks
 
+## Muscle detail lists (2.0.29)
+
+Run `node --test tests/exercise-time-ui.test.mjs tests/muscles.test.mjs`. The component regression covers section order and initial state, three roles under Direct counting, warm-up exclusion, 17 history entries in one session, Show more, profile switching, workout links and empty history.
+
+On 2026-12-29 disposable Edge mobile layouts at 320px Strawberry Matcha, 360px Dark and 412px Light passed with synthetic data. Select a muscle via Progress > Muscles > Details. Check the three badges, a long exercise name, collapse each heading and reopen in a different order. Expand More exercises, close Direct exercises alone, then reopen it and check the extra entries remain visible. Switch profiles, follow the logged workout and check a never-logged muscle still offers library exercises. An initial browser launch stalled and was retried. Physical phone and installed update unverified.
+
 ## History and muscle previews (2.0.28)
 
 Run `node --test tests/history-preview.test.mjs tests/exercise-time-ui.test.mjs tests/recovery.test.mjs` and the complete suite. With disposable data, check both profiles and compare the two dated results with the checked sets. Exercise a renamed template, All, calendar and opening a workout. Check the switch across reloads. Review example and saved template maps, start Duo and open a zero-history muscle's direct exercises. Check the existing charts and active recovery offline.

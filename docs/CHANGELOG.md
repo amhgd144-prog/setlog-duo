@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.29
+
+In Progress > Muscles > Details, History now appears before both exercise lists. Each logged exercise shows whether the selected muscle was Primary, Secondary or a Stabilizer. Tap any of the three headings to collapse or expand its list.
+
 ## 2.0.28
 
 Filter History by linked template and compare each exercise's best working sets inside a saved workout. Turn graphs off under Settings > Appearance. Template cards show planned muscle engagement. Muscle details list direct exercises even before your first session.
