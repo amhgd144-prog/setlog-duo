@@ -1,5 +1,16 @@
 # Release checks
 
+## Exercise time (2.0.26)
+
+Run `node --test tests/exercise-time*.test.mjs tests/recovery.test.mjs` for focused checks and the full suite before committing. Use disposable storage for these browser checks.
+
+1. Upgrade with a Duo draft, take the app offline, check a warm-up and two working sets for one person and two working sets for the other. Undo, recheck, reload mid-workout and finish. Verify separate intervals, even if the other person checks a set during the interval. Check the [worked example](EXERCISE_TIME.md) and a repeated Solo session.
+2. In History compare cards and details, edit a linked start with sync enabled and restore a JSON backup. Verify both profiles retain the same relative offsets. Include old sessions without checkmarks.
+3. In both layouts compare the existing weight graph and Exercise time. Switch profiles, hide and restore the partner, search and check session counts. Change Warm-ups, select points, open a session and change ranges. A narrower range must drop previous matches outside the range while leaving performed movements available.
+4. For physical device verification, update the installed app with an active draft, revisit offline, lock the phone between checks, and test real taps and longer labels.
+
+On 2026-12-29 a temporary Edge 159 harness used synthetic checks at controlled times and local app storage. It updated the worker from 2.0.25 with an unfinished Duo draft, then served no network assets. Offline reloads recovered Duo and p2 Solo. At 360px dark and 412px light, Classic and new UI passed graph navigation, ranges, warm-ups, search and partner visibility. The graph fixture had two records per person. The linked edit and JSON restore kept 6:30 and 8:00. For p1, 6:30 vs 8:30 showed 2:00 shorter and a 7:30 median. History showed two p1 cards and later three p2 cards including a 4:10 Solo repeat and an untimed legacy record. No physical Android or installed PWA test.
+
 ## Workout layout and new UI switch (2.0.25)
 
 1. Check a fresh install and both legacy classicUI values. Each should start in Classic with Use new UI off. Enable it and check the Workout tab and a saved template. With the partner visible choose Duo. Push has five movements and 15 sets. Verify the preview, ellipsis, create and folder controls. Hide the partner and check that only Solo remains.

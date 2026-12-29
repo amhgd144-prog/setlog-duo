@@ -1,6 +1,7 @@
 // The workout/template editor: exercise blocks, stacked Duo lanes, set rows,
 // set types, supersets and drag-and-drop reordering.
 import {Previous, useFold, scrub} from './workout-controls.js';
+import { markCompletion } from './core/exercise-time.js';
 import { tr } from './i18n.js';
 import { html, useState, useRef, useEffect } from './lib.js';
 import { Icon } from './icons.js';
@@ -200,7 +201,7 @@ function replaceSharedExercise(entry, ex, id, onChange) {
   delete entry.category;
   entry.exerciseId = id;
   const resetSets = (sets) => {
-    if (!sameKind) for (const s of sets) { s.w = ''; s.r = ''; s.d = ''; s.t = ''; s.done = false; delete s.orig; }
+    if (!sameKind) for (const s of sets) { s.w = ''; s.r = ''; s.d = ''; s.t = ''; markCompletion(s, false); delete s.orig; }
     for (const s of sets) delete s.tpl;
   };
   if (entry.byProfile) {
@@ -343,7 +344,7 @@ function DuoLane({ pid, entry, ex, draft, onChange, before, excludeWorkoutId }) 
   };
   const toggleDone = (set, i) => {
     if (set.done) {
-      set.done = false;
+      markCompletion(set, false);
       onChange();
       if (draft === S.active) flushActive();
       return;
@@ -361,7 +362,7 @@ function DuoLane({ pid, entry, ex, draft, onChange, before, excludeWorkoutId }) 
       onChange();
       return;
     }
-    set.done = true;
+    markCompletion(set, true);
     onChange();
     if (draft === S.active) flushActive();
     // inside a superset, start this person's timer after their last non-skipped exercise of the round
@@ -565,7 +566,7 @@ function ExerciseBlock({
 
   const toggleDone = (set, i) => {
     if (set.done) {
-      set.done = false;
+      markCompletion(set, false);
       onChange();
       if (draft === S.active) flushActive();
       return;
@@ -583,7 +584,7 @@ function ExerciseBlock({
       onChange();
       return;
     }
-    set.done = true;
+    markCompletion(set, true);
     onChange();
     if (draft === S.active) flushActive();
     if (entry.supersetId) {

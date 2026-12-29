@@ -84,7 +84,7 @@ for (const mode of ['solo', 'duo']) {
     m.addEntries(a, ['bench']);
     const entry = a.exercises[0];
     const lanes = mode === 'duo' ? Object.values(entry.byProfile) : [entry];
-    lanes.forEach((l, i) => Object.assign(l.sets[0], { done: true, w: String(50 + i), r: '8' }));
+    lanes.forEach((l, i) => Object.assign(l.sets[0], { done: true, completedAt: a.startedAt + i, w: String(50 + i), r: '8' }));
     m.touchActive();
     await m.flushActive();
     assert.equal(records.kv.get('activePrevious').id, a.id);
@@ -100,6 +100,8 @@ for (const mode of ['solo', 'duo']) {
     fail = false;
     const [saved, duplicate] = await Promise.all([m.finishActive(), m.finishActive()]);
     assert.equal(saved.mode, mode);
+    const workouts = mode === 'duo' ? saved.results.map(r => r.workout) : [saved.workout];
+    workouts.forEach((w, i) => assert.equal(records.workouts.get(w.id).exercises[0].sets[0].completedAt, a.startedAt + i));
     assert.equal(duplicate, null);
     assert.equal(records.workouts.size, n + lanes.length);
     assert.equal(m.S.workouts.length, records.workouts.size);

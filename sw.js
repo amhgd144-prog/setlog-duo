@@ -1,7 +1,7 @@
 // Offline support. Everything the app needs is cached on install, so it opens
 // instantly and works in a basement gym with no signal.
 // When you change any file, bump VERSION so phones pick up the update.
-const VERSION = 'setlog-v2.0.25';
+const VERSION = 'setlog-v2.0.26';
 const ASSETS = [
   './',
   './index.html',
@@ -24,6 +24,8 @@ const ASSETS = [
 
   './js/screens/progress.js',
   './js/core/progress.js',
+  './js/core/exercise-time.js',
+  './js/screens/timing-ui.js',
   './js/calc.js',
   './js/charts.js',
   './js/db.js',

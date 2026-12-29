@@ -4,6 +4,14 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-29 | 2.0.26 | Exercise time and performed exercises
+
+- Adapted the 2.0.0 reference to `ui/refresh` at `29cf011` in C:/workspace/setlog-ui (2.0.25). Record validated Solo and Duo checkmarks before the immediate draft flush. Undo removes the time. History shows per-card working intervals and shifts matching checkmarks with edited dates. JSON and recovery retain optional millisecond timestamps. Old records stay untimed. CSV and schema 2 are unchanged.
+- Both Progress layouts offer Exercise time. Show previous and median comparisons for the same profile, eligible set count, card count and interleaving status in range. Limit the picker to performed movements in visible, selected histories across all dates. See [examples and maintenance](docs/EXERCISE_TIME.md).
+- Mirrored js/editor.js, js/core/{drafts,exercise-time}.js, js/screens/{history,progress,timing-ui}.js, css/app.css, js/store.js and sw.js under setlog/ and the Pages root. Updated README.md, docs/{AGENT_GUIDE,CALCULATIONS,CHANGELOG,DATA_MODEL,EXERCISE_TIME,FEATURES,TESTING}.md, scripts/context.mjs and tests/{agent-guide,duo,exercise-time,exercise-time-ui,recovery}.test.mjs.
+- npm unavailable. Node 24 ran all 105 tests successfully, including 500 synthetic sessions. All 67 runtime files matched. Disposable Edge 159 at 360px and 412px passed both layouts, profile filtering, linked edit, JSON restore, service worker upgrade and offline recovery. See [test scope](docs/TESTING.md#exercise-time-2026). Harness and screenshots stayed outside Git. Physical Android and installed PWA behavior remain unverified.
+- Local handoff for this release uses a Git bundle based on 29cf011. The linked worktree could not lock the index in C:/workspace/setlog209release/.git/worktrees/setlog-ui. Check HEAD before importing the bundle. Packaging used temporary Git metadata and the active source tree. No push.
+
 ## 2026-12-28 | 2.0.25 | Classic by default
 
 - Profile > Settings > Appearance > Use new UI opts into the redesign. store.js accepts only newUI=true and drops the old classicUI flag because 2.0.24 could persist its default. Both previous settings now open Classic. Full JSON keeps the new preference. No changes to workout data or timer logic.

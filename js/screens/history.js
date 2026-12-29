@@ -1,4 +1,6 @@
 // History tab: per-profile workout list, calendar, workout detail and editing.
+import { exerciseTimes, editedTimes } from '../core/exercise-time.js';
+import { EntryTime } from './timing-ui.js';
 import { tr } from '../i18n.js';
 import { html, useState, useRef } from '../lib.js';
 import { Icon } from '../icons.js';
@@ -15,14 +17,21 @@ import {
   ProfileSwitcher, ProfileBadge,
 } from '../ui.js';
 import {
-  uid, fmt, fmtDur, startOfMonth, addMonths, startOfDay, startOfWeek, addDays, DAY, toLocalInput, plural, fmtNum,
+  uid, fmt, fmtDur, fmtClock, startOfMonth, addMonths, startOfDay, startOfWeek, addDays, DAY, toLocalInput, plural, fmtNum,
 } from '../util.js';
 import { volume, setText, setLabels, w as fmtW, wUnit } from '../format.js';
 import { shareText } from '../io.js';
 
+// Keep the compact two-column layout for workouts logged before timing.
+function historyIntervals(w) {
+  const hasChecks = w.exercises.some(e => e.sets.some(s => Number.isSafeInteger(s.completedAt)));
+  return hasChecks ? exerciseTimes(w) : null;
+}
+
 export function WorkoutCard({ w, onClick }) {
   const pid = profileOfRecord(w);
   const prs = stats(pid).prsByWorkout.get(w.id)?.length || 0;
+  const intervals = historyIntervals(w);
   const vol = withProfileCalc(pid, () => workoutVolume(w, S.exercises));
   const lines = w.exercises.slice(0, 6);
   return html`<button class="wcard" onClick=${onClick}>
@@ -36,12 +45,16 @@ export function WorkoutCard({ w, onClick }) {
       ${vol > 0 && html`<span><${Icon} name="weight" />${volume(vol)}</span>`}
       ${prs > 0 && html`<span class="gold"><${Icon} name="trophy" />${prs} ${prs > 1 ? tr('PRs') : tr('PR')}</span>`}
     </div>
-    <div class="ex-lines">
-      <div class="h">${tr('Exercise')}</div><div class="h" style="text-align:right">${tr('Best set')}</div>
+    <div class=${intervals ? "ex-lines with-times" : "ex-lines"}>
+      <div class="h">${tr('Exercise')}</div>
+      ${intervals && html`<div class="h" style="text-align:right">Time</div>`}
+      <div class="h" style="text-align:right">${tr('Best set')}</div>
       ${lines.map((e) => {
         const ex = S.exercises.get(e.exerciseId);
         const b = bestSet(e.sets, e.category || ex?.category, S.settings.formula);
         return html`<div class="ellipsis" key=${e.id + 'n'}>${e.sets.length} × ${ex?.name || tr('Unknown exercise')}</div>
+          ${intervals && html`<div class="exercise-clock" key=${e.id + 'clock'}>
+            ${intervals.has(e) ? fmtClock(intervals.get(e).seconds) : '—'}</div>`}
           <div class="v" key=${e.id + 'v'}>${b ? setText(b, e.category || ex?.category) : ''}</div>`;
       })}
     </div>
@@ -171,6 +184,7 @@ export function WorkoutDetailScreen({ id }) {
   if (!w) return html`<${Screen} nav=${{ back: '' }}><${Empty} title=${tr('Workout not found')} text=${tr('It may have been deleted.')} /><//>`;
   const pid = profileOfRecord(w);
   const paired = pairedDuoWorkout(w);
+  const intervals = historyIntervals(w);
   const st = stats(pid);
   const prSets = st.prSets;
   const vol = withProfileCalc(pid, () => workoutVolume(w, S.exercises));
@@ -226,6 +240,7 @@ export function WorkoutDetailScreen({ id }) {
       const labels = setLabels(e.sets);
       return html`<div class="detail-ex" key=${e.id}>
         <h4><button onClick=${() => push('exercise', { id: e.exerciseId })}>${ex?.name || tr('Unknown exercise')}</button></h4>
+        ${intervals && html`<${EntryTime} block=${intervals.get(e)} />`}
         ${e.notes && html`<div class="small muted" style="margin:-2px 0 6px">${e.notes}</div>`}
         ${e.sets.map((s, i) => {
           const flags = prSets.get(s.id);
@@ -295,14 +310,17 @@ export function WorkoutEditScreen({ id, navKey, forProfile }) {
       toast('Enter a valid start and a later end time'); return;
     }
     if (original?.exercises.some(e => !S.exercises.has(e.exerciseId))) { toast('Missing exercise. Restore it before editing.'); return; }
-    const exercises = draftEntries(draft, S.settings, S.exercises, {});
+    const exercises = editedTimes(original, draftEntries(draft, S.settings, S.exercises), draft.startedAt);
     if (!exercises.length) { toast(tr('Keep at least one complete set')); return; }
     const savedIds = new Set(exercises.flatMap(e => e.sets.map(s => s.id)));
     const prior = new Set(original?.exercises.flatMap(e => e.sets.map(s => s.id)));
     if (draft.exercises.some(e => e.sets.some(s => !savedIds.has(s.id) && (prior.has(s.id) || [s.w,s.r,s.d,s.t,s.rpe].some(Boolean))))) {
       toast('Complete or remove unfinished sets before saving'); return;
     }
-    if (paired && draft.sync) saveWorkout({...paired, startedAt:draft.startedAt, endedAt:draft.endedAt});
+    if (paired && draft.sync) saveWorkout({
+      ...paired, startedAt: draft.startedAt, endedAt: draft.endedAt,
+      exercises: editedTimes(paired, paired.exercises, draft.startedAt),
+    });
     saveWorkout({
       ...original,
       id: draft.id,

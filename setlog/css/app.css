@@ -1001,6 +1001,18 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 0.85; 
 .progress-point button:disabled,.dialog button:disabled {opacity:.35}
 .point-detail {font-size:14px;flex:1}
 .progress-stats {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
+/* First to last completed set. Keep durations visible on narrow phones. */
+.wcard .ex-lines.with-times { grid-template-columns:minmax(0,1fr) auto minmax(0,30%); gap:6px 9px; align-items:baseline }
+.wcard .with-times .v { overflow-wrap:anywhere }
+.wcard .exercise-clock { text-align:right; font-variant-numeric:tabular-nums; font-weight:600 }
+.entry-time, .progress-options .performed { display:flex; align-items:baseline; gap:8px }
+.entry-time { margin:0 0 8px; font-size:13px; color:var(--ink-2); overflow-wrap:anywhere }
+.entry-time strong { font-variant-numeric:tabular-nums; color:var(--ink) }
+.progress-options .performed { justify-content:space-between; overflow-wrap:anywhere }
+.progress-options .performed small { flex-shrink:0; color:var(--ink-2) }
+.progress-view .time-note { margin:0; line-height:1.45; font-size:13px; color:var(--ink-2) }
+.time-stats .progress-stats { margin-bottom:8px }
+
 .past-log {margin:6px 0 14px}
 .log-dates {background:var(--surface);padding:12px;border-radius:14px}
 .log-dates label {color:var(--ink-2);font-size:13px;font-weight:600}

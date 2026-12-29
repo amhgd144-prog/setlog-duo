@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.26
+
+History shows the elapsed time between the first and last working set you check off. In Progress, choose Exercise time to compare matching sessions for each person. The picker lists only exercises you have logged. Older workouts stay available without invented times.
+
 ## 2.0.25
 
 Classic is the default again, including after upgrading from 2.0.24. Enable **Profile > Settings > Appearance > Use new UI** to use the redesign. Setlog remembers this choice.

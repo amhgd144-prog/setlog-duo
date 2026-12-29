@@ -1,0 +1,138 @@
+// Minimal DOM surface for a component test using the actual vendored Preact runtime.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+class Element {
+  constructor(name,data) {this.localName=name;this.nodeType=name?1:3;this.data=data;this.childNodes=[];this.attrs={};this.style={setProperty(){}};this.events={};this.value='';}
+  get text(){return this.nodeType===3?this.data:this.childNodes.map(x=>x.text).join(' ')}
+  get firstChild(){return this.childNodes[0]}
+  get nextSibling(){let a=this.parentNode?.childNodes;return a?a[a.indexOf(this)+1]:null}
+  setAttribute(k,v){this.attrs[k]=v}
+  removeAttribute(k){delete this.attrs[k]}
+  insertBefore(n,b){if(n.parentNode)n.parentNode.removeChild(n);n.parentNode=this;this.childNodes.splice(b?this.childNodes.indexOf(b):this.childNodes.length,0,n)}
+  appendChild(n){this.insertBefore(n,null)}
+  removeChild(n){this.childNodes.splice(this.childNodes.indexOf(n),1);n.parentNode=null}
+  addEventListener(k,fn){this.events[k.toLowerCase()]=fn}
+  removeEventListener(k){delete this.events[k.toLowerCase()]}
+  async fire(type) {
+    // Preact derives the native event's casing from the element's properties.
+    const key = Object.keys(this.l || {}).find(k => k.toLowerCase() === type+'false');
+    this.events[type].call(this, { target:this, type:key ? key.slice(0,-5) : type });
+    await new Promise(resolve => setImmediate(resolve));
+  }
+  find(fn){return [...(fn(this)?[this]:[]),...this.childNodes.flatMap(n=>n.find(fn))]}
+  cls(name){return this.find(n=>n.attrs.class?.split(' ').includes(name))}
+}
+globalThis.document={documentElement:{},createElementNS:(_,name)=>new Element(name),createElement:n=>new Element(n),createTextNode:t=>new Element(null,String(t))};
+globalThis.window={addEventListener(){},removeEventListener(){}};
+const dir='../setlog/js/';
+const {S,emit}=await import(dir+'store.js');
+const {nav}=await import(dir+'ui.js');
+const {ProgressTab}=await import(dir+'screens/progress.js');
+const {WorkoutCard,WorkoutDetailScreen}=await import(dir+'screens/history.js');
+const {h,render}=await import(dir+'lib.js');
+
+function make(i, profileId, name, elapsed) {
+  const startedAt = Date.now() - 10000000 + i*100000;
+  const exercises = [name,'Press'].map((ex,j) => ({
+    exerciseId:ex, id:ex,
+    sets:(j ? [900] : [10,70,190,70+elapsed]).map((t,k)=>({
+      id:i+'s'+j+k, type:j===0 && k===0 ? 'warmup' : 'normal',
+      r:8, completedAt:startedAt+t*1000,
+    })),
+  }));
+  return { id:'w'+i, profileId, name:'Workout', startedAt, endedAt:startedAt+3600000, exercises };
+}
+
+function renderProgress(newUI, duoEnabled, workouts) {
+  nav.tab = 'progress';
+  nav.stacks.progress = [];
+  Object.assign(S.settings, {newUI, duoEnabled});
+  S.exercises = new Map(['Bench','Squat','Press','Unused'].map(id=>[id,{id,category:'reps',name:id}]));
+  S.workouts = workouts;
+  emit('workouts','exercises','settings');
+  const root = new Element('div');
+  render(h(ProgressTab,{}),root);
+  return root;
+}
+
+for (const newUI of [false,true]) {
+  test((newUI ? 'New UI' : 'Classic')+' compares exercise times and opens matching History', async () => {
+    const root = renderProgress(newUI,true,[
+      make(3,'p1','Bench',210), make(2,'p2','Squat',155), make(1,'p1','Bench',295),
+    ]);
+    const select = root.find(n=>n.localName==='select')[0];
+    select.value = 'elapsed';
+    await select.fire('change');
+    assert.match(root.text,/1:25 shorter/);
+    const picker = () => root.cls('pick-ex')[0].fire('click');
+    await picker();
+    assert.equal(root.cls('performed').length,3);
+    assert.doesNotMatch(root.text,/Unused/);
+    await picker();
+    const first = root.cls('seg')[1].find(n=>n.localName==='button')[0];
+    await first.fire('click');
+    await picker();
+    assert.equal(root.cls('performed').length,2);
+    assert.doesNotMatch(root.text,/Squat/);
+    await picker();
+
+    const arrow = label => root.find(n=>n.attrs['aria-label']===label+' point')[0].fire('click');
+    await arrow('Previous');
+    assert.match(root.cls('point-detail')[0].text,/4:55/);
+    await arrow('Next');
+    const cb = root.find(n=>n.localName==='input')[0];
+    cb.checked = true;
+    await cb.fire('change');
+    assert.match(root.cls('point-detail')[0].text,/4:30/);
+    await root.cls('point-detail')[0].fire('click');
+    assert.equal(nav.stacks.progress[0].props.id,'w3');
+    render(h(WorkoutDetailScreen,{id:'w3'}),root);
+    assert.match(root.cls('entry-time')[0].text,/3:30/);
+    render(h(WorkoutCard,{w:S.workouts[0]}),root);
+    assert.equal(root.cls('exercise-clock')[0].text.trim(),'3:30');
+    assert.equal(root.cls('exercise-clock')[1].text.trim(),'—');
+    render(null,root);
+  });
+}
+
+test('no visible workouts hides the picker but keeps the profile switch available in Duo', async () => {
+  const workouts = [make(1,'p2','Squat',155)];
+  const hidden = renderProgress(false,false,workouts);
+  assert.equal(hidden.cls('pick-ex').length,0);
+  assert.doesNotMatch(hidden.text,/Squat/);
+  render(null,hidden);
+  const root = renderProgress(false,true,workouts);
+  const profiles = () => root.cls('seg')[1].find(n=>n.localName==='button');
+  await profiles()[0].fire('click');
+  assert.equal(root.cls('pick-ex').length,0);
+  await profiles()[1].fire('click');
+  await root.cls('pick-ex')[0].fire('click');
+  assert.match(root.text,/Squat/);
+  render(null,root);
+});
+
+const {WorkoutEditor}=await import(dir+'editor.js');
+const {newEntryDraft}=await import(dir+'core/drafts.js');
+const {emptyDuoLane}=await import(dir+'core/duo.js');
+S.settings.defaultRest=0;
+for (const mode of ['solo','duo']) test(mode+' editor timestamps each check and clears it on undo',async () => {
+  const root=new Element('div'); S.exercises.set('Bench',{id:'Bench',name:'Bench',category:'reps'});
+  const e=newEntryDraft('Bench',2); e.restSec=0;
+  for(const s of e.sets) s.r='8';
+  const a=e.sets;
+  if(mode==='duo'){e.byProfile={p1:emptyDuoLane(a),p2:emptyDuoLane(structuredClone(a))};delete e.sets}
+  const draft={mode,kind:'workout',profileId:'p1',exercises:[e],startedAt:Date.now()-30000};
+  const show=()=>render(h(WorkoutEditor,{draft,mode:'active',onChange:show}),root);
+  show();
+  const click=async i=>root.cls('check')[i].fire('click');
+  await click(0);assert.ok(a[0].completedAt);
+  await click(0);assert.equal(a[0].completedAt,undefined);
+  await click(0);
+  if(mode==='duo') {
+    assert.equal(e.byProfile.p2.sets[0].completedAt,undefined);
+    await click(2);assert.ok(e.byProfile.p2.sets[0].completedAt);
+  }
+  await click(1);
+  assert.ok(a[1].completedAt>=a[0].completedAt);
+  render(null,root);
+});

@@ -31,6 +31,9 @@ test('each source handoff contains the guide, decisions and current history once
       assert.ok(paths.includes(name) && output.includes(read(name)), scope + ' missing ' + name);
     }
     if (scope !== 'muscles') assert.ok(paths.includes('setlog/js/core/recovery.js'));
-    if (scope === 'workout') assert.ok(paths.includes('setlog/js/core/sessions.js'));
+    if (scope === 'workout') {
+      assert.ok(paths.includes('setlog/js/core/sessions.js'));
+      assert.ok(paths.includes('setlog/js/core/exercise-time.js'));
+    }
   }
 });

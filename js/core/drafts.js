@@ -84,6 +84,7 @@ const kept = (sd, k) => (sd.orig && sd.orig[k] && sd.orig[k][0] === sd[k] ? sd.o
 
 export function draftToSet(sd, st) {
   const out = { id: sd.id || uid(), type: sd.type || 'normal' };
+  if (sd.done && Number.isSafeInteger(sd.completedAt)) out.completedAt = sd.completedAt;
   const w = parseNum(sd.w), r = parseNum(sd.r), d = parseNum(sd.d), t = digitsToSec(sd.t), rpe = parseNum(sd.rpe);
   if (w !== null) out.w = kept(sd, 'w') ?? toKg(w, st.unit);
   if (r !== null) out.r = Math.max(0, Math.round(r));
