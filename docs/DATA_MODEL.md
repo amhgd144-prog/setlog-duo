@@ -1,5 +1,7 @@
 # Persistence and migration
 
+Seed version 4 (2.0.31) adds 100 exercises to version 3. Use missingSeeds on load and on restore. A same-name, same-category custom exercise keeps its ID and suppresses the new seed unless a backup references the built-in. Never transfer grades by name. Rankings use bundled data keyed by original exercise ID and muscle key. No grade data enters IndexedDB or backups. The schema and existing exercise IDs are unchanged.
+
 Schema 2 in 2.0.2 accepts three more role keys (`lowerTraps`, `serratus`, `ql`). Older builds reject backups that explicitly use these keys. Original seed names determine IDs even after a label change. A hidden exercise remains available to historical entries.
 
 IndexedDB holds exercise definitions, templates, workouts, measurements and key-value settings. The active workout also has a localStorage recovery copy. Do not change storage names during an upgrade.

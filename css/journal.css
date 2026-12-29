@@ -257,3 +257,57 @@
   .journal-progress .point-detail strong { font-size: 29px; }
   .journal-progress .progress-stats strong { font-size: 17px; }
 }
+
+/* Exercise rankings. The four fixed badge palettes are separate from heat and profile colors. */
+[data-tier="S"] { --tier: #ffbe36; --tier-ink: #382000; }
+[data-tier="A"] { --tier: #bfa6ff; --tier-ink: #281149; }
+[data-tier="B"] { --tier: #99ccf6; --tier-ink: #0d304b; }
+[data-tier="C"] { --tier: #c5cdd6; --tier-ink: #303d49; }
+.rank-link, .rank-row summary, .rank-group h2 {
+  display: flex; align-items: center; gap: 12px; text-align: left; color: var(--ink);
+}
+.rank-link {
+  background: var(--surface); padding: 12px 14px; border-radius: 14px;
+  font-size: 16px; font-weight: 680; border: 1px solid var(--line);
+}
+.rank-link small, .rank-row small {
+  display: block; margin-top: 3px; font-size: 13px; font-weight: 450; color: var(--ink-2);
+}
+.rank-link > svg, .rank-row summary svg { flex: none; margin-left: auto; color: var(--ink-2); }
+.rank-letter, .rank-jumps button {
+  display: grid; place-items: center; border-radius: 11px; color: var(--tier-ink);
+  background: var(--tier); font-weight: 800; font-size: 18px;
+}
+.rank-letter { flex: none; width: 36px; height: 36px; }
+.rank-page h1 { margin: 10px 0 4px; font-size: 26px; letter-spacing: -0.6px; line-height: 1.15; }
+.rank-page { overflow-wrap: anywhere; line-height: 1.4; color: var(--ink); }
+.rank-caption, .rank-count { color: var(--ink-2); font-size: 14px; font-weight: 500; }
+.rank-jumps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin-top: 16px; }
+.rank-jumps button { min-height: 46px; grid-auto-flow: column; justify-content: center; gap: 8px; }
+.rank-jumps span { font-size: 13px; font-weight: 600; }
+.rank-jumps button:disabled { opacity: 1; background: var(--surface-2); color: var(--ink-2); }
+.rank-jumps button:active:not(:disabled) { transform: scale(.96); }
+.rank-help summary { padding: 12px 0; color: var(--accent-text); font-size: 14px; font-weight: 600; cursor: pointer; }
+.rank-group {
+  margin-bottom: 16px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.rank-group[data-tier="S"] { border-color: color-mix(in srgb, var(--tier) 65%, var(--surface)); }
+.rank-group h2 {
+  border-radius: 15px 15px 0 0; padding: 10px 14px; font-size: 17px; margin: 0;
+  background: color-mix(in srgb,var(--tier) 11%,var(--surface)); scroll-margin-top: 8px;
+}
+.rank-group[data-tier="S"] h2 { background: color-mix(in srgb,var(--tier) 17%,var(--surface)); }
+.rank-count { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--ink); }
+.rank-row { margin: 0 14px; }
+.rank-row + .rank-row { border-top: 1px solid var(--line); }
+.rank-row summary { list-style: none; padding: 12px 0; font-size: 15px; cursor: pointer; }
+.rank-row summary::-webkit-details-marker { display: none; }
+.rank-row summary b { font-weight: 640; }
+.rank-row[open] summary svg { transform: rotate(180deg); }
+.rank-reason p, .rank-help p, .rank-page > p { margin: 0 0 10px; line-height: 1.5; font-size: 14px; color: var(--ink-2); }
+.rank-page > p { margin-top: 20px; }
+.rank-reason button {
+  display: flex; align-items: center; gap: 5px; min-height: 44px;
+  font-size: 15px; font-weight: 650; color: var(--accent-text); margin-bottom: 6px;
+}

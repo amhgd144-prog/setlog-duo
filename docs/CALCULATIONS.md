@@ -1,5 +1,11 @@
 # How totals work
 
+## Exercise selection and counting (2.0.31)
+
+Rankings are offline recommendations for hypertrophy, independent of set credit. For example a hack squat rates S for quadriceps and C for hamstrings. It still gives one direct quadriceps set and no hamstring sets. Missing grades, hiding, or opening a ranking never recalculate history. The existing 210 assignments by exercise ID are unchanged.
+
+New defaults follow the intended technique. A full Weighted Push-Up Plus gives direct chest and serratus, secondary front delts and triceps, and stabilizing abs and cuff. A Scapular Push-Up with straight elbows gives direct serratus without chest or triceps mover credit. A supported wrist extension gives direct wrist extensors and stabilizing grip. The pad-supported Machine Shrug gives no grip credit. Hip hikes target the lifting side of the pelvis, with secondary stance hip abductors. Weighted Side Plank assumes a loaded hold. Copenhagen Adduction assumes dynamic reps. Count each working row once regardless of time or load. A blank role slot avoids inventing a secondary mover for an isolation exercise.
+
 In core/targets.js the three positions are primary, secondary and stabilizer. An empty middle string skips indirect credit. For example, three straight-elbow Kelso shrug sets give three direct mid-back sets and three stabilizing grip sets with no indirect biceps sets. A full chest-supported row also credits elbow flexors. A timed neutral back-extension hold counts once for spinal erectors per working row.
 
 The incline Y-raise credits lower traps directly and the Kelso shrug credits them indirectly. Incline Push-Up Plus assumes a full push-up with protraction at the top and directly credits chest and serratus anterior. Suitcase carries credit quadratus lumborum for resisting lateral bending. These are technique-dependent estimates. See [prone elevation research](https://pubmed.ncbi.nlm.nih.gov/37159974/) and the [push-up plus review](https://pubmed.ncbi.nlm.nih.gov/31584855/).

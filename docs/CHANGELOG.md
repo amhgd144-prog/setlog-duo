@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.31
+
+Find Exercise rankings above History in a muscle's details. Compare S through C for muscle growth, see the evidence confidence and open each exercise. Adds 100 exercises with muscle assignments. Works offline.
+
 ## 2.0.30
 
 Workout template cards keep one row each on wider screens so exercise names fit beside the muscle preview. The phone layout stays the same.

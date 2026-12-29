@@ -23,7 +23,9 @@ const ROOTS = {
   progress: ProgressTab, profile: ProfileTab, history: HistoryTab, workout: WorkoutTab, exercises: ExercisesTab, measure: MeasureTab,
 };
 import { MuscleDetail } from './screens/muscles.js';
+import { ExerciseRankings } from './screens/rankings.js';
 const SCREENS = {
+  rankings: ExerciseRankings,
   muscle: MuscleDetail,
   settings: SettingsScreen,
   'workout-detail': WorkoutDetailScreen,

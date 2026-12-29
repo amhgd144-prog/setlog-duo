@@ -182,6 +182,11 @@ export function MuscleDetail({ k, pid, days, factor, metric = 'weighted' }) {
         </div>
         <small>Seven-day blocks ending today</small>
       </div>
+      <button class="rank-link" onClick=${() => push('rankings', { k, pid: who })}>
+        <span class="rank-letter" data-tier="S"><${Icon} name="trophy" size=${19} /></span>
+        <span>Exercise rankings<small>Muscle growth · S to C</small></span>
+        <${Icon} name="chevronRight" size=${19} />
+      </button>
       <${MuscleSection} title=${'History · ' + plural(new Set(a.rows.map(x => x.w.id)).size, 'session')}>
         ${!a.rows.length && html`<small>No sets logged in this period.</small>`}
         ${a.rows.slice(0, limit).map(({ w, ex, e, sets, r }) => html`<button class="mhistory"

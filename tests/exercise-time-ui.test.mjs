@@ -279,3 +279,34 @@ test('muscle history precedes both exercise lists and labels each mapped role ac
   assert.deepEqual(tags(), []);
   render(null, root);
 });
+
+test('rankings open above History, keep the selected person and handle missing tiers', async () => {
+  const { MuscleDetail } = await import(dir+'screens/muscles.js');
+  const { ExerciseRankings } = await import(dir+'screens/rankings.js');
+  const { SEED_EXERCISES } = await import(dir+'core/seed.js');
+  nav.tab = 'progress';
+  nav.stacks.progress = [];
+  S.settings.duoEnabled = true;
+  S.workouts = [];
+  S.exercises = new Map(SEED_EXERCISES.map(e => [e.id, e]));
+  const root = new Element('div');
+  render(h(MuscleDetail, { k: 'shin', pid: 'p1', days: 7, factor: 0.5 }), root);
+  assert.match(root.text, /Exercise rankings.*History.*Direct exercises/);
+  await root.cls('seg')[0].find(n => n.localName === 'button')[1].fire('click');
+  await root.cls('rank-link')[0].fire('click');
+  const screen = nav.stacks.progress.at(-1);
+  assert.equal(screen.screen, 'rankings');
+  assert.deepEqual(screen.props, { k: 'shin', pid: 'p2' });
+  render(h(ExerciseRankings, screen.props), root);
+  assert.deepEqual(root.cls('rank-group').map(n => n.attrs['data-tier']), ['S', 'A', 'B']);
+  assert.equal(root.cls('rank-row').length, 6);
+  assert.match(root.text, /Tibialis anterior.*Low\s+confidence/);
+  assert.doesNotMatch(root.text, /Heel Walk|Running/);
+  await root.cls('rank-reason')[0].find(n => n.localName === 'button')[0].fire('click');
+  assert.equal(nav.stacks.progress.at(-1).screen, 'exercise');
+  assert.equal(nav.stacks.progress.at(-1).props.profileId, 'p2');
+  S.exercises = new Map();
+  render(h(ExerciseRankings, screen.props), root);
+  assert.match(root.text, /No rated exercises/);
+  render(null, root);
+});

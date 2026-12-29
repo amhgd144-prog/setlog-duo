@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 const scopes = {
   ui: [],
-  muscles: ['core/muscles', 'core/targets', 'anatomy', 'anatomy-paths', 'map-controls', 'screens/muscles', 'pickers', 'core/catalog'],
+  muscles: ['core/muscles', 'core/targets', 'core/seed', 'core/rankings', 'core/ratings', 'screens/rankings', 'anatomy', 'anatomy-paths', 'map-controls', 'screens/muscles', 'pickers', 'core/catalog'],
   workout: ['workout-controls', 'editor', 'sheet', 'pickers', 'core/catalog', 'core/drafts', 'core/duo', 'core/sessions', 'core/recovery', 'core/exercise-time'],
   backup: ['io', 'core/backup', 'core/duo', 'core/csv', 'core/recovery', 'db'],
 };

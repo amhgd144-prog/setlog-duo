@@ -20,7 +20,7 @@ The overview supports Weighted, Direct, Indirect and Stabilizer counts over 7, 1
 
 Upgrades refresh original built-in labels while retaining user-edited names and muscle overrides. Both the original and current labels of the 2.0.1 additions are recognized when checking for matching custom exercises.
 
-The 210 built-ins include bilateral and unilateral H-rows, chest-supported T-bar rows, Kelso shrugs, machine wrist curls, timed holds and carries. A supported split squat uses hand support with both feet on the floor. A weighted reverse crunch assumes a pelvic curl with a load held between the legs.
+The 310 built-ins include bilateral and unilateral H-rows, chest-supported T-bar rows, Kelso shrugs, machine wrist curls, timed holds and carries. A supported split squat uses hand support with both feet on the floor. A weighted reverse crunch assumes a pelvic curl with a load held between the legs.
 
 For the 20 additions in 2.0.1, upgrade and restore skip a new built-in when a custom exercise has the same normalized name and logging category. Case, punctuation separators and spacing are ignored. Different names or formats can still appear separately. A built-in referenced by a restored workout or template is always supplied. Existing custom records keep their IDs and assignments, including explicit clears.
 
@@ -48,7 +48,11 @@ For the 20 additions in 2.0.1, upgrade and restore skip a new built-in when a cu
 
 ## Muscle detail lists (2.0.29)
 
-In **Progress > Muscles > Details**, tap any of the three headings below the weekly chart to collapse or expand that section independently. All three start open when you enter the screen.
+In **Progress > Muscles > Details**, **Exercise rankings** appears above History and opens a separate page. Choose a colored letter to jump to a tier. S means exceptional, A excellent, B useful and C situational for growing this particular muscle. Exercises within each tier appear alphabetically. Tap an exercise to expand the reasoning, setup, current role and a link to its details for the selected person. Confidence describes evidence for the expected response. It does not measure certainty that the letter is correct.
+
+The library includes 100 additions from the S/A/B selections in Setlog_Hypertrophy_Matrix.xlsx (30 December 2026). An exercise qualifies if at least one target earned S, A or B. The C-only proposal Heel Walk stays out. There are 793 reviewed pairs across 278 built-ins, including C ratings on existing movements. The other 32 built-ins remain available for logging. A missing grade is never treated as C. Hidden, custom and missing exercises are omitted. Editing a built-in's roles changes the role shown, while the grade describes the original setup. The same grades apply to both profiles and all time periods.
+
+Tap any of the three headings below Exercise rankings to collapse or expand that section independently. All three start open when you enter the screen.
 
 1. **History** shows the date, exercise and sets with the selected muscle's current role on each entry. For example, Bench Press (Barbell) shows Primary for Chest, Secondary for Triceps and Stabilizer for Rotator cuff. The count uses distinct workouts. Show more adds older entries. Tap a row to open its workout.
 2. **Direct exercises** lists visible exercises that target the muscle as primary, even with no logged history.

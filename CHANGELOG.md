@@ -4,6 +4,13 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-30 | 2.0.31 | Exercise rankings and expanded library
+
+- Added 100 S/A/B exercises and technique variants with reviewed logging formats and independent primary, secondary and stabilizing assignments. Seed version 4 uses the existing upgrade and backup rules. All 210 prior definitions and default mappings matched 2.0.30. No schema or set-count formula changes.
+- Progress > Muscles > Details opens Exercise rankings above History. Jump to color-coded S/A/B/C groups, expand reasoning, setup and current role, or open exercise details for the visible person. Confidence stays separate. Matched 793 exercise and muscle pairs, letters and confidence against Setlog_Hypertrophy_Matrix.xlsx. Omitted Heel Walk (C only), aliases and the deferred plank. Unrated, hidden and custom exercises get no default letter.
+- Changed setlog/js/{app,store,core/seed,core/targets,core/ratings,core/rankings,screens/muscles,screens/rankings}.js, setlog/css/journal.css, setlog/sw.js and Pages mirrors. Updated README.md, docs/{AGENT_GUIDE,FEATURES,CALCULATIONS,DATA_MODEL,CHANGELOG,ROADMAP,TESTING}.md, scripts/context.mjs and tests/{rankings,duo,exercise-time-ui}.test.mjs.
+- Based on local 2.0.30 (3f85ecd) using a separate index. Node 24 ran the package test command directly because npm was unavailable. All 122 tests passed and 70 mirrored paths matched byte for byte. [Browser checks](docs/TESTING.md#exercise-rankings-2031) covered all themes, offline navigation, upgrading with an active Duo draft and duplicate suppression. Badge text contrast ranged from 6.9 to 9.2 against its background. Physical Android, installed PWA and publication unverified.
+
 ## 2026-12-29 | 2.0.30 | Desktop template text
 
 - Removed the 700px three-column override from setlog/css/app.css and its Pages copy. The existing single-column template grid now fits the map, labels, menu and set count within the 720px page. Phone styling, calculations and storage are unchanged.

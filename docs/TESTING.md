@@ -1,5 +1,11 @@
 # Release checks
 
+## Exercise rankings (2.0.31)
+
+Run `node --test tests/rankings.test.mjs tests/muscles.test.mjs tests/exercise-time-ui.test.mjs` and the full suite. With fresh disposable storage, check the 310 seeds and 793 pairs. In Progress > Muscles open Chest, collapse History, switch people, open Exercise rankings, expand an S entry, open its exercise, return, jump to C and go back. Check the person, expanded entry and collapsed History persist. Tibialis anterior has six visible choices and an empty C. Check long labels on Brachialis / brachioradialis. Reopen offline and confirm Hack Squat appears under S for Quadriceps while Running stays out.
+
+On 2026-12-30, disposable Edge runs passed at 320px Strawberry Matcha, 360px Dark, 375px Intense Red, 390px Auto and 412px Light. The Auto run also hid every rated shin exercise while the screen was open and verified the empty state. A separate 390px upgrade from 2.0.30 used the Update prompt. A custom Bayesian Cable Curl, a hidden press with cleared roles and the serialized active Duo workout survived. Added Tibialis Raise Machine and Weighted Side Plank to that draft and recovered offline with only the new Setlog cache. Installed Android and physical-device testing remain open.
+
 ## Desktop templates (2.0.30)
 
 Check saved templates and examples on both sides of the old 700px breakpoint. A disposable Edge profile with three synthetic templates and six examples reproduced overflow at 700, 720, 1024, 1280 and 1920px. After removing the three-column override, all nine cards fit without overflow at those widths plus 320, 360, 412 and 699px. At 1280px the text area grew from 8 to 477px. The 360px screenshots matched byte for byte. Opening a template also passed at 1440px. Two initial local launches stalled before loading. The successful runs used a fixed loopback port and a disposable browser with proxy bypass. Physical devices remain unverified.

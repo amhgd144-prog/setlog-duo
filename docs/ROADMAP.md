@@ -15,10 +15,9 @@ Hover, hold-and-slide identification, zoom and pan shipped in 2.0.4.
 - Completed cards move down. Progress bars and the elapsed clock open the jump list. Finish offers a choice for eligible unchecked input. Empty planned rows are a different case.
 - Muscle totals, period changes, training days, last trained and six weekly bars use the selected counting method. Map taps and touch releases require confirmation in Progress and both exercise forms.
 - Search recognizes abbreviations. The built-in catalog has reviewed muscle assignments. Custom exercises can be mapped manually. Optional RPE already exists for eligible set types.
+- Exercise rankings for all 30 muscle groups and the expanded built-in catalog arrived in 2.0.31. [Exercise selection](FEATURES.md) is independent of muscle roles and training volume.
 
 ## Discussed, outside the reviewed implementation
-
-- A future S, A, B and C exercise ranking for each selected muscle. The user deferred this section. Ranking criteria and assignments remain open. The current Primary, Secondary and Stabilizer labels describe muscle roles only.
 
 - A second muscle view with individual target ranges or recovery recommendations. The current view measures logged activity. No personalized thresholds were agreed.
 - Automatic muscle suggestions for custom names, copying mappings between exercises and bulk assignment. Search aliases and upgrade deduplication serve different purposes.
