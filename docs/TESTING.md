@@ -1,5 +1,11 @@
 # Release checks
 
+## History record sets (2.0.33)
+
+With Epley and kg, log a machine press at 30 kg × 13, then 35 kg × 12, 10 and 8. Open the newer workout. Expect 1RM 49, 46.7 and 44.3 down the right side. Tap the first row's PR badge to see estimated 1RM, weight and set volume. For p2, 70 kg × 12 followed by 75 kg × 10 should show a weight record alone and 1RM 100. Reopen offline.
+
+On 2026-12-30 the component regression reproduced the missing estimate before the fix and passed afterward, including warm-up and Weight + Time exclusions. Disposable Edge profiles passed the steps above with two synthetic workouts per person at 320px Light and 360px and 412px Dark. An initial launch stalled before page load. Retried on a fixed loopback port. Physical Android and installed updates remain unverified.
+
 ## Previous values and Add set (2.0.32)
 
 Run `node --test tests/copy-rest.test.mjs` and the full suite. Give p1 a three-set bench template with 91 kg x 8 in row 3, then log only 50 kg x 10 and 52 kg x 9 in a different workout. Give p2 four sets. Verify row 3 is blank for p1 in Solo, rejects an empty checkmark and cannot supply missing reps at Finish. Enter values and add a set. In a two-row Duo template, edit just p1's second weight and add a set for each person. Verify their own visible values copy, p2 still sees their actual third under Previous and the fourth can be added explicitly. Check timer isolation and offline recovery.

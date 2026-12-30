@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.33
+
+History keeps the estimated 1RM visible on record sets. Tap the gold PR badge beside the set to see which records you broke.
+
 ## 2.0.32
 
 Planned sets missing from your last session stay blank. Add set copies the values directly above it for the same person and leaves the new set unchecked.

@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-30 | 2.0.33 | Show 1RM on record sets
+
+- History workout detail keeps the numeric estimate in the right column. Tap the gold PR badge beside a set for its record categories. No changes to calculations, eligibility or stored data.
+- Updated setlog/js/{screens/history,store}.js, setlog/css/app.css, setlog/sw.js and Pages mirrors, tests/{exercise-time-ui,duo}.test.mjs, README.md and docs/{AGENT_GUIDE,FEATURES,CHANGELOG,TESTING}.md. Used a separate index based on local 2.0.32 (bfd970b), preserving ui/refresh.
+- npm unavailable. Node 24 ran the package command directly. All 127 tests passed and 70 runtime paths matched byte for byte. [Browser checks](docs/TESTING.md#history-record-sets-2033) covered multi-record and weight-only sets, two profiles and offline reload. Disposable fixtures stayed outside Git. Physical Android, installed updates and publication unverified.
+
 ## 2026-12-30 | 2.0.32 | Blank missing sets and copy on Add set
 
 - Active Solo and Duo now leave unmatched planned rows blank during display, check-off and Finish. Preserve first-use template targets. Same template respects the latest compatible warm-up and working counts. Add set copies the preceding row's displayed values in that lane, preserving converted precision and excluding RPE, timestamps and completion. No storage changes.

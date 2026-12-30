@@ -294,12 +294,17 @@ export function WorkoutDetailScreen({ id }) {
         ${e.notes && html`<div class="small muted" style="margin:-2px 0 6px">${e.notes}</div>`}
         ${e.sets.map((s, i) => {
           const flags = prSets.get(s.id);
+          const records = flags && tr('Personal records') + ' · ' + flags.map(f => PR_LABEL[f]).join(', ');
           const oneRm = ex && hasLoadRecords(e.category || ex.category) && s.type !== 'warmup' ? est1RM(s.w, s.r, S.settings.formula) : 0;
           return html`<div class="dset" key=${s.id || i}>
             <span class=${'n ' + s.type}>${labels[i]}</span>
-            <span>${setText(s, e.category || ex?.category)}</span>
-            <span class="r">${flags ? html`<span class="pr-flag"><${Icon} name="trophy" />${flags.map((f) => PR_LABEL[f]).join(' · ')}</span>`
-              : oneRm ? `1RM ${fmtW(oneRm, 1)}` : ''}</span>
+            <span class="set-result">
+              <span>${setText(s, e.category || ex?.category)}</span>
+              ${records && html`<button class="pr-flag" aria-label=${records} onClick=${() => toast(records)}>
+                <${Icon} name="trophy" />${tr('PR')}
+              </button>`}
+            </span>
+            <span class="r">${oneRm ? `1RM ${fmtW(oneRm, 1)}` : ''}</span>
           </div>`;
         })}
         ${S.settings.historyTrends !== false && html`<${ExerciseTrend} workout=${w} entry=${e}

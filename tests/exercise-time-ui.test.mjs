@@ -234,6 +234,33 @@ test('History filters linked sessions but graphs use all prior workouts of the o
   render(null,root);
 });
 
+test('History keeps the numeric 1RM on record sets and identifies records separately', () => {
+  const root = new Element('div');
+  const session = (id, startedAt, w, reps, hold) => ({
+    id, profileId:'p1', name:'Push', startedAt, endedAt:startedAt + 30000,
+    exercises:[
+      { id:id+'p', exerciseId:'press', sets:reps.map((r,i) => ({id:id+i, type:'normal', w, r})) },
+      { id:id+'h', exerciseId:'hold', sets:[{id:id+'t', type:'normal', w, t:hold}] },
+    ],
+  });
+  const current = session('current', 100000, 35, [12,10,8], 40);
+  current.exercises[0].sets.push({id:'warm', type:'warmup', w:50, r:12});
+  S.exercises = new Map([['press',{name:'Press',category:'machine'}],['hold',{name:'Hold',category:'weight_time'}]]);
+  S.workouts = [current, session('previous', 50000, 30, [13], 30)];
+  Object.assign(S.settings, {unit:'kg', formula:'epley'});
+  emit('workouts','exercises','settings');
+  render(h(WorkoutDetailScreen,{id:current.id}),root);
+  const rows = root.cls('dset');
+  assert.deepEqual(rows.map(row => row.cls('r')[0].text.trim()), ['1RM 49','1RM 46.7','1RM 44.3','','']);
+  const [press,hold] = root.cls('pr-flag');
+  assert.equal(rows[0].cls('pr-flag')[0], press);
+  assert.equal(press.text.trim(), 'PR');
+  assert.match(press.attrs['aria-label'], /Est\. 1RM, Weight, Set volume/);
+  assert.equal(rows[4].cls('pr-flag')[0], hold);
+  assert.match(hold.attrs['aria-label'], /Weight, Time/);
+  render(null,root);
+});
+
 test('muscle history precedes both exercise lists and labels each mapped role across profiles and pages', async () => {
   const { MuscleDetail } = await import(dir+'screens/muscles.js');
   nav.tab = 'progress';
