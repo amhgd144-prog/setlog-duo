@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-30 | 2.0.32 | Blank missing sets and copy on Add set
+
+- Active Solo and Duo now leave unmatched planned rows blank during display, check-off and Finish. Preserve first-use template targets. Same template respects the latest compatible warm-up and working counts. Add set copies the preceding row's displayed values in that lane, preserving converted precision and excluding RPE, timestamps and completion. No storage changes.
+- Changed setlog/js/{core/drafts,core/sessions,editor,store}.js, setlog/sw.js and their Pages copies, tests/{copy-rest,duo}.test.mjs, README.md and docs/{AGENT_GUIDE,FEATURES,CHANGELOG,TESTING}.md. Used a separate index based on local 2.0.31 (747eb6e), leaving ui/refresh unchanged.
+- npm was unavailable. Node 24 ran the package test command directly. All 126 tests passed and 70 runtime paths matched byte for byte. [Edge checks](docs/TESTING.md#previous-values-and-add-set-2032) reproduced the bug before the fix and covered both history preferences, offline recovery and a worker update. Disposable fixtures stayed outside Git. Physical Android, installed PWA and publication remain unverified.
+
 ## 2026-12-30 | 2.0.31 | Exercise rankings and expanded library
 
 - Added 100 S/A/B exercises and technique variants with reviewed logging formats and independent primary, secondary and stabilizing assignments. Seed version 4 uses the existing upgrade and backup rules. All 210 prior definitions and default mappings matched 2.0.30. No schema or set-count formula changes.

@@ -1,5 +1,11 @@
 # Release checks
 
+## Previous values and Add set (2.0.32)
+
+Run `node --test tests/copy-rest.test.mjs` and the full suite. Give p1 a three-set bench template with 91 kg x 8 in row 3, then log only 50 kg x 10 and 52 kg x 9 in a different workout. Give p2 four sets. Verify row 3 is blank for p1 in Solo, rejects an empty checkmark and cannot supply missing reps at Finish. Enter values and add a set. In a two-row Duo template, edit just p1's second weight and add a set for each person. Verify their own visible values copy, p2 still sees their actual third under Previous and the fourth can be added explicitly. Check timer isolation and offline recovery.
+
+On 2026-12-30, disposable Edge reproduced the stale 91 kg x 8 suggestion on 2.0.31. The checks passed on 2.0.32 at 360px dark with Any workout and 412px light with Same template. At 390px a worker update from 2.0.31 kept the serialized Solo exercise draft and checked edit, removed the stale suggestion and recovered offline. Physical Android and installed app updates remain unverified.
+
 ## Exercise rankings (2.0.31)
 
 Run `node --test tests/rankings.test.mjs tests/muscles.test.mjs tests/exercise-time-ui.test.mjs` and the full suite. With fresh disposable storage, check the 310 seeds and 793 pairs. In Progress > Muscles open Chest, collapse History, switch people, open Exercise rankings, expand an S entry, open its exercise, return, jump to C and go back. Check the person, expanded entry and collapsed History persist. Tibialis anterior has six visible choices and an empty C. Check long labels on Brachialis / brachioradialis. Reopen offline and confirm Hack Squat appears under S for Quadriceps while Running stays out.

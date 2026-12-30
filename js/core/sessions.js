@@ -6,14 +6,20 @@
  * sessionsByExercise / buildStats) that started before `before` and isn't
  * `excludeWorkoutId`. With a `templateId`, a session from that template wins.
  */
-export function previousSetsFrom(sessions, { before = Infinity, excludeWorkoutId = null, templateId = null } = {}) {
+export function previousSetsFrom(sessions, { before = Infinity, excludeWorkoutId = null, templateId = null, limitToLatest = false } = {}) {
   if (!sessions) return null;
   const ok = (s) => s.workoutId !== excludeWorkoutId && s.startedAt < before;
-  if (templateId) {
-    for (const s of sessions) if (ok(s) && s.templateId === templateId) return s.entry.sets;
-  }
-  for (const s of sessions) if (ok(s)) return s.entry.sets;
-  return null;
+  const latest = sessions.find(ok);
+  if (!latest) return null;
+  if (!templateId || latest.templateId === templateId) return latest.entry.sets;
+  const match = sessions.find(s => ok(s) && s.templateId === templateId);
+  if (!match) return latest.entry.sets;
+  if (!limitToLatest) return match.entry.sets;
+
+  // An older preferred template can supply values only for positions still present.
+  let warm = latest.entry.sets.filter(s => s.type === 'warmup').length;
+  let work = latest.entry.sets.length - warm;
+  return match.entry.sets.filter(s => s.type === 'warmup' ? warm-- > 0 : work-- > 0);
 }
 
 /** Body weight (kg) on or before `at` from measurements (newest first); the earliest one if `at` is before all of them. */

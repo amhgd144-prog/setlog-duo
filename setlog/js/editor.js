@@ -12,7 +12,7 @@ import {
 import {
   usesWeight, setIsValid, warmupSets, countsVolume, setVolume, isWorking, loggedFields, newRecords,
 } from './calc.js';
-import { copyCandidate, copyLastSet, liveChange, newSetDraft, setToDraft, draftToSet } from './core/drafts.js';
+import { appendSet, computePrev, copyCandidate, copyLastSet, liveChange, newSetDraft, setToDraft, draftToSet } from './core/drafts.js';
 import { duoEntryHasCompletedSets, exerciseComplete, unfinishedFirst, nextSetIndex } from './core/duo.js';
 import {
   setText, setLabels, SET_TYPE_NAME, wUnit, dUnit, volume as fmtVolume, w as fmtW,
@@ -47,28 +47,6 @@ export function restFor(entry, ex, lane = null) {
   return S.settings.defaultRest;
 }
 
-/** Placeholder strings + "previous" sets for each row of an entry or Duo lane. */
-function computePrev(sets, prevSets) {
-  const st = S.settings;
-  const prevWarm = (prevSets || []).filter((s) => s.type === 'warmup');
-  const prevWork = (prevSets || []).filter((s) => s.type !== 'warmup');
-  let wi = 0;
-  let ki = 0;
-  let lastPh = null;
-  return sets.map((s) => {
-    const p = s.type === 'warmup' ? prevWarm[wi++] : prevWork[ki++];
-    let ph;
-    if (p) ph = setToDraft(p, st);
-    else if (s.tpl) ph = setToDraft(s.tpl, st);
-    else if (lastPh) ph = lastPh;
-    else ph = { w: '', r: '', d: '', t: '' };
-    lastPh = {
-      w: s.w || ph.w, r: s.r || ph.r, d: s.d || ph.d, t: s.t || ph.t,
-    };
-    return { prev: p || null, ph };
-  });
-}
-
 function collectPendingFromList(entries, getSets, profileId, templateId, skipFn = () => false) {
   const out = [];
   for (const entry of entries) {
@@ -77,7 +55,7 @@ function collectPendingFromList(entries, getSets, profileId, templateId, skipFn 
     if (!ex) continue;
     const sets = getSets(entry);
     const fields = fieldsFor(ex.category);
-    const rows = computePrev(sets, previousSets(entry.exerciseId, { templateId, profileId }));
+    const rows = computePrev(sets, previousSets(entry.exerciseId, { templateId, profileId, limitToLatest: true }), S.settings);
     sets.forEach((set, i) => {
       if (set.done || !fields.some((f) => String(set[f] || '').trim())) return;
       const filled = { ...set };
@@ -319,9 +297,9 @@ function DuoLane({ pid, entry, ex, draft, onChange, before, excludeWorkoutId }) 
   if (!lane) return null;
 
   const prevSets = previousSets(entry.exerciseId, {
-    before, excludeWorkoutId, templateId: draftTemplateId(draft), profileId: pid,
+    before, excludeWorkoutId, templateId: draftTemplateId(draft), profileId: pid, limitToLatest: true,
   });
-  const rows = computePrev(lane.sets, prevSets);
+  const rows = computePrev(lane.sets, prevSets, S.settings);
   const labels = setLabels(lane.sets);
   const next = nextSetIndex(lane);
   const fields = fieldsFor(cat);
@@ -330,11 +308,6 @@ function DuoLane({ pid, entry, ex, draft, onChange, before, excludeWorkoutId }) 
   const rest = restFor(entry, ex, lane);
   const doneCount = lane.sets.filter((s) => s.done).length;
 
-  const addSet = () => {
-    const last = lane.sets[lane.sets.length - 1];
-    lane.sets.push(newSetDraft(last && last.type === 'drop' ? 'drop' : 'normal'));
-    onChange();
-  };
   const removeSet = (set) => {
     const i = lane.sets.indexOf(set);
     if (i < 0) return;
@@ -527,7 +500,7 @@ function DuoLane({ pid, entry, ex, draft, onChange, before, excludeWorkoutId }) 
         onInput=${onChange} onToggle=${() => toggleDone(set, i)} onMenu=${() => setMenu(set, i)}
         onPrev=${() => copyPrev(set, i)} onDelete=${() => removeSet(set)} />`)}
     </div>
-    <${SetActions} sets=${lane.sets} cat=${cat} addSet=${addSet} onChange=${onChange} name=${name} />
+    <${SetActions} sets=${lane.sets} cat=${cat} rows=${rows} onChange=${onChange} name=${name} />
   </div>`;
 }
 
@@ -540,10 +513,12 @@ function ExerciseBlock({
   if (!ex) return null;
   const pid = validProfileId(profileId);
   const cat = entry.category || ex.category;
-  const prevSets = previousSets(entry.exerciseId, { before, excludeWorkoutId, templateId: draftTemplateId(draft), profileId: pid });
-  const rows = computePrev(entry.sets, prevSets);
-  const labels = setLabels(entry.sets);
   const showCheck = mode === 'active';
+  const prevSets = previousSets(entry.exerciseId, {
+    before, excludeWorkoutId, templateId: draftTemplateId(draft), profileId: pid, limitToLatest: showCheck,
+  });
+  const rows = computePrev(entry.sets, prevSets, S.settings, showCheck);
+  const labels = setLabels(entry.sets);
   const next = showCheck ? nextSetIndex(entry) : -1;
   const fold=useFold(entry, pid, showCheck, setFinishedIds);
   const fields = fieldsFor(cat);
@@ -551,11 +526,6 @@ function ExerciseBlock({
   const bests = stats(pid).bests.get(entry.exerciseId);
   const rest = restFor(entry, ex);
 
-  const addSet = () => {
-    const last = entry.sets[entry.sets.length - 1];
-    entry.sets.push(newSetDraft(last && last.type === 'drop' ? 'drop' : 'normal'));
-    onChange();
-  };
   const removeSet = (set) => {
     const i = entry.sets.indexOf(set);
     if (i < 0) return;
@@ -751,7 +721,7 @@ function ExerciseBlock({
         onInput=${onChange} onToggle=${() => toggleDone(set, i)} onMenu=${() => setMenu(set, i)}
         onPrev=${() => copyPrev(set, i)} onDelete=${() => removeSet(set)} />`)}
     </div>
-    <${SetActions} sets=${entry.sets} cat=${cat} addSet=${addSet} onChange=${onChange} active=${showCheck} />
+    <${SetActions} sets=${entry.sets} cat=${cat} rows=${rows} onChange=${onChange} active=${showCheck} />
     </div>`}
   </section>`;
 }
@@ -813,7 +783,11 @@ function isPR(set, cat, bests, profileId) {
   return withProfileCalc(profileId, () => newRecords(draftToSet(set, S.settings), cat, bests, S.settings.formula, Date.now()).length > 0);
 }
 
-function SetActions({ sets, cat, addSet, onChange, name, active = true }) {
+function SetActions({ sets, cat, rows, onChange, name, active = true }) {
+  const addSet = () => {
+    appendSet(sets, active ? cat : null, rows.at(-1)?.ph);
+    onChange();
+  };
   const copy = () => {
     if (copyLastSet(sets, cat, S.settings)) onChange();
   };

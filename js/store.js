@@ -33,7 +33,7 @@ export {
   validProfileId,
 } from './core/duo.js';
 
-export const APP_VERSION = '2.0.31';
+export const APP_VERSION = '2.0.32';
 
 export const DEFAULT_SETTINGS = {
   unit: 'kg',
@@ -453,9 +453,9 @@ export function allSessionsAllProfiles(exerciseId) {
  * Sets from the most recent earlier session of an exercise for a profile.
  * With the "same template" setting, sessions from the same template come first.
  */
-export function previousSets(exerciseId, { before = Infinity, excludeWorkoutId = null, templateId = null, profileId = S.activeProfile } = {}) {
+export function previousSets(exerciseId, { before = Infinity, excludeWorkoutId = null, templateId = null, profileId = S.activeProfile, limitToLatest = false } = {}) {
   return previousSetsFrom(stats(profileId).byExercise.get(exerciseId)?.filter(({entry}) => !entry.category || entry.category === S.exercises.get(exerciseId)?.category), {
-    before, excludeWorkoutId, templateId: S.settings.prevSource === 'template' ? templateId : null,
+    before, excludeWorkoutId, limitToLatest, templateId: S.settings.prevSource === 'template' ? templateId : null,
   });
 }
 

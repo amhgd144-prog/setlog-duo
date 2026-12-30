@@ -10,6 +10,38 @@ export function newSetDraft(type = 'normal', extra = {}) {
   return { id: uid(), type, w: '', r: '', d: '', t: '', rpe: '', done: false, ...extra };
 }
 
+/** Match warm-ups and work separately. In a workout, targets only seed first use. */
+export function computePrev(sets, prevSets, settings, active = true) {
+  const warm = (prevSets || []).filter(s => s.type === 'warmup');
+  const work = (prevSets || []).filter(s => s.type !== 'warmup');
+  let wi = 0, ki = 0, lastPh;
+  return sets.map(set => {
+    const prev = (set.type === 'warmup' ? warm[wi++] : work[ki++]) || null;
+    const target = prev || ((!active || prevSets == null) && set.tpl);
+    const ph = target ? setToDraft(target, settings) : lastPh || { w: '', r: '', d: '', t: '' };
+    // Keep the existing carry-forward hints when editing templates and saved history.
+    if (!active) lastPh = { w: set.w || ph.w, r: set.r || ph.r, d: set.d || ph.d, t: set.t || ph.t };
+    return { prev, ph };
+  });
+}
+
+function copyFields(row, source, fields, hint) {
+  for (const field of fields) {
+    const from = !source[field] && hint ? hint : source;
+    row[field] = from[field] || '';
+    if (row.orig) delete row.orig[field];
+    if (from.orig?.[field]) row.orig = { ...row.orig, [field]: [...from.orig[field]] };
+  }
+}
+
+/** Add set takes a snapshot of the row directly above, even before it is checked. */
+export function appendSet(sets, cat, hint) {
+  const last = sets.at(-1);
+  const row = newSetDraft(last?.type === 'drop' ? 'drop' : 'normal');
+  if (last && cat) copyFields(row, last, loggedFields(cat), hint);
+  sets.push(row);
+}
+
 // Use row order, including when sets were checked out of sequence.
 export function copyCandidate(sets, cat, settings) {
   const index = sets.findLastIndex(set => set.done);
@@ -26,11 +58,7 @@ export function copyLastSet(sets, cat, settings) {
   if (!candidate) return false;
   const { source, target, fields } = candidate;
   const row = target || newSetDraft(source.type === 'drop' ? 'drop' : 'normal');
-  for (const field of fields) {
-    row[field] = source[field] || '';
-    if (row.orig) delete row.orig[field];
-    if (source.orig?.[field]) row.orig = { ...row.orig, [field]: [...source.orig[field]] };
-  }
+  copyFields(row, source, fields);
   if (!target) sets.push(row);
   return true;
 }

@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.32
+
+Planned sets missing from your last session stay blank. Add set copies the values directly above it for the same person and leaves the new set unchecked.
+
 ## 2.0.31
 
 Find Exercise rankings above History in a muscle's details. Compare S through C for muscle growth, see the evidence confidence and open each exercise. Adds 100 exercises with muscle assignments. Works offline.
