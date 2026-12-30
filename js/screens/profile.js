@@ -1,5 +1,7 @@
 // Profile tab (per-profile dashboard) and Settings (both profiles, backup, Strong import/export).
 import { html, useState } from '../lib.js';
+import { BackupReminder, doBackup } from '../backup-reminder.js';
+export { doBackup };
 import { needsPartner } from '../core/duo.js';
 import { Icon } from '../icons.js';
 import {
@@ -24,7 +26,7 @@ import {
 } from '../format.js';
 import { weeklyCounts, weekStreak } from './history.js';
 import {
-  parseStrongCSV, backupJSON, parseBackup, exportCSV, saveFile, pickFile, dateStamp,
+  parseStrongCSV, parseBackup, exportCSV, saveFile, pickFile, dateStamp,
 } from '../io.js';
 import { openTools } from '../tools.js';
 import { beep, unlockAudio } from '../sound.js';
@@ -82,8 +84,6 @@ export function ProfileTab() {
   }
   const monthVol = withProfileCalc(pid, () => ws.filter((w) => w.startedAt >= since).reduce((a, w) => a + workoutVolume(w, S.exercises), 0));
 
-  const needsBackup = !isPreview() && (S.settings.duoEnabled ? S.workouts : ws).length >= 3 && (!S.meta.lastBackupAt || Date.now() - S.meta.lastBackupAt > 14 * DAY)
-    && (!S.meta.backupSnoozedAt || Date.now() - S.meta.backupSnoozedAt > 7 * DAY);
   const showInstall = !isPreview() && !isStandalone() && !S.meta.installHintDismissed;
 
   return html`<${Screen} variant="journal-profile" large=${titleName} nav=${{
@@ -99,10 +99,7 @@ export function ProfileTab() {
         ${hasSampleData() && html`<div class="actions"><button class="link-btn" onClick=${() => { clearSampleData(); toast(tr('Sample data cleared')); }}>${tr('Clear sample data')}</button></div>`}
       </div></div>`}
       ${showInstall && html`<${InstallBanner} />`}
-      ${needsBackup && html`<div class="banner info"><${Icon} name="shield" /><div>
-        <strong>${tr('Back up your training log.')}</strong> ${tr('It lives only on this phone — a backup file in iCloud Drive protects it if the phone is lost or reset.')}
-        <div class="actions"><button class="link-btn" onClick=${doBackup}>${tr('Back up now')}</button>
-        <button class="link-btn" style="color:var(--ink-3)" onClick=${() => setMeta({ backupSnoozedAt: Date.now() })}>${tr('Later')}</button></div></div></div>`}
+      <${BackupReminder} />
 
       <div class="tiles">
         <div class="tile"><div class="k"><${Icon} name="dumbbell" />${tr('Workouts')}</div><div class="v">${fmtNum(ws.length, 0)}</div><div class="d">${tr('all time')}</div></div>
@@ -150,12 +147,6 @@ function InstallBanner() {
 }
 
 // ---------- data actions ----------
-export async function doBackup() {
-  let r;
-  try { r = await saveFile(`setlog-backup-${dateStamp()}.json`, backupJSON(), 'application/json'); } catch (e) { toast(e.message); return; }
-  if (r !== 'cancelled') { setMeta({ lastBackupAt: Date.now() }); toast(r === 'shared' ? tr('Backup ready') : tr('Backup downloaded')); }
-}
-
 async function doExportCSV() {
   const choice = !S.settings.duoEnabled ? 'p1' : await actionSheet({
     title: tr('Export workouts'),

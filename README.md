@@ -1,4 +1,4 @@
-# Setlog Duo 2.0.33
+# Setlog Duo 2.0.34
 
 An offline workout tracker for one or two people sharing a phone. This fork builds on [Setlog](https://github.com/laurinlibossek/setlog).
 
@@ -7,10 +7,12 @@ An offline workout tracker for one or two people sharing a phone. This fork buil
 ## What you can do
 
 - Log Solo or Duo workouts with templates, previous sets, and rest timers.
+- Review missed exercises before finishing, then compare best sets and muscle distribution.
 - Review sessions and a calendar in History, or log a past workout.
-- Explore exercise trends and the muscle map in Progress. Open a muscle to review its role in each logged exercise and collapse or expand the three lists.
+- Explore exercise trends and compare weekly sets with your average in Progress > Muscles. Open a muscle to review its role in each logged exercise and collapse or expand the three lists.
 - Search the exercise library and view details, records, notes, and history.
 - Track body and circumference measurements over time.
+- Back up your log from the reminder on Workout or Profile.
 - See weekly stats, records, calculators, and backup options in Profile.
 
 ## Get started

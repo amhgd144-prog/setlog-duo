@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-30 | 2.0.34 | Finish review, backup reminders, workout summary and weekly muscle trends
+
+- Review unlogged exercises by participant before saving. Preserve pending, skipped and empty-session handling. Share the existing Profile JSON reminder with idle Workout. Compare best working sets with the same person's previous session, keep records and totals and show weighted muscle distribution. Compare all 30 groups with up to five earlier weeks using the selected counting method. No changes to storage, exports or PR rules.
+- Mirrored setlog/js/{anatomy,backup-reminder,sheet,store,workout-controls,core/backup,core/duo,core/muscles,core/recap,screens/muscles,screens/profile,screens/workout}.js, setlog/css/journal.css and setlog/sw.js to Pages. Updated README.md, docs/{AGENT_GUIDE,CALCULATIONS,CHANGELOG,FEATURES,ROADMAP,TESTING,WORKOUT_UI}.md, scripts/context.mjs and tests/{duo,recap}.test.mjs. Used a separate index based on 2.0.33 (301de9d), preserving ui/refresh.
+- npm unavailable. Node 24 ran the package command directly. All 133 tests passed and 72 mirrored files matched. [Browser checks](docs/TESTING.md#finish-backup-and-weekly-trends-2034) covered Solo, Duo, simulated share and cancellation, offline use and an active draft upgrade. Disposable fixtures stayed outside the repository. Physical Android, installed PWA, external file storage and publication unverified.
+
 ## 2026-12-30 | 2.0.33 | Show 1RM on record sets
 
 - History workout detail keeps the numeric estimate in the right column. Tap the gold PR badge beside a set for its record categories. No changes to calculations, eligibility or stored data.

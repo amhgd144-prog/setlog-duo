@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.34
+
+Finish flags missed exercises per person. The new summary compares best sets and shows muscle distribution. Workout now shares Profile's backup reminder. In Progress > Muscles, compare the last seven days with your own weekly average.
+
 ## 2.0.33
 
 History keeps the estimated 1RM visible on record sets. Tap the gold PR badge beside the set to see which records you broke.

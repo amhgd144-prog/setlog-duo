@@ -5,16 +5,18 @@ import { html, useRef, useState } from './lib.js';
 import { Icon } from './icons.js';
 import {
   S, useStore, touchActive, startWorkout, discardActive, finishActive, startRest, adjustRest, skipRest,
-  getTemplate, templateChanges, updateTemplateFromWorkout, restoreTemplateExercises, stats, exName,
+  getTemplate, templateChanges, updateTemplateFromWorkout, restoreTemplateExercises, stats, exName, allSessions,
   getProfile, profileLabel, profileInitial, isDuoActive, activeRestFor, countActiveProgress,
   setActiveProfile, validProfileId,
 } from './store.js';
+import { unloggedExercises } from './core/duo.js';
 import { WorkoutEditor, pendingSets, pendingSetsForProfile } from './editor.js';
 import {
   nav, openSheet, closeSheet, actionSheet, confirmDialog, openDialog, openScreenModal, useNow, toast, NavBar,
   promptDialog, setTab, push, ProfileBadge, ProfileSwitcher,
 } from './ui.js';
-import { PR_LABEL, bestSet } from './calc.js';
+import { workoutRecap } from './core/recap.js';
+import { PR_LABEL } from './calc.js';
 import {
   fmtClock, fmtDur, fmt, toLocalInput, fromLocalInput, plural,
 } from './util.js';
@@ -159,7 +161,7 @@ function RestModal({ close, profileId }) {
 }
 
 // ---------- sheet ----------
-import {ProgressBars, jumpToExercise} from './workout-controls.js';
+import {ProgressBars, jumpToExercise, revealExercise} from './workout-controls.js';
 export function WorkoutSheet() {
   useStore('active', 'nav', 'settings', 'exercises', 'workouts', 'profiles', 'profile');
   const a = S.active;
@@ -220,7 +222,7 @@ export function WorkoutSheet() {
           onClick=${jump}>
           ${!duo && a.exercises.length > 0 && html`<${Icon} name="list" size=${18}/>`}${fmtClock(elapsed)}
         </button>
-        <div class="nav-side right">${duo && menu}<button class="btn btn-done btn-sm" id="finish-workout" onClick=${finishFlow}>${tr('Finish')}</button></div>
+        <div class="nav-side right">${duo && menu}<button class="btn btn-done btn-sm" id="finish-workout" onClick=${() => finishFlow(scrollRef.current)}>${tr('Finish')}</button></div>
       </div>
       ${duo && html`<div class="duo-timer-bar" aria-label=${tr('Rest timer')}>
         <${ProgressBars} a=${a} onJump=${jump} renderRest=${pid => html`<${ParticipantRest} profileId=${pid} />`} />
@@ -263,97 +265,63 @@ export function MiniBar() {
 }
 
 // ---------- finish ----------
-export async function finishFlow() {
+export async function finishFlow(scroll) {
   const a = S.active;
-  if (!a) return;
+  if (!a || S.closing) return;
+  const duo = isDuoActive(a);
+  const prog = countActiveProgress(a);
+  const byPerson = duo ? a.profileIds.map(pid => [pid, pendingSetsForProfile(a, pid)]) : [[a.profileId, pendingSets(a)]];
+  const pending = byPerson.flatMap(([, rows]) => rows);
+  if (!prog.done && !pending.length) {
+    if (await confirmDiscard(a, 'Discard this workout?') && await discardActive()) closeSheet();
+    return;
+  }
 
-  if (isDuoActive(a)) {
-    const prog = countActiveProgress(a);
-    const p1Pending = pendingSetsForProfile(a, 'p1');
-    const p2Pending = pendingSetsForProfile(a, 'p2');
-    const unfinished = p1Pending.length + p2Pending.length;
-    const totalDone = prog.done;
-    let mode = 'done';
-
-    if (totalDone === 0 && unfinished === 0) {
-      const ok = await confirmDiscard(a, 'Discard this workout?');
-      if (ok && await discardActive()) { closeSheet(); }
+  const missing = unloggedExercises(a, pending);
+  if (missing.length) {
+    const proceed = await confirmDialog({
+      title: 'Unlogged exercises',
+      message: duo ? 'Each exercise will be left out for the names shown under it.' : 'These exercises have no sets to save.',
+      extra: html`<div class="unlogged-list">${missing.map(({ entry, ids }) => html`
+        <div key=${entry.id}><b>${exName(entry.exerciseId)}</b><span>${ids.map(id => profileLabel(id)).join(', ')}</span></div>`)}</div>`,
+      cancel: 'Review', ok: pending.length ? 'Continue' : 'Finish',
+    });
+    if (!proceed) {
+      const cards = [...(scroll?.querySelectorAll('.ex-block[data-entry]') || [])];
+      revealExercise(cards.find(el => el.dataset.entry === String(missing[0].entry.id)));
       return;
     }
-    if (unfinished > 0) {
-      const msgParts = [];
-      if (p1Pending.length) msgParts.push(tr('{name}: {sets}', { name: profileLabel('p1'), sets: plural(p1Pending.length, 'set') }));
-      if (p2Pending.length) msgParts.push(tr('{name}: {sets}', { name: profileLabel('p2'), sets: plural(p2Pending.length, 'set') }));
-      const c = await actionSheet({
-        title: tr('Some sets with numbers aren’t checked off'),
-        message: msgParts.length === 2 ? tr('{a} · {b}', { a: msgParts[0], b: msgParts[1] }) : msgParts[0],
-        actions: [
-          { label: tr('Save them as done'), value: 'all' },
-          { label: tr('Leave them out'), value: 'done', destructive: true },
-        ],
-      });
-      if (!c) return;
-      mode = c;
-      if (mode === 'done' && totalDone === 0) { toast(tr('Nothing checked off to save for either profile')); return; }
-      if (mode === 'all') {
-        for (const { set, filled } of [...p1Pending, ...p2Pending]) Object.assign(set, filled, { done: true });
-        touchActive();
-        mode = 'done';
-      }
-    } else {
-      const msg = duoSummaryLine(prog.byProfile) || plural(totalDone, 'set');
-      const ok = await confirmDialog({
-        title: tr('Finish Duo workout?'),
-        message: `${msg} · ${fmtDur(Date.now() - a.startedAt)}`,
-        ok: tr('Finish'),
-      });
-      if (!ok) return;
-    }
-
-    const result = await finishActive(mode);
-    if (!result) return;
-    closeSheet();
-    const summary = showDuoSummary(result);
-    await offerTemplateUpdateDuo(result);
-    await summary;
-    return;
   }
-
-  let done = 0;
-  for (const e of a.exercises) for (const s of e.sets) if (s.done) done++;
-  const pending = pendingSets(a);
-  const unfinished = pending.length;
-  let mode = 'done';
-  if (done === 0 && unfinished === 0) {
-    const ok = await confirmDiscard(a, 'Discard this workout?');
-    if (ok && await discardActive()) { closeSheet(); }
-    return;
-  }
-  if (unfinished > 0) {
-    const c = await actionSheet({
-      title: unfinished === 1 ? tr('1 set with numbers isn’t checked off') : tr('{n} sets with numbers aren’t checked off', { n: unfinished }),
+  if (pending.length) {
+    const choice = await actionSheet({
+      title: plural(pending.length, 'set') + ' with numbers' + (pending.length === 1 ? " isn't checked off" : " aren't checked off"),
+      message: duo ? byPerson.filter(([, rows]) => rows.length)
+        .map(([id, rows]) => profileLabel(id) + ': ' + plural(rows.length, 'set')).join(' / ') : null,
       actions: [
         { label: tr('Save them as done'), value: 'all' },
         { label: tr('Leave them out'), value: 'done', destructive: true },
       ],
     });
-    if (!c) return;
-    mode = c;
-    if (mode === 'done' && done === 0) { toast(tr('Nothing checked off to save')); return; }
-    if (mode === 'all') {
+    if (!choice || S.active !== a) return;
+    if (choice === 'done' && !prog.done) { toast(tr('Nothing checked off to save')); return; }
+    if (choice === 'all') {
       for (const { set, filled } of pending) Object.assign(set, filled, { done: true });
       touchActive();
-      mode = 'done';
     }
-  } else {
-    const ok = await confirmDialog({ title: tr('Finish workout?'), message: tr('{sets} logged in {time}.', { sets: plural(done, 'set'), time: fmtDur(Date.now() - a.startedAt) }), ok: tr('Finish') });
-    if (!ok) return;
+  } else if (!missing.length) {
+    const sets = duo ? duoSummaryLine(prog.byProfile) : plural(prog.done, 'set');
+    if (!await confirmDialog({
+      title: duo ? tr('Finish Duo workout?') : tr('Finish workout?'),
+      message: tr('{sets} logged in {time}.', { sets, time: fmtDur(Date.now() - a.startedAt) }), ok: tr('Finish'),
+    })) return;
   }
-  const result = await finishActive(mode);
+  if (S.active !== a) return;
+  const result = await finishActive('done');
   if (!result) return;
   closeSheet();
-  const summary = showSummary(result);
-  await offerTemplateUpdate(result.workout);
+  const summary = duo ? showDuoSummary(result) : showSummary(result);
+  if (duo) await offerTemplateUpdateDuo(result);
+  else await offerTemplateUpdate(result.workout);
   await summary;
 }
 
@@ -454,6 +422,54 @@ function DuoTemplateUpdateDialog({ template, candidates, close }) {
 }
 
 // ---------- summaries ----------
+function changeLabel({ metric, delta }) {
+  if (!delta) return 'Same';
+  const n = Math.abs(delta);
+  const sign = delta > 0 ? '+' : '-';
+  if (metric === 'reps') return sign + plural(n, 'rep');
+  if (metric === 'assistance') return metricValue('weight', n) + (delta > 0 ? ' less assistance' : ' more assistance');
+  if (metric === 'e1rm') return sign + metricValue('weight', n) + ' est. 1RM';
+  return sign + metricValue(metric, n);
+}
+
+function Recap({ result }) {
+  const { workout, profileId, prs } = result;
+  const { up, down, same, muscles, rows } = workoutRecap(workout, allSessions(undefined, profileId), S.exercises, S.settings.formula);
+  const bar = m => html`<div class="recap-bar" key=${m.name}>
+    <span>${m.name}</span><i><i style=${{ width: (100 * m.n / muscles[0].n) + '%' }} /></i><b>${m.n}</b>
+  </div>`;
+  return html`<div class="recap stack">
+    <section class="card">
+      <div class="card-title">Best sets vs last time</div>
+      ${up + down + same ? html`<div class="weekly-change">
+        <span>Higher <b class="gain">${up}</b></span><span>Same <b>${same}</b></span><span>Lower <b class="loss">${down}</b></span>
+      </div>` : html`<p class="muted small">No comparable sets yet.</p>`}
+      ${rows.map(({ id, sets, best, previous, category, change }) => html`<div class="recap-row">
+        <div><strong>${exName(id)}</strong><span>${plural(sets.length, 'set')}</span></div>
+        <div><b>${best ? setText(best, category) : 'No working sets'}</b>
+          ${change && html`<b class=${change.delta > 0 ? 'gain' : change.delta < 0 ? 'loss' : ''}>${changeLabel(change)}</b>`}
+        </div>
+        ${previous && html`<small>Last time · ${setText(previous, category)}</small>`}
+      </div>`)}
+    </section>
+      ${prs.length > 0 && html`<div><div class="section"><span class="section-title">${tr('Personal records')}</span></div>
+        <div class="group pr-list">${prs.map((p) => {
+          const ex = S.exercises.get(p.exerciseId);
+          const kind = ['e1rm', 'weight', 'volume'].includes(p.metric) ? 'weight' : p.metric === 'reps' ? 'count' : p.metric;
+          return html`<div class="cell" key=${p.exerciseId + p.metric}><span class="trophy"><${Icon} name="trophy" size=${20} /></span>
+            <div class="cell-main"><div class="cell-title">${ex?.name}</div><div class="cell-sub">${PR_LABEL[p.metric]}</div></div>
+            <div class="cell-value">${metricValue(kind, p.value)}</div></div>`;
+        })}</div></div>`}
+    <section class="card">
+      <div class="card-title">Muscle distribution</div>
+      <div class="card-sub">Each primary set counts as 1 and each secondary set as 0.5. Warm-ups and stabilizers are excluded.</div>
+      ${!muscles.length && html`<p class="small muted">No mapped working sets.</p>`}
+      ${muscles.slice(0, 5).map(bar)}
+      ${muscles.length > 5 && html`<details><summary>More muscles (${muscles.length - 5})</summary>${muscles.slice(5).map(bar)}</details>`}
+    </section>
+  </div>`;
+}
+
 function showSummary(result) {
   return openScreenModal((close) => html`<${Summary} result=${result} close=${close} />`);
 }
@@ -474,21 +490,7 @@ function Summary({ result, close }) {
         <div class="fact"><div class="k">${tr('Volume')}</div><div class="v tnum">${volume(result.volume)}</div></div>
         <div class="fact"><div class="k">${tr('Sets')}</div><div class="v tnum">${sets}</div></div>
       </div>
-      ${prs.length > 0 && html`<div><div class="section"><span class="section-title">${tr('Personal records')}</span></div>
-        <div class="group pr-list">${prs.map((p) => {
-          const ex = S.exercises.get(p.exerciseId);
-          const kind = ['e1rm', 'weight', 'volume'].includes(p.metric) ? 'weight' : p.metric === 'reps' ? 'count' : p.metric;
-          return html`<div class="cell" key=${p.exerciseId + p.metric}><span class="trophy"><${Icon} name="trophy" size=${20} /></span>
-            <div class="cell-main"><div class="cell-title">${ex?.name}</div><div class="cell-sub">${PR_LABEL[p.metric]}</div></div>
-            <div class="cell-value">${metricValue(kind, p.value)}</div></div>`;
-        })}</div></div>`}
-      <div><div class="section"><span class="section-title">${tr('Exercises')}</span></div>
-        <div class="group">${workout.exercises.map((e) => {
-          const ex = S.exercises.get(e.exerciseId);
-          const b = bestSet(e.sets, ex?.category, S.settings.formula);
-          return html`<div class="cell" key=${e.id}><div class="cell-main"><div class="cell-title">${exName(e.exerciseId)}</div>
-            <div class="cell-sub">${plural(e.sets.length, 'set')}</div></div><div class="cell-value tnum">${b ? setText(b, ex?.category) : ''}</div></div>`;
-        })}</div></div>
+      <${Recap} result=${result} />
       <button class="btn btn-tinted btn-block" onClick=${view}>${tr('View in history')}</button>
     </div></div>`;
 }
@@ -526,22 +528,8 @@ function DuoSummary({ result, close }) {
       <${ProfileSwitcher} value=${pid} onChange=${setPid} />
       ${!selected && html`<div class="card center muted">${tr('No sets logged')}</div>`}
       ${selected && html`<div class="stack">
-        <div class="muted small center">${tr('{name} · workout #{n}', { name: profileLabel(selected.profileId), n: selected.number })}</div>
-        ${selected.prs.length > 0 && html`<div><div class="section"><span class="section-title">${tr('Personal records')}</span></div>
-          <div class="group pr-list">${selected.prs.map((p) => {
-            const ex = S.exercises.get(p.exerciseId);
-            const kind = ['e1rm', 'weight', 'volume'].includes(p.metric) ? 'weight' : p.metric === 'reps' ? 'count' : p.metric;
-            return html`<div class="cell" key=${p.exerciseId + p.metric}><span class="trophy"><${Icon} name="trophy" size=${20} /></span>
-              <div class="cell-main"><div class="cell-title">${ex?.name}</div><div class="cell-sub">${PR_LABEL[p.metric]}</div></div>
-              <div class="cell-value">${metricValue(kind, p.value)}</div></div>`;
-          })}</div></div>`}
-        <div><div class="section"><span class="section-title">${tr('Exercises')}</span></div>
-          <div class="group">${selected.workout.exercises.map((e) => {
-            const ex = S.exercises.get(e.exerciseId);
-            const b = bestSet(e.sets, ex?.category, S.settings.formula);
-            return html`<div class="cell" key=${e.id}><div class="cell-main"><div class="cell-title">${exName(e.exerciseId)}</div>
-              <div class="cell-sub">${plural(e.sets.length, 'set')}</div></div><div class="cell-value tnum">${b ? setText(b, ex?.category) : ''}</div></div>`;
-          })}</div></div>
+        <div class="muted small center">${profileLabel(selected.profileId)} · Workout #${selected.number}</div>
+        <${Recap} key=${pid} result=${selected} />
         <button class="btn btn-tinted btn-block" onClick=${() => view(selected)}>${tr('View in history')}</button>
       </div>`}
     </div></div>`;

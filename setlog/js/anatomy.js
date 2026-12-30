@@ -42,9 +42,9 @@ export function useMuscleChoice(commit, action, count) {
   const key = pending?.key;
   const clear = () => setPending(null);
   const offer = (id, source = 'map') => setPending(id ? { key: id, source } : null);
-  function bar(source, row) {
+  function bar(source, row, value) {
     if (!key || pending.source !== source || (row && row !== key)) return null;
-    const total = count?.(key);
+    const total = value ?? count?.(key);
     return html`<div class=${count ? 'muscle-confirm' : 'muscle-confirm assignment'} aria-live="polite">
       <div><strong>${groups[key]}</strong>
         ${count && html`<small>${total} ${total === 1 ? 'set' : 'sets'}</small>`}

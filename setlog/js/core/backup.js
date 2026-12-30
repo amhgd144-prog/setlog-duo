@@ -1,7 +1,13 @@
 // Backup files: everything in the app as one JSON file, and reading it back.
+import { DAY } from './units.js';
 import { groups } from './muscles.js';
 import { missingSeeds, refreshSeedNames } from './seed.js';
 import { migrateDataForDuo } from './duo.js';
+
+export function backupDue(recordCount, meta, now = Date.now()) {
+  return recordCount >= 3 && (!meta.lastBackupAt || now - meta.lastBackupAt > 14 * DAY)
+    && (!meta.backupSnoozedAt || now - meta.backupSnoozedAt > 7 * DAY);
+}
 
 /** A backup file's text. `data` = { exercises, workouts, templates, measurements, kv }. */
 export function makeBackup(data, appVersion, now = new Date()) {

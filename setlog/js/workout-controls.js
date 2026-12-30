@@ -17,6 +17,10 @@ export async function jumpToExercise(a, scroll) {
   }));
   if (!cards.length) return;
   const card = await openDialog(close => html`<${JumpDialog} cards=${cards} close=${close} />`);
+  revealExercise(card);
+}
+
+export function revealExercise(card) {
   if (!card?.isConnected) return;
   card.querySelector('button[aria-expanded="false"].fold-toggle')?.click();
   requestAnimationFrame(() => {

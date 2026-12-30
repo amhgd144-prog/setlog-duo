@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 const scopes = {
   ui: [],
   muscles: ['core/muscles', 'core/targets', 'core/seed', 'core/rankings', 'core/ratings', 'screens/rankings', 'anatomy', 'anatomy-paths', 'map-controls', 'screens/muscles', 'pickers', 'core/catalog'],
-  workout: ['workout-controls', 'editor', 'sheet', 'pickers', 'core/catalog', 'core/drafts', 'core/duo', 'core/sessions', 'core/recovery', 'core/exercise-time'],
-  backup: ['io', 'core/backup', 'core/duo', 'core/csv', 'core/recovery', 'db'],
+  workout: ['workout-controls', 'editor', 'sheet', 'core/recap', 'core/muscles', 'pickers', 'core/catalog', 'core/drafts', 'core/duo', 'core/sessions', 'core/recovery', 'core/exercise-time'],
+  backup: ['backup-reminder', 'io', 'core/backup', 'core/duo', 'core/csv', 'core/recovery', 'db'],
 };
 const scope = process.argv[2];
 if (!Object.hasOwn(scopes, scope)) throw Error('Choose ' + Object.keys(scopes).join(', '));

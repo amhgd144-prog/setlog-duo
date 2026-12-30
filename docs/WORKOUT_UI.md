@@ -2,6 +2,10 @@
 
 Run `node scripts/context.mjs ui` for this guide. Read the project instructions and current change history before editing. Paths in the tables start at `setlog/js/`.
 
+## Finish and review (2.0.34)
+
+The active sheet passes its scroll container to finishFlow. Use unloggedExercises with the actual pending row references so template hints stay blank. Review uses revealExercise on the first missing entry ID. Keep intentionally skipped lanes out of the dialog. Recap is shared by Solo and the selected saved Duo participant. Use allSessions(undefined, profileId) and the saved workout, never the current tab's profile. Workout home hides BackupReminder while a draft is active.
+
 ## Shared layout (2.0.27)
 
 All six tabs use one layout. Keep theme tokens, the tab bar, page headings and flat start panel in setlog/css/app.css. Regenerate js/core/themes.js with node scripts/themes-from-css.mjs after color changes. Keep shared selectors and screen-specific styles in setlog/css/journal.css after app.css. Both are cached. Dark and Auto dark share the navy palette across screens, dialogs and sheets. On load and restore, store.js ignores both retired layout flags.

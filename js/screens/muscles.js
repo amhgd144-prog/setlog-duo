@@ -5,7 +5,7 @@ import { Body, useMuscleChoice, palette } from '../anatomy.js';
 import { S, useStore, workoutsFor, profileLabel, visibleProfileId } from '../store.js';
 import { push, Seg, Screen } from '../ui.js';
 import { setText } from '../format.js';
-import { fmt, plural, relDayLower } from '../util.js';
+import { fmt, fmtNum, plural, relDayLower } from '../util.js';
 
 const colors = ['var(--map-primary)', 'var(--map-secondary)', 'var(--map-stabilizer)'];
 const keys = Object.keys(groups);
@@ -64,6 +64,16 @@ function comparison(a) {
   const delta = a.value - a.previous;
   return 'vs ' + a.previous + ' (' + (delta > 0 ? '+' : '') + delta + ')';
 }
+function WeeklyChange({ baseline }) {
+  const { average, recent, count, delta } = baseline;
+  if (average == null) return html`<small>Weekly comparison appears after a full prior week of logging.</small>`;
+  return html`<div class="weekly-change">
+    <span>Last 7 days <b>${recent}</b></span>
+    <span>${count}-week avg <b>${fmtNum(average, 2)}</b></span>
+    <span>Change <b>${delta > 0 ? '+' : ''}${fmtNum(delta, 2)}</b></span>
+  </div>`;
+}
+
 function useData() {
   useStore('workouts', 'exercises', 'profiles', 'profile', 'settings');
 }
@@ -79,6 +89,7 @@ export function Muscles() {
   const sorted = keys.slice().sort((a, b) => number(b) - number(a));
   const max = Math.max(1, number(sorted[0]));
   const color = (k) => palette[heatLevel(number(k), max)];
+  const weekly = result[keys[0]].baseline;
   const select = (k) => push('muscle', { k, pid, days, factor, metric });
   const choice = useMuscleChoice(select, () => 'Details', number);
   return html`<div class="mus">
@@ -120,6 +131,20 @@ export function Muscles() {
         ${[...missing].map((id) => html`<button class="mrow" onClick=${() => push('exercise', { id })}>${S.exercises.get(id)?.name} ›</button>`)}
       </details>`
     }
+    <details class="weekly-overview">
+      <summary>Weekly volume trends</summary>
+      <small>Last 7 days vs the average of up to 5 prior full weeks. ${metricName(metric)} sets, including weeks with zero sets.</small>
+      ${!weekly.count ? html`<${WeeklyChange} baseline=${weekly} />` : html`
+        <div class="week-grid week-head"><span>Muscle</span><span>7 days</span><span>${weekly.count} wk avg</span><span>Change</span></div>
+        ${keys.slice().sort((a, b) => Math.abs(result[b].baseline.delta) - Math.abs(result[a].baseline.delta))
+          .map(k => {
+            const { recent, average, delta } = result[k].baseline;
+            return html`<button class="week-row week-grid" key=${k} onClick=${() => choice.offer(k, 'weekly')}>
+              <strong>${groups[k]}</strong><span>${recent}</span><span>${fmtNum(average, 2)}</span>
+              <b>${delta > 0 ? '+' : ''}${fmtNum(delta, 2)}</b>
+            </button>${choice.bar('weekly', k, recent)}`;
+          })}`}
+    </details>
     <section class="plot">
       <strong>${metricName(metric)} sets</strong>
       <div><small>${periodLabel(days)}</small></div>
@@ -181,6 +206,7 @@ export function MuscleDetail({ k, pid, days, factor, metric = 'weighted' }) {
           ${weeks.map((v) => html`<div>${v.n}<i style=${{ height: (v.n * 90) / max + 'px' }} /><small>${new Date(v.start).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></div>`)}
         </div>
         <small>Seven-day blocks ending today</small>
+        <${WeeklyChange} baseline=${a.baseline} />
       </div>
       <button class="rank-link" onClick=${() => push('rankings', { k, pid: who })}>
         <span class="rank-letter" data-tier="S"><${Icon} name="trophy" size=${19} /></span>

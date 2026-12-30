@@ -1,5 +1,13 @@
 # Release checks
 
+## Finish, backup and weekly trends (2.0.34)
+
+Run the full suite including tests/recap.test.mjs. In a disposable profile, use at least three saved records. Snooze from Workout, check Profile, expire the snooze and cancel sharing. Verify lastBackupAt is unchanged. Complete a full export and confirm both screens dismiss the reminder.
+
+Start Solo with one checked press and one blank exercise. Review should focus the blank card without saving. Finish should omit it. In Duo skip one lane and leave its partner blank. Only the partner should be named. Type valid pending reps and accept them. Compare 35 kg x 11 after 10 for p1 and 35 kg x 12 after 15 for p2. Check independent recaps, PRs and mapped muscles. Open Weekly volume trends, verify 30 rows and confirm the same baseline in Details.
+
+On 2026-12-30 disposable Edge checks passed at 320px Light and 360px and 412px Dark using synthetic records and a simulated share target. At 360px also verified offline Finish with missing plus pending rows, leaving unchecked numbers out, and normal confirmation. At 390px the Update action from 2.0.33 preserved serialized Duo exercises. Reopened offline, saw the correct missing lane, saved both profiles and checked the recap and sole new cache. Some browser launches stalled before the first page load. Retried individually on a fixed loopback port. Physical Android, the installed PWA and actual file storage by a receiving app remain unverified.
+
 ## History record sets (2.0.33)
 
 With Epley and kg, log a machine press at 30 kg × 13, then 35 kg × 12, 10 and 8. Open the newer workout. Expect 1RM 49, 46.7 and 44.3 down the right side. Tap the first row's PR badge to see estimated 1RM, weight and set volume. For p2, 70 kg × 12 followed by 75 kg × 10 should show a weight record alone and 1RM 100. Reopen offline.

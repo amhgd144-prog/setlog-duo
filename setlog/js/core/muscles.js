@@ -123,6 +123,8 @@ export function muscleTrends(workouts, exercises, { days, metric = 'weighted', f
   const prior = days ? addDays(since, -days) : 0;
   const current = totals(workouts, exercises, since, now + 1, factor);
   const history = days ? totals(workouts, exercises, 0, since, factor).result : null;
+  // Don't treat time before this profile started logging as zero activity.
+  const firstDay = startOfDay(workouts.reduce((first, w) => Math.min(first, w.startedAt), now));
   const starts = Array.from({ length: 6 }, (_, i) => addDays(today, i * 7 - 41));
   const weights = metric === 'weighted' ? roleWeights(factor) : roles.map((_, i) => Number(i === +metric));
   for (const [key, group] of Object.entries(current.result)) {
@@ -146,7 +148,11 @@ export function muscleTrends(workouts, exercises, { days, metric = 'weighted', f
     group.rows.forEach(count);
     history?.[key].rows.forEach(count);
     const value = metric === 'weighted' ? group.weighted : group.counts[+metric];
-    Object.assign(group, { value, previous, trainingDays: dates.size, last, weeks });
+    const priorWeeks = weeks.slice(0, -1).filter(week => week.start >= firstDay);
+    const average = priorWeeks.length ? priorWeeks.reduce((sum, week) => sum + week.n, 0) / priorWeeks.length : null;
+    const recent = weeks.at(-1).n;
+    const baseline = { recent, average, count: priorWeeks.length, delta: average == null ? null : recent - average };
+    Object.assign(group, { value, previous, trainingDays: dates.size, last, weeks, baseline });
   }
   return current;
 }

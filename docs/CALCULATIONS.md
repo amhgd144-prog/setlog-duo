@@ -1,5 +1,15 @@
 # How totals work
 
+## Workout recap and weekly baseline (2.0.34)
+
+The recap groups repeated cards by exercise ID and logging format. Use the profile's latest earlier session with valid working sets in that format. Choose the best working set on each date using bestSet. Ignore warm-ups and show the logged values even if there is no comparable change.
+
+- At equal load use the rep difference, e.g. 35 kg x 10 after 35 kg x 8 gives +2 reps. For changed positive lifting loads compare estimated 1RM with the selected formula when both estimates exist. Reps-only work compares reps. At equal reps, less assistance counts as higher. Changes in both assistance and reps receive no direction.
+- Duration compares seconds. Weight + Time requires matching load. Cardio compares distance when both have it. Higher and Lower refer to logged metrics. Effort, body weight and rest are uncontrolled.
+- Muscle distribution uses the same credits as template maps on saved sets. Each non-warm-up set gives 1 per primary and 0.5 per secondary, with no stabilizer credit. Credits across muscles can exceed total sets.
+
+For each person, compare the last seven local dates including today with the mean of up to five preceding seven-day blocks. Only blocks beginning on or after the first logged day count. Include weeks with zero sets and withhold the comparison until one prior block qualifies. Example: 6, 8, 0, 10 and 6 sets average 6. Logging 8 gives +2 sets. The chart and overview use the selected role or weighting independently of the period filter. This average describes logged activity and supplies no training target.
+
 ## Exercise selection and counting (2.0.31)
 
 Rankings are offline recommendations for hypertrophy, independent of set credit. For example a hack squat rates S for quadriceps and C for hamstrings. It still gives one direct quadriceps set and no hamstring sets. Missing grades, hiding, or opening a ranking never recalculate history. The existing 210 assignments by exercise ID are unchanged.

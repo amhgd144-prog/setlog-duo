@@ -17,6 +17,19 @@ export function exerciseProgress(entry, soloId) {
     }));
 }
 
+// The save-or-omit prompt handles eligible pending rows separately.
+export function unloggedExercises(active, pending) {
+  const eligible = new Set(pending.map(row => row.set));
+  return active.exercises.flatMap(entry => {
+    const lanes = entry.byProfile || { [validProfileId(active.profileId)]: entry };
+    const ids = Object.keys(lanes).filter(pid => {
+      const lane = lanes[pid];
+      return lane && !lane.skipped && !lane.sets.some(set => set.done || eligible.has(set));
+    });
+    return ids.length ? [{ entry, ids }] : [];
+  });
+}
+
 // Empty participating lanes still need attention. An entirely skipped card
 // stays available under All for Add back, but has no work remaining.
 export function hasRemainingSets(counts) {

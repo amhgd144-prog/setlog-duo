@@ -8,6 +8,7 @@ import {
 } from '../store.js';
 import { EXAMPLE_TEMPLATES } from '../seed.js';
 import { WorkoutEditor } from '../editor.js';
+import { BackupReminder } from '../backup-reminder.js';
 import { beginWorkout } from '../sheet.js';
 import { TemplateMap } from '../anatomy.js';
 import { plannedEngagement } from '../core/muscles.js';
@@ -275,6 +276,7 @@ export function WorkoutTab() {
         <${Icon} name="plus" />${tr('Start an empty workout')}</button>
     </div>`}
 
+    ${!a && html`<${BackupReminder} />`}
     <div class="section"><h2>${tr('Templates')}</h2>
       <div class="row" style="gap:6px">
         <button class="btn btn-tinted btn-sm" id="new-template" aria-label="New template" onClick=${newTemplate}><${Icon} name="plus" size=${18} /></button>
