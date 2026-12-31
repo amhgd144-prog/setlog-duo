@@ -4,6 +4,10 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 For development start with [AGENTS.md](AGENTS.md). Use this history for the relevant change only. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2027-01-01 | Setlog 2.0.40
+
+Prevented repeat folder imports before preview and save. Matching covers all active plans in the original or numbered folder. Concurrent imports cannot claim the same folder twice. Existing records stay untouched. Updated core/share.js, io.js, screens/workout.js, store.js, db.js, sw.js, Pages copies, folder-share and recovery tests and docs. All 147 tests passed. Mobile Edge at 360 px covered upgrade from 2.0.38, simulated sharing, pasted links, file input, changed plans, concurrent imports, both profiles, 20 history links and offline reload. Physical Android and native sharing untested.
+
 ## 2027-01-01 | Setlog 2.0.38
 
 Progress now scrolls its title and view switch together. Compact profile, filter and zoom controls bring the map about 117 px higher at 360 px in Duo. Updated ui.js, screens/progress.js, screens/muscles.js, css/journal.css, store.js, sw.js, Pages copies and tests/exercise-time-ui.test.mjs. All 145 tests passed. Edge emulation covered 320-800 px, all themes, Solo, Duo, zoom, filters and preview cancellation. Physical phone and installed upgrade untested.

@@ -104,6 +104,36 @@ function readTemplate(d, { categories = [], bodyParts = [] } = {}, folder = fals
   return { name, notes: str(d.f, folder ? MAX_BYTES : 1000), exercises };
 }
 
+// Compare after resolving exercises to local IDs. Imported supersets have new
+// IDs, so compare their grouping within each plan instead of the IDs themselves.
+function planKey(t) {
+  const groups = new Map();
+  return JSON.stringify([str(t.name, MAX_BYTES), str(t.notes, MAX_BYTES), t.exercises.map(e => {
+    if (e.supersetId && !groups.has(e.supersetId)) groups.set(e.supersetId, groups.size);
+    return [e.exerciseId, str(e.notes, MAX_BYTES), e.restSec, e.focus || '', groups.get(e.supersetId),
+      e.sets.map(s => [s.type || 'normal', s.w, s.r, s.d, s.t, s.rpe])];
+  })]);
+}
+
+// A previous import may have been numbered. Ignore card sort order, but keep
+// repeated plans, exercise order, set order and all targets significant.
+export function existingSharedFolder(sourceName, incoming, saved) {
+  const folders = new Map();
+  for (const t of saved) {
+    const f = t.folder;
+    if (!f || t.archived || t.example || !f.startsWith(sourceName)) continue;
+    if (f !== sourceName && !/^ \(([2-9]|[1-9]\d+)\)$/.test(f.slice(sourceName.length))) continue;
+    if (!folders.has(f)) folders.set(f, []);
+    folders.get(f).push(t);
+  }
+  if (!folders.size) return null;
+  const keys = incoming.map(planKey).sort();
+  for (const [name, plans] of folders) {
+    if (plans.length === keys.length && plans.map(planKey).sort().every((key, i) => key === keys[i])) return name;
+  }
+  return null;
+}
+
 // Bound the expanded payload as well as the link. Reject the whole folder if
 // any member is unreadable, so an incomplete plan never looks successful.
 export async function encodeFolder(name, templates, exercises) {

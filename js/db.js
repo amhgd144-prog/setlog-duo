@@ -83,6 +83,12 @@ export const putMany = (store, arr) => run([store], 'readwrite', (t) => {
 });
 // A shared folder and its missing definitions must arrive together.
 export const addTemplateFolder = (templates, exercises) => run(['templates', 'exercises'], 'readwrite', t => {
+  // Two open windows can both preview the same available name. Check it
+  // inside the write transaction so only one batch can claim that folder.
+  const saved = t.objectStore('templates').getAll();
+  saved.onsuccess = () => {
+    if (saved.result.some(plan => plan.folder === templates[0].folder)) t.abort();
+  };
   for (const ex of exercises) t.objectStore('exercises').add(ex);
   for (const template of templates) t.objectStore('templates').add(template);
 });

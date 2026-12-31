@@ -3,7 +3,7 @@ import { html, useState, useRef, useMemo } from '../lib.js';
 import { Icon } from '../icons.js';
 import {
   S, useStore, setSetting, getTemplate, saveTemplate, deleteTemplate, copyTemplate, templateFolders, getWorkout,
-  addFolder, importTemplateFolder, renameFolder, removeFolder, setTemplateArchived, suggestTemplate, applyExercisePatches,
+  addFolder, alreadyImportedFolder, importTemplateFolder, renameFolder, removeFolder, setTemplateArchived, suggestTemplate, applyExercisePatches,
   workoutsFor, profileLabel, isDuoActive, countActiveProgress,
 } from '../store.js';
 import { EXAMPLE_TEMPLATES } from '../seed.js';
@@ -223,6 +223,8 @@ export async function offerSharedLink(text) {
   }
   const folder = await parseSharedFolder(text);
   if (!folder) { toast('Invalid or incomplete folder link'); return; }
+  const existing = alreadyImportedFolder(folder);
+  if (existing) { toast(`"${existing}" already contains these templates. Nothing was added.`); return; }
   const { name, templates, newExercises } = folder;
   const ok = await confirmDialog({
     title: `Add "${name}"?`,
