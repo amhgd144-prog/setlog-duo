@@ -1,8 +1,8 @@
 import { Icon } from '../icons.js';
 import { html, useState } from '../lib.js';
-import { groups, roles, muscleTrends, directExercises, heatLevel } from '../core/muscles.js';
+import { groups, roles, muscleTrends, directExercises, heatLevel, weeklyTargets, periodTarget } from '../core/muscles.js';
 import { Body, useMuscleChoice, palette } from '../anatomy.js';
-import { S, useStore, workoutsFor, profileLabel, visibleProfileId } from '../store.js';
+import { S, setSetting, useStore, workoutsFor, profileLabel, visibleProfileId } from '../store.js';
 import { push, Seg, Screen } from '../ui.js';
 import { setText } from '../format.js';
 import { fmt, fmtNum, plural, relDayLower } from '../util.js';
@@ -88,7 +88,10 @@ export function Muscles() {
   const number = k => result[k].value;
   const sorted = keys.slice().sort((a, b) => number(b) - number(a));
   const max = Math.max(1, number(sorted[0]));
-  const color = (k) => palette[heatLevel(number(k), max)];
+  const targetKey = 'weeklySetTarget_' + pid;
+  const weeklyGoal = periodTarget(S.settings[targetKey], 7);
+  const target = periodTarget(weeklyGoal, days);
+  const color = (k) => palette[heatLevel(number(k), max, target)];
   const weekly = result[keys[0]].baseline;
   const select = (k) => push('muscle', { k, pid, days, factor, metric });
   const choice = useMuscleChoice(select, () => 'Details', number);
@@ -109,9 +112,20 @@ export function Muscles() {
     <section class="plot muscle-plot">
       <${Body} browse choice=${choice} color=${color} />
       <div class="mlegend">
-        0 ${palette.map((c) => html`<i style=${{ background: c }} />`)} ${number(sorted[0])} sets
+        0 ${palette.map((c) => html`<i style=${{ background: c }} />`)} ${target ? target + '+' : number(sorted[0])} sets
       </div>
     </section>
+    <details>
+      <summary>Map colors · ${weeklyGoal ? weeklyGoal + ' sets/week' : 'Auto'}</summary>
+      <label class="row">
+        Weekly target per muscle
+        <select class="select" aria-label="Weekly target per muscle" onChange=${e => setSetting(targetKey, +e.target.value)}>
+          <option value="0" selected=${!weeklyGoal}>Auto</option>
+          ${weeklyTargets.map(n => html`<option value=${n} selected=${weeklyGoal === n}>${n}</option>`)}
+        </select>
+      </label>
+      <p>Auto scales colors to your highest count. With a target, the darkest shade starts at your goal for the selected period. All time always uses Auto.</p>
+    </details>
     <details>
       <summary>How sets count · indirect ×${factor}</summary>
       <p>

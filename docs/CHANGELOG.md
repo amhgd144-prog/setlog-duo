@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.37
+
+In Progress > Muscles, open Map colors to set a weekly target. Each profile can choose when the darkest shade appears or keep automatic scaling.
+
 ## 2.0.36
 
 Send a folder of active templates in one link or file. Preview the plan before adding it. Setlog keeps existing folders intact and creates missing exercises once.

@@ -89,7 +89,15 @@ export function plannedEngagement(entries, exercises) {
   return values;
 }
 
-export function heatLevel(value, max) {
+export const weeklyTargets = Array.from({ length: 50 }, (_, i) => i + 1);
+
+export function periodTarget(weekly, days) {
+  // Round up to a reachable quarter set for weighted counts.
+  return days && weeklyTargets.includes(weekly) ? Math.ceil(weekly * days * 4 / 7) / 4 : 0;
+}
+
+export function heatLevel(value, max, target = 0) {
+  if (target) return value >= target ? 5 : Math.ceil(value * 4 / target);
   return Math.ceil(value * 5 / Math.max(1, max));
 }
 

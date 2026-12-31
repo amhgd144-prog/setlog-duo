@@ -2,9 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SEED_EXERCISES, missingSeeds } from '../setlog/js/core/seed.js';
 import { targets } from '../setlog/js/core/targets.js';
-import { groups, mapping, totals, muscleTrends } from '../setlog/js/core/muscles.js';
+import { groups, mapping, totals, muscleTrends, heatLevel, periodTarget } from '../setlog/js/core/muscles.js';
 import { makeBackup, parseBackup } from '../setlog/js/core/backup.js';
 import { figures } from '../setlog/js/anatomy-paths.js';
+
+test('map target reserves the darkest shade for the goal and scales by period', () => {
+  assert.deepEqual([0, 0.25, 2, 2.25, 6, 7.75, 8, 40].map(n => heatLevel(n, 40, 8)), [0, 1, 1, 2, 3, 4, 5, 5]);
+  assert.equal(heatLevel(8, 16, 16), 2);
+  assert.equal(heatLevel(8, 16, 0), 3);
+  assert.deepEqual([7, 14, 30, 90, 0].map(days => periodTarget(8, days)), [8, 16, 34.5, 103, 0]);
+  for (const invalid of [undefined, null, 0, -1, '8', 4.5, 51]) assert.equal(periodTarget(invalid, 7), 0);
+});
 
 test('front and back SVG regions cover the catalog and keep distinct assignment targets', () => {
   const regionKeys = ({ parts }) => new Set(parts.map(([key]) => key).filter(Boolean));

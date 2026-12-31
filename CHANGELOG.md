@@ -4,6 +4,10 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 For development start with [AGENTS.md](AGENTS.md). Use this history for the relevant change only. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2027-01-01 | Setlog 2.0.37
+
+Added optional weekly color targets per profile in screens/muscles.js and core/muscles.js. Saved weeklySetTarget_p1/p2 in existing settings. Updated store.js, sw.js, Pages copies, calculation and feature notes and tests/muscles.test.mjs. All 144 tests passed. Edge at 320px verified Duo settings, period scaling, Auto and offline reload. Physical phone and installed upgrade untested.
+
 ## 2026-12-31 | Introduce Setlog Duo on GitHub (runtime unchanged at 2.0.36)
 
 - Reworked the root README.md around a first workout, Solo and Duo, progress, sharing, installation and backups. Added docs/readme-workout.png, docs/readme-duo.png and docs/readme-muscles.png from the local app with sample data.
