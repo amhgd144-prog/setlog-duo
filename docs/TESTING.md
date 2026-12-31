@@ -4,6 +4,8 @@
 
 Run `node scripts/check.mjs` once after edits. It runs every test and prints totals. For failures, rerun only the named file with `node --test tests/duo.test.mjs` or its equivalent. The sections below are references for specific changes.
 
+Create one scratch directory per run with `fs.mkdtempSync(path.join(os.tmpdir(), 'setlog-'))` or the shell equivalent. Put browser user data and all generated test output there. Save any requested evidence separately. In `finally`, close the browser and server you started, verify the exact scratch path, remove it and confirm removal. If anything remains locked, report its path. Never use a personal browser profile or create test folders in the workspace root.
+
 - Docs and tooling need targeted command, link or output checks. Skip browsers for these and for isolated logic covered by tests.
 - For copy and CSS inspect the affected screen at a phone width and any changed breakpoint. Check relevant themes if appearance changes.
 - For interactions try the changed path and its cancel or error case. Include both profiles and unequal lanes where relevant.

@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 For development start with [AGENTS.md](AGENTS.md). Use this history for the relevant change only. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-31 | Clean up after local tests (runtime unchanged at 2.0.36)
+
+- AGENTS.md and docs/TESTING.md direct future runs to isolate scratch files under the OS temp directory, stop their own helpers and verify cleanup even on failure.
+- Local maintenance outside Git removed 166 disposable browser profiles and two incomplete profile folders. Preserved 1,938 test files under C:\workspace\Setlog-test-archive with matching SHA-256 hashes. Left repositories, release bundles, backups and unrelated projects in place. Archived scripts may reference their former absolute paths.
+- Checked Git integrity, worktrees, runtime parity and the Node suite. No application or device changes. The worktree index lock remains unavailable to this session.
+
 ## 2026-12-31 | Development workflow (runtime unchanged at 2.0.36)
 
 - Use compact topic lookups by default, opt-in full handoffs, short test summaries, targeted browser checks and explicit mirror paths. Verify version format and equality without pinning a release in tests. Changed AGENTS.md, README.md, docs/{AGENT_GUIDE,TESTING,WORKOUT_UI}.md, scripts/{context,check,mirror}.mjs and tests/{agent-guide,context,duo}.test.mjs.
