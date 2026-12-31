@@ -17,7 +17,7 @@ import {
 import {
   entryToDraft, newEntryDraft, draftEntries, remapSupersets, convertDraftUnits,
 } from './core/drafts.js';
-import { applyWorkoutToTemplate, cleanTemplateExercises } from './core/templates.js';
+import { applyWorkoutToTemplate, cleanTemplateExercises, unusedUnfiledCopies } from './core/templates.js';
 import { suggestTemplate as suggestFrom } from './core/suggest.js';
 import { previousSetsFrom, bodyweightFrom } from './core/sessions.js';
 import {
@@ -33,7 +33,7 @@ export {
   validProfileId,
 } from './core/duo.js';
 
-export const APP_VERSION = '2.0.38';
+export const APP_VERSION = '2.0.39';
 
 export const DEFAULT_SETTINGS = {
   unit: 'kg',
@@ -710,6 +710,22 @@ export function setTemplateArchived(id, archived) {
   if (archived) t.archived = true; else delete t.archived;
   saveTemplate(t);
 }
+export async function removeUnfiledCopies(copies) {
+  const eligible = new Set(unusedUnfiledCopies(S.templates, S.workouts, S.active));
+  if (S.storage !== 'ok' || !copies.length || !copies.every(t => eligible.has(t))) throw new Error('Copies unavailable');
+  await db.removeTemplateCopies(copies);
+  const removed = new Set(copies);
+  S.templates = S.templates.filter(t => !removed.has(t));
+  emit('templates');
+}
+
+export async function undoRemoveCopies(copies) {
+  if (S.storage !== 'ok' || copies.some(t => getTemplate(t.id))) throw new Error('Cannot restore copies');
+  await db.addTemplateFolder(copies, []);
+  S.templates.push(...copies);
+  emit('templates');
+}
+
 export function updateTemplateFromWorkout(templateId, workout, opts = {}) {
   const t = getTemplate(templateId);
   if (!t) return null;

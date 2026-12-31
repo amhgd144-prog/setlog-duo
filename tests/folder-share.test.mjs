@@ -5,6 +5,7 @@ import { encodeFolder, isShareHash } from '../setlog/js/core/share.js';
 import { parseSharedFolder, parseSharedTemplate } from '../setlog/js/io.js';
 import { SEED_EXERCISES } from '../setlog/js/seed.js';
 import { S } from '../setlog/js/store.js';
+import { matchingFiledPlans, unusedUnfiledCopies } from '../setlog/js/core/templates.js';
 
 const folder = 'هفته اول 🏋️';
 const bench = SEED_EXERCISES[0];
@@ -19,6 +20,35 @@ const plan = {
   ],
 };
 const link = async templates => '#folder=' + await encodeFolder(folder, templates, catalog);
+
+test('sharing four plans is read-only and only unused exact copies outside folders qualify for removal', async () => {
+  S.exercises = catalog;
+  S.templates = Array.from({ length: 4 }, (_, i) => ({ ...plan, id: 'filed' + i, name: 'Day ' + i }));
+  S.meta.folders = [];
+  const before = structuredClone(S.templates);
+  const preview = await parseSharedFolder(await link(S.templates));
+  assert.deepEqual(S.templates, before);
+  assert.equal(matchingFiledPlans(preview.templates, S.templates).length, 4);
+  const copies = preview.templates.map((t, i) => ({ ...t, id: 'copy' + i, folder: '' }));
+  const all = [...S.templates, ...copies];
+  assert.deepEqual(unusedUnfiledCopies(all, [], null), copies);
+  const linked = [{ templateId: 'copy0', profileId: 'p2' }, { templateId: 'copy1', profileId: 'p1' }];
+  assert.deepEqual(unusedUnfiledCopies(all, linked, { templateId: 'copy2' }), [copies[3]]);
+  assert.deepEqual(unusedUnfiledCopies(copies, [], null), []);
+  assert.deepEqual(unusedUnfiledCopies([...copies, ...before.map(t => ({ ...t, archived: true }))], [], null), []);
+
+  for (const change of [
+    t => { t.archived = true; }, t => { t.lastUsedAt = 1; }, t => { t.notes += '!'; },
+    t => { t.exercises.reverse(); }, t => { t.exercises[0].supersetId = 'separate'; },
+    t => { t.exercises[1].notes = ''; }, t => { t.exercises[1].focus = 'volume'; },
+    t => { delete t.exercises[1].restSec; }, t => { t.exercises[0].sets[0].type = 'normal'; },
+    t => { t.exercises[1].sets[0].w += 0.000001; }, t => { t.exercises[1].sets[0].rpe = 9; },
+  ]) {
+    const changed = structuredClone(copies[0]);
+    change(changed);
+    assert.deepEqual(unusedUnfiledCopies([...before, changed], [], null), [], String(change));
+  }
+});
 
 test('one link carries only this folder’s live plans and planned values', async () => {
   const hash = await link([plan, { ...plan, name: 'Pull' },

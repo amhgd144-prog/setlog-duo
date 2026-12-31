@@ -53,6 +53,7 @@ Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
 globalThis.indexedDB = { open() {
   const request = { result: { transaction(names) {
     const next = structuredClone(records);
+    const reads = [];
     let aborted = false;
     const tx = {
       abort() { aborted = true; },
@@ -68,11 +69,22 @@ globalThis.indexedDB = { open() {
             next[name].set(key, structuredClone(value));
           },
           delete(key) { next[name].delete(key); },
+          get(key) { return { result: structuredClone(next[name].get(key)) }; },
+          getAll() {
+            const request = { result: structuredClone([...next[name].values()]) };
+            reads.push(request);
+            return request;
+          },
           clear() { next[name].clear(); },
         };
       },
     };
-    queueMicrotask(() => { if (!aborted) { records = next; tx.oncomplete(); } });
+    queueMicrotask(() => {
+      for (const request of reads) request.onsuccess?.();
+      if (aborted) return tx.onabort();
+      records = next;
+      tx.oncomplete();
+    });
     return tx;
   } } };
   queueMicrotask(() => request.onsuccess());
@@ -248,4 +260,25 @@ test('a failed folder import leaves no partial templates or new exercises and re
   assert.equal(records.templates.size, 2);
   assert.equal(parseBackup(makeBackup(m.snapshot(), m.APP_VERSION)).data.templates.length, 2);
   await m.discardActive();
+});
+
+test('unfiled cleanup rechecks saved history, removes only reviewed copies and undoes with original IDs', async () => {
+  const plans = Array.from({ length: 4 }, (_, i) => ({
+    id: 'plan-' + i, folder: 'Week', name: 'Plan ' + i, exercises: [{ exerciseId: 'bench', sets: [{ r: 8 }] }],
+  }));
+  const copies = plans.map(t => ({ ...t, id: 'copy-' + t.id, folder: '' }));
+  m.S.templates = [...plans, ...copies];
+  records.templates = new Map(m.S.templates.map(t => [t.id, structuredClone(t)]));
+  records.workouts.set('other-window', { id: 'other-window', profileId: 'p2', templateId: copies[3].id });
+  const before = structuredClone(records);
+  await assert.rejects(m.removeUnfiledCopies(copies));
+  assert.deepEqual(records, before);
+  assert.equal(m.S.templates.length, 8);
+  const reviewed = copies.slice(0, 3);
+  await m.removeUnfiledCopies(reviewed);
+  assert.deepEqual(m.S.templates, [...plans, copies[3]]);
+  assert.deepEqual([...records.templates.values()], m.S.templates);
+  await m.undoRemoveCopies(reviewed);
+  assert.deepEqual(records, before);
+  assert.equal(m.S.templates.length, 8);
 });

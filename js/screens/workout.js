@@ -3,7 +3,8 @@ import { html, useState, useRef, useMemo } from '../lib.js';
 import { Icon } from '../icons.js';
 import {
   S, useStore, setSetting, getTemplate, saveTemplate, deleteTemplate, copyTemplate, templateFolders, getWorkout,
-  addFolder, importTemplateFolder, renameFolder, removeFolder, setTemplateArchived, suggestTemplate, applyExercisePatches,
+  addFolder, importTemplateFolder, renameFolder, removeFolder, setTemplateArchived, removeUnfiledCopies, undoRemoveCopies,
+  suggestTemplate, applyExercisePatches,
   workoutsFor, profileLabel, isDuoActive, countActiveProgress,
 } from '../store.js';
 import { EXAMPLE_TEMPLATES } from '../seed.js';
@@ -12,7 +13,7 @@ import { BackupReminder } from '../backup-reminder.js';
 import { beginWorkout } from '../sheet.js';
 import { TemplateMap } from '../anatomy.js';
 import { plannedEngagement } from '../core/muscles.js';
-import { templateOverview } from '../core/templates.js';
+import { templateOverview, matchingFiledPlans, unusedUnfiledCopies } from '../core/templates.js';
 import { entryToDraft, draftEntries, remapSupersets } from '../core/drafts.js';
 import {
   Screen, openScreenModal, NavBar, actionSheet, confirmDialog, toast, push, pop, useForce, promptDialog,
@@ -148,6 +149,22 @@ async function shareFolder(name, list) {
   } catch { toast('Could not share the folder'); }
 }
 
+async function confirmRemoveCopies(copies) {
+  const ok = await confirmDialog({
+    title: 'Remove unused copies?',
+    message: 'Only the listed copies in My templates will be deleted. Each has an identical plan in a folder and no linked workouts. Your folders and history stay unchanged.',
+    extra: folderPreview(copies),
+    ok: 'Remove', destructive: true,
+  });
+  if (!ok) return;
+  try {
+    await removeUnfiledCopies(copies);
+    toast(plural(copies.length, 'template') + ' removed', {
+      action: { label: tr('Undo'), fn: () => undoRemoveCopies(copies).catch(() => toast('Could not restore templates')) },
+    });
+  } catch { toast('Could not remove copies. Nothing was deleted.'); }
+}
+
 async function folderMenu(name, list, archivedCount) {
   const count = list.length + archivedCount;
   const c = await actionSheet({
@@ -224,9 +241,11 @@ export async function offerSharedLink(text) {
   const folder = await parseSharedFolder(text);
   if (!folder) { toast('Invalid or incomplete folder link'); return; }
   const { name, templates, newExercises } = folder;
+  const matches = matchingFiledPlans(templates, S.templates).length;
   const ok = await confirmDialog({
     title: `Add "${name}"?`,
     message: `${plural(templates.length, 'template')} in a new folder.`
+      + (matches ? ` You already have ${matches} of ${templates.length} in your folders. Adding this folder creates separate copies.` : '')
       + (newExercises.length ? ` Setlog will also create ${plural(newExercises.length, 'exercise')}.` : ''),
     extra: html`${folderPreview(templates)}
       ${isIOS() && !isStandalone() && html`<p class="small">Using Setlog from your Home Screen? Paste the link there under Templates to save it in the app.</p>`}`,
@@ -286,6 +305,9 @@ export function WorkoutTab() {
     toast(tr('Examples hidden — turn them back on in Settings'), { action: { label: tr('Undo'), fn: () => setSetting('showExamples', true) } });
   };
   const live = S.templates.filter((t) => !t.archived);
+  const copies = useMemo(() => live.some(t => !t.folder) && live.some(t => t.folder)
+    ? unusedUnfiledCopies(S.templates, S.workouts, S.active) : [],
+    [S.v.templates, S.v.workouts, S.active?.templateId]);
   const archived = sortTemplates(S.templates.filter((t) => t.archived));
   const folders = new Map();
   for (const f of templateFolders()) folders.set(f, []);
@@ -356,7 +378,10 @@ export function WorkoutTab() {
         ${(f || order.length > 1 || archived.length > 0) && html`<div class="folder-head"><button class=${closed[f] ? 'closed' : ''}
           onClick=${() => toggle(f)}><${Icon} name="chevronDown" />${f || tr('My templates')}
           <span class="muted small">(${list.length})</span></button>
-          ${f && html`<button class="icon-btn accent folder-more" onClick=${() => folderMenu(f, list, archivedIn(f))} aria-label=${tr('Options for folder {name}', { name: f })}><${Icon} name="more" /></button>`}</div>`}
+          ${f ? html`<button class="icon-btn accent folder-more" onClick=${() => folderMenu(f, list, archivedIn(f))}
+            aria-label=${tr('Options for folder {name}', { name: f })}><${Icon} name="more" /></button>`
+            : copies.length > 0 && html`<button class="link-btn" id="remove-copies"
+              onClick=${() => confirmRemoveCopies(sortTemplates([...copies]))}>Remove duplicates</button>`}</div>`}
         ${!closed[f] && (list.length ? grid(list) : html`<p class="footnote" style="margin-top:0">${archivedIn(f)
           ? (archivedIn(f) === 1 ? tr('Its template is archived. Find it under Archived below.') : tr('Its {n} templates are archived. Find them under Archived below.', { n: archivedIn(f) }))
           : tr('Empty. Use ⋯ → Move to folder on a template to put it here.')}</p>`)}
