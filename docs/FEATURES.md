@@ -1,5 +1,13 @@
 # Shipped behavior
 
+## Android Back
+
+The Back button, back gesture and browser Back close the topmost dialog or picker first. In Add exercises, Back from Review keeps the selection. Back from the picker cancels it. Back also clears a pending muscle preview or closes the Progress exercise dropdown. Leaving a changed template, past workout or exercise form with Back asks before discarding. Pressing Back on the question keeps the edits.
+
+Back from an exercise's History & records returns to the running workout that opened it. Back from a Solo or Duo workout minimizes it with sets and timers intact. Otherwise Back returns through detail screens, then recently used tabs, visiting each tab once. For example, Profile > Settings > History goes back to Settings, then Profile, then Workout. Tapping the Workout tab resets the tab trail. At Workout home with no overlay, Back leaves the app normally.
+
+## Layout and controls
+
 For exercise selection and workout navigation, see the [implementation guide](WORKOUT_UI.md).
 
 See the [agent guide](AGENT_GUIDE.md) for code, tests and differences between releases. The [roadmap](ROADMAP.md) tracks decisions and remaining questions.

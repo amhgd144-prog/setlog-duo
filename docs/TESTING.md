@@ -1,5 +1,13 @@
 # Release checks
 
+## Android Back (2.0.35)
+
+Run `node --test tests/navigation.test.mjs` and the full suite. Start from another site. Open Profile > Settings > History and back through all three. Mix on-screen arrows with Back. Cancel a shared template link. Navigate from a muscle preview through rankings to exercise info and back. Change a template, a past workout and a new exercise. Back should ask, another Back should preserve the edit and explicit Discard should leave the editor.
+
+Start Solo and Duo. Cancel an empty Finish with Back. Open Add exercises > Review > New, back through each layer and verify the selection remains. Add a press, check a set, type unfinished partner reps and start both timers. From History & records return to the workout. Back out of Discard, minimize and resume. Reload offline from a picker, compare draft values and timer deadlines, then check that Back at Workout home reaches the previous site.
+
+On 2026-12-31 disposable Edge 159 mobile profiles passed the workout flow at 360px Duo and 412px Solo with synthetic data. The 360px run also covered the tab, shared link, rankings, template and past workout checks, including two rapid Back calls. At 412px, also canceled Finish offline, saved the session, dismissed the recap and closed the Progress exercise dropdown with Back. Used a separate origin for the previous site because the offline worker serves Setlog for same-origin navigation. Physical Android buttons, system gestures and installed PWA updates remain unverified.
+
 ## Finish, backup and weekly trends (2.0.34)
 
 Run the full suite including tests/recap.test.mjs. In a disposable profile, use at least three saved records. Snooze from Workout, check Profile, expire the snooze and cancel sharing. Verify lastBackupAt is unchanged. Complete a full export and confirm both screens dismiss the reminder.

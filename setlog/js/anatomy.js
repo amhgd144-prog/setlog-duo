@@ -1,6 +1,6 @@
 import { html, useState, useRef, useLayoutEffect } from './lib.js';
 import { mapControls } from './map-controls.js';
-import { Seg } from './ui.js';
+import { Seg, useBackDismiss } from './ui.js';
 import { groups, muscleRegions, heatLevel } from './core/muscles.js';
 import { figures } from './anatomy-paths.js';
 
@@ -41,6 +41,7 @@ export function useMuscleChoice(commit, action, count) {
   const [pending, setPending] = useState(null);
   const key = pending?.key;
   const clear = () => setPending(null);
+  useBackDismiss(!!key, clear);
   const offer = (id, source = 'map') => setPending(id ? { key: id, source } : null);
   function bar(source, row, value) {
     if (!key || pending.source !== source || (row && row !== key)) return null;

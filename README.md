@@ -1,4 +1,4 @@
-# Setlog Duo 2.0.34
+# Setlog Duo 2.0.35
 
 An offline workout tracker for one or two people sharing a phone. This fork builds on [Setlog](https://github.com/laurinlibossek/setlog).
 
@@ -41,6 +41,8 @@ Open Setlog Duo using the link above. On Android, use Chrome's **Add to Home scr
 
 
 ## Android and updates
+
+Use the Android Back button or gesture to close the top dialog, return to the previous screen or minimize a running workout. Tap the workout bar to resume. Back at Workout home leaves Setlog.
 
 1. Finish any open workout and export a JSON backup from Profile → Settings. Keep it private.
 2. Keep the same site address. This repository tracks the Pages runtime at the root as well as the source in `setlog/`. When publishing manually, extract only the Pages archive into the published directory. Keep index.html and sw.js together. Never publish personal files.

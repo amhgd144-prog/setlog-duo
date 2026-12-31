@@ -5,7 +5,7 @@ import {
 } from './lib.js';
 import { Icon } from './icons.js';
 import {
-  S, emit, subscribe, useStore, profiles, getWorkout, setActiveProfile, profileLabel, profileInitial, getProfile,
+  S, emit, subscribe, useStore, profiles, getWorkout, setActiveProfile, profileLabel, profileInitial, getProfile, flushActive,
 } from './store.js';
 import { uid } from './util.js';
 
@@ -16,24 +16,29 @@ export const nav = {
   stacks: Object.fromEntries(TABS.map((t) => [t, []])),
   sheetOpen: false,
 };
-// Screens with unsaved edits register a check, so tapping their tab again
-// (which goes back to the tab's first screen) asks before throwing them away.
+// Keep each visited tab once. Selecting Workout explicitly returns home.
+const trail = ['workout'];
+// Guard unsaved screens and full-screen forms on Back or a tab reset.
 const leaveGuards = new Map(); // nav entry key -> () => true when there are unsaved changes
 export function useLeaveGuard(key, isDirty) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!key) return undefined;
     leaveGuards.set(key, isDirty);
     return () => leaveGuards.delete(key);
-  }, [key]);
+  }, [key, isDirty]);
 }
+const confirmLeave = () => confirmDialog({ title: tr('Discard changes?'), ok: tr('Discard'), cancel: tr('Keep editing'), destructive: true });
 export async function setTab(t) {
   if (nav.tab === t && nav.stacks[t].length) {
     const dirty = nav.stacks[t].some((e) => leaveGuards.get(e.key)?.());
-    if (dirty) {
-      const ok = await confirmDialog({ title: tr('Discard changes?'), ok: tr('Discard'), cancel: tr('Keep editing'), destructive: true });
-      if (!ok) return;
-    }
+    if (dirty && !await confirmLeave()) return;
     nav.stacks[t] = [];
+  }
+  if (t === 'workout') trail.length = 1;
+  else if (t !== nav.tab) {
+    const index = trail.indexOf(t);
+    if (index >= 0) trail.splice(index, 1);
+    trail.push(t);
   }
   nav.tab = t;
   emit('nav');
@@ -59,14 +64,22 @@ export function closeProfileScreens(restoring = false) {
   return true;
 }
 export function push(screen, props = {}) {
-  nav.stacks[nav.tab].push({ key: uid(), screen, props });
+  const returnWorkout = nav.sheetOpen ? S.active?.id : null;
+  nav.sheetOpen = false;
+  nav.stacks[nav.tab].push({ key: uid(), screen, props, returnWorkout });
   emit('nav');
 }
 export function pop() {
-  nav.stacks[nav.tab].pop();
+  const entry = nav.stacks[nav.tab].pop();
+  if (entry?.returnWorkout && entry.returnWorkout === S.active?.id) nav.sheetOpen = true;
   emit('nav');
 }
-export function openSheet() { nav.sheetOpen = true; emit('nav'); }
+export function openSheet() {
+  // Resuming manually supersedes any earlier trip from the sheet to exercise info.
+  for (const stack of Object.values(nav.stacks)) for (const entry of stack) entry.returnWorkout = null;
+  nav.sheetOpen = true;
+  emit('nav');
+}
 export function closeSheet() { nav.sheetOpen = false; emit('nav'); }
 
 // ---------- modals ----------
@@ -93,10 +106,121 @@ export const confirmDialog = (props) => openModal('confirm', props).then((v) => 
 export const actionSheet = (props) => openModal('actions', props);
 /** promptDialog({title, message, value, placeholder, ok, inputMode}) -> string|null */
 export const promptDialog = (props) => openModal('prompt', props).then((v) => (v === undefined ? null : v));
-/** Full-screen custom modal: render(close) */
+/** Full-screen custom modal: render(close, navKey) */
 export const openScreenModal = (render) => openModal('screen', { render });
 /** Centered custom dialog: render(close) */
 export const openDialog = (render) => openModal('dialog', { render });
+
+// Some controls expand inside a screen or picker. A covered control must
+// never intercept Back from the dialog or detail screen above it.
+const dismissals = new Map();
+const topLayer = () => modals.at(-1) || (nav.sheetOpen ? S.active : nav.stacks[nav.tab].at(-1) || nav.tab);
+export function useBackDismiss(open, dismiss) {
+  const latest = useRef();
+  latest.current = dismiss;
+  useLayoutEffect(() => {
+    if (!open) return;
+    const owner = topLayer();
+    dismissals.set(owner, latest);
+    emit('back');
+    return () => {
+      if (dismissals.get(owner) === latest) dismissals.delete(owner);
+      emit('back');
+    };
+  }, [open]);
+}
+
+function backDepth() {
+  let depth = trail.length - 1 + modals.length + Number(nav.sheetOpen) + dismissals.size;
+  for (const tab of trail) {
+    for (const entry of nav.stacks[tab]) {
+      depth++;
+      if (entry.returnWorkout && entry.returnWorkout === S.active?.id) depth++;
+    }
+  }
+  return depth;
+}
+
+async function stepBack() {
+  const layer = topLayer();
+  const dismiss = dismissals.get(layer);
+  if (dismiss) return dismiss.current();
+  const modal = modals.at(-1);
+  const screen = nav.stacks[nav.tab].at(-1);
+  const key = modal?.id ?? (nav.sheetOpen ? null : screen?.key);
+  if (leaveGuards.get(key)?.()) {
+    if (!await confirmLeave() || topLayer() !== layer) return;
+  }
+  if (modal) modal.resolve(undefined);
+  else if (nav.sheetOpen) {
+    flushActive();
+    closeSheet();
+  } else if (screen) pop();
+  else if (trail.length > 1) {
+    trail.pop();
+    nav.tab = trail.at(-1);
+    emit('nav');
+  }
+}
+
+// Android Back traverses browser history. Store only depth, never screen
+// props, workout data or modal callbacks. At home there is no exit blocker.
+export function installBackNavigation(browser = window) {
+  const history = browser.history;
+  const readDepth = () => {
+    const value = history.state?.setlogDepth;
+    return Number.isSafeInteger(value) && value > 0 && value < history.length ? value : 0;
+  };
+  let depth = readDepth();
+  let unwinding = false;
+  let timer;
+  function sync() {
+    if (unwinding) return;
+    const target = backDepth();
+    try {
+      if (target < depth) {
+        // In-app close, tab reset, reload or Forward into a stale entry.
+        // Wait for this traversal before acting on further UI changes.
+        unwinding = true;
+        history.go(target - depth);
+      }
+      while (depth < target) {
+        history.pushState({ setlogDepth: depth + 1 }, '');
+        depth++;
+      }
+    } catch {
+      // A sandboxed preview may disallow history changes.
+      unwinding = false;
+    }
+  }
+  function schedule() {
+    // Coalesce a menu closing and its chosen dialog opening in the same turn.
+    clearTimeout(timer);
+    timer = setTimeout(sync, 0);
+  }
+  function traverse() {
+    // A shared link opened inside this document already added an entry.
+    // Reuse it for the import prompt instead of leaving a blank step below it.
+    if (browser.location.hash.includes('template=')) {
+      history.replaceState({ setlogDepth: ++depth }, '');
+      schedule();
+      return;
+    }
+    const previous = depth;
+    depth = readDepth();
+    if (!unwinding && depth < previous) stepBack();
+    unwinding = false;
+    schedule();
+  }
+  const unsubscribe = subscribe(['nav', 'modals', 'back'], schedule);
+  browser.addEventListener('popstate', traverse);
+  sync();
+  return () => {
+    unsubscribe();
+    clearTimeout(timer);
+    browser.removeEventListener('popstate', traverse);
+  };
+}
 
 function ConfirmDialog({ props, close }) {
   const {
@@ -108,15 +232,7 @@ function ConfirmDialog({ props, close }) {
     if (!destructive) return;
     safe.current?.focus();
     const timer = setTimeout(() => arm(true), 450);
-    const marker = { confirm: crypto.randomUUID?.() || String(Date.now()) };
-    const back = () => close(false);
-    history.pushState(marker, '', location.href);
-    window.addEventListener('popstate', back, { once: true });
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('popstate', back);
-      if (history.state?.confirm === marker.confirm) history.back();
-    };
+    return () => clearTimeout(timer);
   }, []);
   return html`<div class="dialog" role="alertdialog" aria-modal="true" aria-label=${title}>
     ${title && html`<h3>${title}</h3>`}
@@ -172,7 +288,7 @@ export function ModalHost() {
   return html`${modals.map((m, i) => {
     const close = (v) => m.resolve(v);
     if (m.kind === 'screen') {
-      return html`<div key=${m.id} class="fs" style=${`z-index:${50 + i * 2}`}>${m.props.render(close)}</div>`;
+      return html`<div key=${m.id} class="fs" style=${`z-index:${50 + i * 2}`}>${m.props.render(close, m.id)}</div>`;
     }
     const middle = m.kind !== 'actions';
     let body;

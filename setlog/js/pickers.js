@@ -9,7 +9,7 @@ import { loggedFields } from './calc.js';
 import {
   BODY_PARTS, BODY_PART_LABEL, CATEGORIES, CATEGORY_LABEL,
 } from './seed.js';
-import { NavBar, openScreenModal, toast, confirmDialog } from './ui.js';
+import { NavBar, openScreenModal, toast, confirmDialog, useBackDismiss, useLeaveGuard } from './ui.js';
 import { plural } from './util.js';
 import { filterExercises, recentExercises, toggleSelection } from './core/catalog.js';
 
@@ -71,6 +71,7 @@ function ExerciseRow({ ex, multi, position, onClick, count }) {
 
 function SelectionBar({ ids, remove, add }) {
   const [open, setOpen] = useState(false);
+  useBackDismiss(open, () => setOpen(false));
   return html`<div class="bottom-bar selection-bar">
     ${open && html`<ol id="selection-review" aria-label="Selected exercises">
       ${ids.map((id, i) => {
@@ -148,18 +149,21 @@ function Picker({ multi, title, profileId, target, close }) {
 
 /** Create (ex = null) or edit an exercise. Resolves to the saved exercise or undefined. */
 export function editExercise(ex, preset = {}) {
-  return openScreenModal((close) => html`<${ExerciseForm} ex=${ex} preset=${preset} close=${close} />`);
+  return openScreenModal((close, key) => html`<${ExerciseForm} ex=${ex} preset=${preset} close=${close} navKey=${key} />`);
 }
 
 import {mapping} from './core/muscles.js';
 import {MusclePicker} from './screens/muscles.js';
-function ExerciseForm({ ex, preset, close }) {
+function ExerciseForm({ ex, preset, close, navKey }) {
   const [muscles,change]=useState(()=>mapping(ex));
   const [increment,step]=useState(ex?.increment||2.5);
   const [name, setName] = useState(ex?.name || preset.name || '');
   const [category, setCategory] = useState(ex?.category || preset.category || 'machine');
   const [bodyPart, setBodyPart] = useState(ex?.bodyPart || preset.bodyPart || 'chest');
   const [notes, setNotes] = useState(ex?.notes || '');
+  const fields = JSON.stringify([name, category, bodyPart, notes, increment, muscles]);
+  const initial = useRef(fields);
+  useLeaveGuard(navKey, () => fields !== initial.current);
   const ref = useRef();
   useEffect(() => { if (!ex) setTimeout(() => ref.current?.focus(), 250); }, []);
   const save = async () => {

@@ -2,6 +2,12 @@
 
 Run `node scripts/context.mjs ui` for this guide. Read the project instructions and current change history before editing. Paths in the tables start at `setlog/js/`.
 
+## Android Back (2.0.35)
+
+The app shell calls `installBackNavigation` in ui.js once. Browser entries contain only `setlogDepth`. Navigation, modal and inline dismissal events update that depth together. An in-app close uses history.go and consumes its own popstate. The handler also removes stale steps on reload or Forward. Keep destructive confirmations on the common modal stack so one Back cannot cancel the question and close the underlying workout.
+
+Register inline previews with `useBackDismiss` and edited screens or full-screen forms with `useLeaveGuard`. See anatomy.js, pickers.js and screens/progress.js. In editor.js push exercise info directly from the sheet. This records the running workout ID in memory and allows pop to restore that session. A manual resume clears the return path. See tests/navigation.test.mjs and [browser checks](TESTING.md#android-back-2035).
+
 ## Finish and review (2.0.34)
 
 The active sheet passes its scroll container to finishFlow. Use unloggedExercises with the actual pending row references so template hints stay blank. Review uses revealExercise on the first missing entry ID. Keep intentionally skipped lanes out of the dialog. Recap is shared by Solo and the selected saved Duo participant. Use allSessions(undefined, profileId) and the saved workout, never the current tab's profile. Workout home hides BackupReminder while a draft is active.

@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-31 | 2.0.35 | Android Back navigation
+
+- Handle browser and Android Back centrally. Close the current overlay, minimize the workout, return through nested screens and revisit recent tabs. Keep Workout home free to exit. Preserve active Solo and Duo drafts and timers. Check for unsaved template, history and exercise edits. History stores only navigation depth. No changes to the database or backup formats.
+- Changed setlog/js/{app,ui,editor,pickers,anatomy,screens/progress,store}.js and setlog/sw.js with Pages mirrors, tests/{navigation,duo}.test.mjs, README.md and docs/{AGENT_GUIDE,CHANGELOG,FEATURES,TESTING,WORKOUT_UI}.md. Based on local 2.0.34 (adaee42) using a separate index to preserve ui/refresh.
+- npm unavailable. Ran the package command directly with Node 24. All 138 tests passed and 72 runtime paths matched byte for byte. [Mobile browser checks](docs/TESTING.md#android-back-2035) covered nested navigation, rapid Back, confirmations, exercise info, offline recovery and normal exit using synthetic drafts outside Git. Physical Android, installed updates and publication unverified.
+
 ## 2026-12-30 | 2.0.34 | Finish review, backup reminders, workout summary and weekly muscle trends
 
 - Review unlogged exercises by participant before saving. Preserve pending, skipped and empty-session handling. Share the existing Profile JSON reminder with idle Workout. Compare best working sets with the same person's previous session, keep records and totals and show weighted muscle distribution. Compare all 30 groups with up to five earlier weeks using the selected counting method. No changes to storage, exports or PR rules.

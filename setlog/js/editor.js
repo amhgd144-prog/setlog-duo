@@ -21,7 +21,7 @@ import {
   uid, fmtDigits, fmtClock, parseNum, fmtNum, plural, numToInput,
 } from './util.js';
 import {
-  actionSheet, promptDialog, toast, openScreenModal, openDialog, confirmDialog, NavBar, useForce, push, closeSheet,
+  actionSheet, promptDialog, toast, openScreenModal, openDialog, confirmDialog, NavBar, useForce, push,
 } from './ui.js';
 import { pickExercises } from './pickers.js';
 import { openTools } from './tools.js';
@@ -258,7 +258,7 @@ function DuoExerciseBlock({
     }
     if (choice === 'plates') openTools({ tab: 'plates' });
     if (choice === 'reorder') reorder(draft, onChange);
-    if (choice === 'info') { closeSheet(); push('exercise', { id: ex.id }); }
+    if (choice === 'info') push('exercise', { id: ex.id });
     if (choice === 'remove') {
       if(!await confirmDialog({title:'Remove '+ex.name+'?',message:'All sets in this card will be removed.',ok:'Remove',destructive:true}))return;
       const i = draft.exercises.indexOf(entry);
@@ -650,10 +650,7 @@ function ExerciseBlock({
       openTools({ tab: 'plates', weight: v !== null && v !== undefined ? (wUnit() === 'lb' ? v * 0.45359237 : v) : undefined });
     }
     if (choice === 'reorder') reorder(draft, onChange);
-    if (choice === 'info') {
-      if (mode === 'active') closeSheet();
-      push('exercise', { id: ex.id });
-    }
+    if (choice === 'info') push('exercise', { id: ex.id });
     if (choice === 'remove') {
       if(!await confirmDialog({title:'Remove '+ex.name+'?',message:'All sets in this card will be removed.',ok:'Remove',destructive:true}))return;
       const i = draft.exercises.indexOf(entry);

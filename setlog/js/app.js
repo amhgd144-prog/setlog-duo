@@ -7,7 +7,7 @@ import {
   S, load, useStore, subscribe, ui, flushActive, emit, profileLabel,
 } from './store.js';
 import {
-  nav, TABS, setTab, ModalHost, ToastHost, toast,
+  nav, TABS, setTab, ModalHost, ToastHost, toast, installBackNavigation,
 } from './ui.js';
 import { WorkoutSheet, MiniBar } from './sheet.js';
 import { WorkoutTab, TemplateEditScreen, offerSharedTemplate } from './screens/workout.js';
@@ -208,13 +208,14 @@ window.addEventListener('pagehide', () => flushActive());
 subscribe(['active', 'settings'], syncWakeLock);
 subscribe(['settings'], applyTheme);
 
+if (!window.SETLOG_PREVIEW) installBackNavigation();
 render(html`<${ErrorBoundary}><${Shell} /><//>`, document.getElementById('app'));
 registerSW();
 // a shared template link: …/setlog/#template=…
 function checkSharedLink() {
   if (!/template=/.test(location.hash)) return;
   const h = location.hash;
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(history.state, '', location.pathname + location.search);
   offerSharedTemplate(h);
 }
 window.addEventListener('hashchange', () => { if (S.ready) checkSharedLink(); });

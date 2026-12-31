@@ -1,7 +1,7 @@
 import { Icon } from '../icons.js';
 import { html, useState, useMemo } from '../lib.js';
 import { S, useStore, workoutsFor, profileLabel, getProfile, withProfileCalc } from '../store.js';
-import { Screen, Seg, push, nav } from '../ui.js';
+import { Screen, Seg, push, nav, useBackDismiss } from '../ui.js';
 import { fmt, fmtClock, kgTo, fmtNum } from '../util.js';
 import { setText, wUnit } from '../format.js';
 import { niceTicks } from '../charts.js';
@@ -21,10 +21,10 @@ export function ProgressTab(){
  if(nav.tab!=='progress')return null;
  return html`<${Screen} large="Progress" variant="journal-progress">
  <div style="margin-bottom:6px"><${Seg} options=${['Exercises','Muscles'].map(value=>({value,label:value}))} value=${view} onChange=${switchTo}/></div>
- <div hidden=${view!=='Exercises'}><${ExerciseGraph}/></div>
+ <div hidden=${view!=='Exercises'}><${ExerciseGraph} visible=${view==='Exercises'}/></div>
  ${view==='Muscles'&&html`<${Muscles}/>`}<//>`;
 }
-function ExerciseGraph() {
+function ExerciseGraph({ visible }) {
   useStore('workouts','exercises','settings','profiles','profile','nav');
   const [id,choose] = useState('');
   const [query,search] = useState('');
@@ -41,6 +41,7 @@ function ExerciseGraph() {
   const [months,setMonths] = useState(0);
   const [warmups,toggle] = useState(false);
   const [selection,pick] = useState('');
+  useBackDismiss(visible && editing && all.length > 0, () => open(false));
   if (nav.tab !== 'progress') return null;
   const profiles = S.settings.duoEnabled && html`<${Seg}
     options=${['p1','p2','both'].map(value=>({value,label:value==='both'?'Both':profileLabel(value)}))}

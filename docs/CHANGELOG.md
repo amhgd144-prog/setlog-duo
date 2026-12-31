@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.35
+
+Android Back now closes one dialog or screen at a time, minimizes a running workout and returns through recent tabs. Back asks before discarding edits to a template, past workout or exercise.
+
 ## 2.0.34
 
 Finish flags missed exercises per person. The new summary compares best sets and shows muscle distribution. Workout now shares Profile's backup reminder. In Progress > Muscles, compare the last seven days with your own weekly average.
