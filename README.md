@@ -1,4 +1,4 @@
-# Setlog Duo 2.0.36
+# Setlog Duo
 
 An offline workout tracker for one or two people sharing a phone. This fork builds on [Setlog](https://github.com/laurinlibossek/setlog).
 
@@ -12,6 +12,7 @@ An offline workout tracker for one or two people sharing a phone. This fork buil
 - Review sessions and a calendar in History, or log a past workout.
 - Explore exercise trends and compare weekly sets with your average in Progress > Muscles. Open a muscle to review its role in each logged exercise and collapse or expand the three lists.
 - Search the exercise library and view details, records, notes, and history.
+- Explore 310 built-ins and 30 muscle groups. Progress > Muscles > Details > Exercise rankings shows rated options for muscle growth, even before the first workout.
 - Track body and circumference measurements over time.
 - Back up your log from the reminder on Workout or Profile.
 - See weekly stats, records, calculators, and backup options in Profile.
@@ -63,14 +64,10 @@ For desktop testing run `node scripts/preview.mjs` and visit http://localhost:80
 
 The static app lives in `setlog/`. No build step is needed. See [LICENSE](LICENSE).
 
-Start with [AGENTS.md](AGENTS.md) and the [agent guide](docs/AGENT_GUIDE.md) to find a feature, its code and tests. Check [current behavior](docs/FEATURES.md) and [open questions](docs/ROADMAP.md) before planning. See [architecture](docs/ARCHITECTURE.md), [data compatibility](docs/DATA_MODEL.md), [calculations](docs/CALCULATIONS.md), [testing](docs/TESTING.md) and [release notes](docs/CHANGELOG.md). DUO-1.8.md and docs/upstream/ are historical references.
+Start with [AGENTS.md](AGENTS.md). Run `node scripts/context.mjs` to check the app version and list topics. Add `workout`, `muscles`, `backup`, `ui` or a feature name such as `History` to find related files and tests. Run `node scripts/check.mjs` for the full suite with a short summary. Use [release checks](docs/TESTING.md#scope) for affected browser flows.
 
-### Starting a new session
+Edit the app in `setlog/`. The Pages workflow uploads this directory. Keep the root runtime mirror in sync with [the mirror command](docs/TESTING.md#running-the-suite). The two READMEs are separate.
 
-The source of truth for runtime edits is `setlog/`. Tests and preview use it. Mirror runtime changes to the corresponding root paths for Pages. Keep this README separate from `setlog/README.md`. A local ZIP or generated text export can be stale. Check the working tree and remote before editing.
+Look up [code ownership](docs/AGENT_GUIDE.md), [features](docs/FEATURES.md), [open questions](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [data compatibility](docs/DATA_MODEL.md), [calculations](docs/CALCULATIONS.md) and [release notes](docs/CHANGELOG.md) as needed. DUO-1.8.md and docs/upstream/ are historical.
 
-The current release has 310 built-ins and 30 muscle groups. Progress > Muscles > Details > Exercise rankings shows rated options for muscle growth, even before the first workout.
-
-For exercise search, picking, or workout navigation, run `node scripts/context.mjs ui`. It prints the [workout UI guide](docs/WORKOUT_UI.md) with file paths, function names, behavior and focused tests. Update that guide when these flows change.
-
-For a portable subset run `node scripts/context.mjs muscles > Setlog_Source.txt` from the project root. Substitute `workout` or `backup` for those topics. Regenerate after changes. The script prints selected files only. Keep the generated copy out of Git.
+To export source and docs for a handoff, use `node scripts/context.mjs muscles --full > Setlog_Source.txt`. The workout and backup topics also support full exports. Use `ui --full` for the workout UI guide. Keep generated exports out of Git.

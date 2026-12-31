@@ -1,5 +1,14 @@
 # Release checks
 
+## Scope
+
+Run `node scripts/check.mjs` once after edits. It runs every test and prints totals. For failures, rerun only the named file with `node --test tests/duo.test.mjs` or its equivalent. The sections below are references for specific changes.
+
+- Docs and tooling need targeted command, link or output checks. Skip browsers for these and for isolated logic covered by tests.
+- For copy and CSS inspect the affected screen at a phone width and any changed breakpoint. Check relevant themes if appearance changes.
+- For interactions try the changed path and its cancel or error case. Include both profiles and unequal lanes where relevant.
+- For storage, recovery, imports, navigation or offline changes use a disposable browser profile. Check affected reload, upgrade, older data, offline and profile-isolation scenarios. Use synthetic data. Record gaps and distinguish simulated results from device checks.
+
 ## Template folders (2.0.36)
 
 Run the full suite including tests/folder-share.test.mjs and tests/recovery.test.mjs. Use a disposable profile. Put three templates and an archived one in a folder. Check Share folder lists three and sends one link. Open it, cancel with Back, then paste and confirm. Expect a numbered copy with a shared custom exercise created once. Try a truncated link, a single template, a folder with long notes and an empty folder. Check the file path, a fresh launch from a link and offline reload.
@@ -99,7 +108,7 @@ These local probes are outside Git. This follow-up did not cover physical Androi
 
 ## Agent guide and prior evidence
 
-For handoffs, run `node scripts/context.mjs workout`, `node scripts/context.mjs muscles` and `node scripts/context.mjs backup`. Verify each includes [the guide](AGENT_GUIDE.md), the change history and the [roadmap](ROADMAP.md) once. Check referenced files, release labels and links against the current checkout. Keep generated exports out of Git.
+Use `node scripts/context.mjs workout` for a compact lookup. The context and guide tests check source paths, test names and opt-in `--full` exports. Keep generated files out of Git.
 
 | Scope | Evidence | Limits |
 | --- | --- | --- |
@@ -111,9 +120,9 @@ When retesting, report the exact build, browser, viewport, number of saved recor
 
 ## Running the suite
 
-From the repository root run `npm test`. If npm is unavailable, run the same package script directly with `node --test tests/*.test.mjs` on Node 22+. No installation is required. Report which command ran. For documentation-only changes, check links, handoff output and version references. Browser checks below apply to affected app behavior.
+From the repository root run `node scripts/check.mjs` on Node 20+. It uses the same test files as `npm test` and works without npm. CI retains the full report. No installation is required.
 
-For release parity compare `setlog/index.html`, `setlog/sw.js`, `setlog/manifest.webmanifest` and the contents of `setlog/js/`, `setlog/css/` and `setlog/icons/` with their root counterparts. Check added and removed assets too. The two README files serve different audiences.
+Run `node scripts/mirror.mjs` to compare runtime paths and bytes both ways. Supply changed paths, for example `node scripts/mirror.mjs setlog/js/store.js setlog/sw.js setlog/css/app.css`, to copy selected files and check all runtime paths. Review any reported differences. The tool never deletes files. Handle intentional removals in both locations. The READMEs are independent.
 
 For artwork changes, check Both, Front and Back at 360 and 412 CSS pixels in Light, Dark, Auto (both system appearances), Strawberry Matcha and Intense Red. Confirm a hip abductor assignment survives switching views and clears from either side. Confirm all 30 group IDs are reachable across the two figures, both sides select the same group, and each selection matches the list in Progress and the editor. Check small adjacent regions, ordinary scrolling and offline reload. Automated seed coverage alone cannot verify anatomical alignment.
 
@@ -123,7 +132,7 @@ Restore a 2.0.1 catalog and verify the renamed Y-raise retains its ID. Check low
 
 For catalog upgrades, check an empty install and a schema 2 restore with a custom Reverse Crunch. Verify the custom ID survives, then check a different logging category stays separate. In Exercises, edit Kelso Shrug (T-Bar) and verify Mid back is primary and Grip is stabilizing. Reopen offline and find Supported Split Squat (Dumbbell).
 
-Run npm test on Node 20+. Tests cover core calculations, seed coverage, CSV, backup migration, profiles and offline asset inventory. Browser checks require a separate test profile and sample data.
+Tests cover core calculations, seed coverage, CSV, backup migration, profiles and offline asset inventory. Browser checks require a separate test profile and sample data.
 
 1. Serve with node scripts/preview.mjs. Open localhost:8080. Use a mobile viewport and verify light and dark themes.
 2. Restore a test schema 1 file then a schema 2 file. Verify profiles, exact dates, notes and timed sets after export and restore. Reject damaged input without replacing records.
@@ -176,7 +185,7 @@ At 360 and 412 CSS pixels, check all six tabs in each palette. Verify the active
 
 ## Exercise selection and workout navigation (2.0.22)
 
-Run `node scripts/context.mjs ui` for the implementation guide and Node test paths. Use a disposable profile with synthetic data at 360 and 412 CSS pixels.
+Run `node scripts/context.mjs ui` for file and test paths. Use a disposable profile with synthetic data at 360 and 412 CSS pixels.
 
 1. In Exercises, scroll far down and type `bp bb`. Check the list starts at the first barbell match, with the correct result count. Choose Back, clear the text and verify Back remains selected. Select Cardio, then All. Try both profile names, each sort and Show hidden exercises.
 2. Give each person different history. With p1 active, choose p2 above Add exercises in Duo. Confirm the subtitle, Recent rows and session counts belong to p2. Select a Recent item and check its alphabetical copy shares the same number. Pick two more across different searches. Remove the middle item in Review and verify renumbering. Clear an empty search and add. Expect two cards in order, p1 skipped on each and the target reset to Both.

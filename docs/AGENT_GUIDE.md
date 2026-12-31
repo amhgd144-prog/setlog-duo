@@ -2,22 +2,13 @@
 
 Start here to find existing behavior, the code that owns it and the checks to run. The [feature reference](FEATURES.md) describes the controls. The [roadmap](ROADMAP.md) separates implemented work from ideas. A local commit does not establish deployment. The [change history](../CHANGELOG.md) records evidence by release.
 
-## Identify the copy first
+## Checkout
 
-**Windows checkout on this PC.** Use `C:\workspace\setlog-ui` for Setlog development, tests, commits and manual publishing commands. `C:\Setlog` is a backup only. If starting there, switch to the active checkout and read its AGENTS.md and CHANGELOG.md before planning. Verify the version from the active files on each task.
+Use `C:\workspace\setlog-ui` on this PC. The local development branch is `setlog-dev`. Commit directly on it. Other worktrees, release branches and the backup in `C:\Setlog` can be older. Get the version and relevant rows with `node scripts/context.mjs <topic>`. The table uses paths relative to `setlog/js/` and test names under `tests/*.test.mjs`.
 
-On 2026-12-31 this checkout was updated to **2.0.36**. Compare against local branch `release/setlog-2.0.36`, based on 2.0.35 (`4029bc8`). The linked checkout still has `ui/refresh` at 2.0.25, with later releases appearing as local edits. Include untracked files in comparisons. Do not reset or discard them. Use a temporary Git index based on the latest release for local release commits if HEAD still lags.
+If still on `ui/refresh` at 2.0.25, many apparent edits may already belong to `setlog-dev`. Check the staged index first. With a disposable GIT_INDEX_FILE, run `git read-tree setlog-dev`, then `git diff --name-status` and `git ls-files --others --exclude-standard` to identify real differences. Preserve local work. Once verified clean, with the normal index and no staged edits, `git read-tree setlog-dev` followed by `git switch setlog-dev` aligns Git without replacing app files. If the worktree index is locked by permissions, leave it alone and use a temporary index based on setlog-dev for a scoped local commit. Advance only that branch, checking its previous hash. Never discard edits.
 
-1. Run `git status -sb`, `git log -3 --oneline --decorate` and `git worktree list`. Compare `APP_VERSION` in `setlog/js/store.js` with `VERSION` in `setlog/sw.js`. Inspect uncommitted changes before attributing a feature to a release. Separate clones have separate worktree lists.
-2. Edit runtime files in `setlog/`. Preview and tests read that tree. The Pages workflow uploads it on pushes to main. The root runtime is a tracked mirror. Check names and contents both ways, including removed assets. Leave the two READMEs distinct.
-3. Use the table below to trace a change through the screen, logic and tests. Paths start in `setlog/js/`. Test names such as `duo` mean `tests/duo.test.mjs`. A test here usually covers the underlying logic. Use [browser checks](TESTING.md) for the interaction.
-
-## Differences between local copies on 2026-12-28
-
-The older `C:/Setlog` working folder reported 2.0.20 over Git commit `e48beb0`. The newer `C:/workspace/setlog-ui` history contains 2.0.21 (`e81babf`, layout refresh) and 2.0.22 (`25e5388`, exercise selection and navigation). The following two changes are specific to 2.0.22. Check [the workout UI guide](WORKOUT_UI.md) for details.
-
-- `core/catalog.js` shares search across the library and picker. Recent shows up to six distinct visible movements for the chosen person. Both uses the active profile. Review preserves tap order across filters. Cancel abandons the selection.
-- The All / Remaining jump filter includes empty participating lanes under Remaining. Fully skipped cards stay accessible under All. See `hasRemainingSets` and `JumpDialog`. Run `node scripts/context.mjs ui` in 2.0.22 for the short guide. Its dedicated checks are in `tests/catalog.test.mjs`, `tests/context.test.mjs` and `tests/workout-ui.test.mjs`.
+The preview, tests and Pages deployment use `setlog/`. See [mirror checks](TESTING.md#running-the-suite) for the tracked root copies. See [the workout UI guide](WORKOUT_UI.md) for search, picking and navigation.
 
 ## Where to look
 
@@ -56,6 +47,6 @@ The older `C:/Setlog` working folder reported 2.0.20 over Git commit `e48beb0`. 
 - `touchActive` schedules a save after 250 ms. Check and uncheck flush immediately. On load, `recoverDraft` compares valid IndexedDB and localStorage copies before trying the previous snapshot and legacy repair. `finishActive` extracts eligible records with a common `duoGroupId`. `db.closeDraft` writes them and clears database drafts in one transaction. Discard closes without history. Exercise this in a disposable browser profile.
 - `snapshot()` excludes active recovery state. Schema 1 records without a profile migrate to p1. Schema 2 preserves both. Validate before replacing data. Combined CSV matches distinct names and imports one selected person at a time. CSV timestamps use local seconds. JSON preserves millisecond timestamps. See [data model](DATA_MODEL.md).
 - `app.js` registers the service worker, checks on return to the foreground and offers Update for a waiting worker. The manifest requests dark launch and system colors. The installed Android shell can refresh independently of page content. Auto, Light, Dark, Strawberry Matcha and Intense Red remain available. Inherited German strings and language selection exist. Keep new copy English.
-- `scripts/preview.mjs` serves the app locally. `scripts/context.mjs` prints selected source and documentation. `scripts/themes-from-css.mjs` generates `core/themes.js`. The offline test traces imports from `app.js`. The test entry point `core/index.js` and generated theme table are outside that runtime graph. Keep vendor files intact.
+- `scripts/preview.mjs` serves the app locally. `scripts/context.mjs` lists relevant files and tests, with full handoffs via --full. `scripts/themes-from-css.mjs` generates `core/themes.js`. The offline test traces imports from `app.js`. The test entry point `core/index.js` and generated theme table are outside that runtime graph. Keep vendor files intact.
 
-For changes, update the relevant row and its tests, then record what was actually verified in the [change history](../CHANGELOG.md). Check the [open questions](ROADMAP.md) before proposing a duplicate feature.
+When ownership or behavior changes, correct any stale rows and tests. Record verification in the [change history](../CHANGELOG.md). Check the [open questions](ROADMAP.md) before proposing a duplicate feature.

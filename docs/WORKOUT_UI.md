@@ -1,6 +1,6 @@
 # Exercise selection and workout navigation
 
-Run `node scripts/context.mjs ui` for this guide. Read the project instructions and current change history before editing. Paths in the tables start at `setlog/js/`.
+Run `node scripts/context.mjs ui` for a file lookup or add `--full` for this guide. Paths in the tables start at `setlog/js/`.
 
 ## Template sharing (2.0.36)
 

@@ -24,7 +24,7 @@ test('agent guide points to existing modules and regression suites', () => {
 test('each source handoff contains the guide, decisions and current history once', () => {
   const script = fileURLToPath(new URL('scripts/context.mjs', root));
   for (const scope of ['workout', 'muscles', 'backup']) {
-    const output = execFileSync(process.execPath, [script, scope], { encoding: 'utf8' });
+    const output = execFileSync(process.execPath, [script, scope, '--full'], { encoding: 'utf8' });
     const paths = Array.from(output.matchAll(/^===== (.+) =====$/gm), m => m[1]);
     assert.equal(new Set(paths).size, paths.length, scope);
     for (const name of ['AGENTS.md', guide, 'CHANGELOG.md', 'docs/ROADMAP.md']) {

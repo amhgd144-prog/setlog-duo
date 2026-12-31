@@ -2,7 +2,13 @@
 
 Use this file to find when a change happened and where to inspect it. For current behavior see [Features](docs/FEATURES.md), for release highlights see [Release notes](docs/CHANGELOG.md), and for validation see [Testing](docs/TESTING.md).
 
-Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
+For development start with [AGENTS.md](AGENTS.md). Use this history for the relevant change only. Module paths below start at `setlog/js/` unless stated otherwise.
+
+## 2026-12-31 | Development workflow (runtime unchanged at 2.0.36)
+
+- Use compact topic lookups by default, opt-in full handoffs, short test summaries, targeted browser checks and explicit mirror paths. Verify version format and equality without pinning a release in tests. Changed AGENTS.md, README.md, docs/{AGENT_GUIDE,TESTING,WORKOUT_UI}.md, scripts/{context,check,mirror}.mjs and tests/{agent-guide,context,duo}.test.mjs.
+- Confirmed the working files matched 418f1df before edits. Created setlog-dev there. This checkout denied access to the linked Git index lock, so the local commit uses a temporary index. The one-time switch from ui/refresh remains manual.
+- Node 24 passed 143 tests. All 72 runtime paths matched. Verified compact and full outputs, simulated test failure, mirror sync, conflict handling and branch alignment in disposable checks. No npm available. No runtime, storage, browser or deployment changes.
 
 ## 2026-12-31 | 2.0.36 | Share a template folder
 
