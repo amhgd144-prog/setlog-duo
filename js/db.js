@@ -3,8 +3,6 @@
 // background ("Connection to Indexed Database server lost"), so every operation
 // reopens the database and retries once before giving up.
 
-import { unusedUnfiledCopies } from './core/templates.js';
-
 const NAME = 'setlog';
 const VERSION = 1;
 export const STORES = ['exercises', 'workouts', 'templates', 'measurements'];
@@ -87,19 +85,6 @@ export const putMany = (store, arr) => run([store], 'readwrite', (t) => {
 export const addTemplateFolder = (templates, exercises) => run(['templates', 'exercises'], 'readwrite', t => {
   for (const ex of exercises) t.objectStore('exercises').add(ex);
   for (const template of templates) t.objectStore('templates').add(template);
-});
-// A second window may have edited a copy or started using it since preview.
-export const removeTemplateCopies = copies => run(['templates', 'workouts', 'kv'], 'readwrite', t => {
-  const store = t.objectStore('templates');
-  const plans = store.getAll();
-  const current = t.objectStore('kv').get('active');
-  const history = t.objectStore('workouts').getAll();
-  history.onsuccess = () => {
-    const eligible = unusedUnfiledCopies(plans.result, history.result, current.result);
-    const byId = new Map(eligible.map(plan => [plan.id, plan]));
-    if (!copies.every(plan => JSON.stringify(byId.get(plan.id)) === JSON.stringify(plan))) return t.abort();
-    for (const plan of copies) store.delete(plan.id);
-  };
 });
 export const del = (store, id) => run([store], 'readwrite', (t) => { t.objectStore(store).delete(id); });
 export const kvSet = (key, value) => run(['kv'], 'readwrite', (t) => {

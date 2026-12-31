@@ -24,29 +24,6 @@ const VALUE_KEYS = ['w', 'r', 'd', 't'];
 const setType = (s) => s.type || 'normal';
 const setBucket = (s) => (setType(s) === 'warmup' ? 'warmup' : 'work');
 
-// Copies get fresh IDs. Compare the ordered plan, including superset membership,
-// independently of IDs, timestamps and workout history.
-function planKey(t) {
-  const groups = new Map();
-  return JSON.stringify([t.name, t.notes || '', t.exercises.map(e => {
-    if (e.supersetId && !groups.has(e.supersetId)) groups.set(e.supersetId, groups.size);
-    return [e.exerciseId, e.notes || '', e.restSec, e.focus || '', groups.get(e.supersetId),
-      e.sets.map(s => [setType(s), s.w, s.r, s.d, s.t, s.rpe])];
-  })]);
-}
-
-export function matchingFiledPlans(plans, templates) {
-  const filed = new Set(templates.filter(t => t.folder && !t.archived && !t.example).map(planKey));
-  return plans.filter(t => filed.has(planKey(t)));
-}
-
-export function unusedUnfiledCopies(templates, workouts, active) {
-  const used = new Set(workouts.map(w => w.templateId));
-  if (active) used.add(active.templateId);
-  const candidates = templates.filter(t => !t.folder && !t.archived && !t.example && !t.lastUsedAt && !used.has(t.id));
-  return matchingFiledPlans(candidates, templates);
-}
-
 /** "exerciseId#n" per entry, so the n-th Bench Press pairs with the n-th Bench Press. */
 function entryKeys(entries) {
   const n = new Map();

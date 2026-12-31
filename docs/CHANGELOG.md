@@ -1,9 +1,5 @@
 # Changes
 
-## 2.0.39
-
-Folder imports warn you about matching plans. On Workout, tap **Remove duplicates** beside **My templates** to review and remove unused copies of plans already in folders. You can undo the removal.
-
 ## 2.0.38
 
 The Progress title and view switch now scroll offscreen together. In Muscles, the view and zoom controls share a row so you can see more of the map and its color key.

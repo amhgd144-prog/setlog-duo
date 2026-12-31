@@ -2,8 +2,6 @@
 
 ## Sharing template folders
 
-The import preview flags plans that already match active templates in named folders. Removing a folder keeps its plans under **My templates**. If unused copies match plans still in folders, tap **Remove duplicates** beside **My templates**, review the list and confirm. **Undo** restores the same template IDs. The section disappears when empty. Archived plans, plans with any recorded use and plans linked to either profile's history or the current workout are excluded from removal.
-
 On **Workout**, tap **⋯** beside a named folder and choose **Share folder**. Check the list, then tap **Share link**. The app uses the share sheet or copies one link. For large plans, **Share file** sends or downloads a single Setlog-folder.txt file. Empty folders and folders with only archived templates have no share action.
 
 The recipient needs Setlog 2.0.36 or later. Open the link or go to **Workout > Templates > ⋯ > Add shared template or folder** in the app you normally use. Paste the link and tap **Preview**, or tap **Open folder file** and select the file. Check the name and template list, then tap **Add folder**. Back or Cancel leaves the library unchanged. If Week 1 exists, Setlog offers Week 1 (2). Both profiles can use the imported templates.
