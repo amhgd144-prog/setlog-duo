@@ -212,6 +212,14 @@
 .journal-solo .ex-title { font-size: 18px; overflow-wrap: anywhere; }
 .journal-solo .jump-trigger { height: 40px; max-width: 124px; margin: 0 auto; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--line); }
 
+/* Keep the inset clear while the Progress heading scrolls with either view. */
+.journal-progress { padding-top: var(--safe-top); }
+.journal-progress .page-heading { padding: 0; border: 0; }
+.journal-progress .nav-inner { height: 60px; padding: 0; gap: 8px; }
+.journal-progress .large-title { font-size: clamp(21px, 6.4vw, 26px); }
+.journal-progress .page-heading .seg { width: min(63%, 260px); }
+.journal-progress .page-heading button { font-size: 14px; padding-inline: 3px; }
+
 /* Exercise history */
 .journal-progress .page { padding-top: 0; }
 .journal-progress .progress-view { gap: 11px; }
@@ -243,6 +251,29 @@
 .journal-progress .progress-stats strong { font-size: 20px; }
 .point-sets { display: grid; text-align: left; gap: 4px; padding: 10px; color: var(--ink-2); font-size: 14px; }
 .point-sets strong { color: var(--accent-text); }
+
+/* Muscle map. Keep the editor's map and gesture surface independent. */
+.journal-progress .mus { gap: 8px; }
+.muscle-controls { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.muscle-controls .seg { flex: 1 1 190px; min-width: 0; background: transparent; box-shadow: none; padding: 0; }
+.muscle-controls .seg button { height: 40px; border-radius: 0; border-bottom: 2px solid var(--line); }
+.muscle-controls .seg button.on { background: transparent; color: var(--accent-text); border-color: currentColor; box-shadow: none; }
+.muscle-filters { flex: 2 1 288px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.muscle-filters label { position: relative; display: flex; align-items: center; }
+.muscle-filters svg { position: absolute; right: 9px; color: var(--ink-2); pointer-events: none; }
+.muscle-filters .select { padding: 7px 26px 7px 10px; font-weight: 550; }
+.journal-progress .muscle-plot { padding: 8px; }
+.muscle-plot .anatomy { display: grid; grid-template-columns: minmax(0, 1fr) 40px 46px 40px; align-items: center; padding: 0; }
+.muscle-plot .anatomy > div:has(> .map-tools), .muscle-plot .map-tools { display: contents; }
+.muscle-plot .seg { margin: 0 6px 0 0; }
+.muscle-plot .seg button { padding-inline: 0; font-size: 14px; }
+.muscle-plot .map-tools button:nth-of-type(2) { min-width: 0; border-radius: 0; }
+.muscle-plot .map-tools button:nth-of-type(2):disabled { color: var(--ink-2); opacity: 1; }
+.muscle-plot .map-tools button:first-of-type { border-radius: 10px 0 0 10px; }
+.muscle-plot .map-tools button:last-of-type { border-radius: 0 10px 10px 0; }
+.muscle-plot .map-tools small { grid-column: 1 / -1; grid-row: 2; margin: 5px 0 3px; text-align: center; }
+.muscle-plot :is(.map-stage, .muscle-browser, .muscle-confirm) { grid-column: 1 / -1; }
+.muscle-plot .mlegend { margin: 6px 0 2px; }
 
 @media (max-width: 370px) {
   .journal-home .tpl-card { padding-left: 9px; gap: 8px; }

@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.38
+
+The Progress title and view switch now scroll offscreen together. In Muscles, the view and zoom controls share a row so you can see more of the map and its color key.
+
 ## 2.0.37
 
 In Progress > Muscles, open Map colors to set a weekly target. Each profile can choose when the darkest shade appears or keep automatic scaling.

@@ -96,18 +96,26 @@ export function Muscles() {
   const select = (k) => push('muscle', { k, pid, days, factor, metric });
   const choice = useMuscleChoice(select, () => 'Details', number);
   return html`<div class="mus">
-    ${S.settings.duoEnabled && html`<${Seg}
-      options=${['p1', 'p2'].map((value) => ({ label: profileLabel(value), value }))}
-      value=${pid}
-      onChange=${id => { choice.clear(); user(id); }}
-    />`}
-    <div class="row">
-      <select aria-label="Set type" class="select" onChange=${(e) => choose(e.target.value)}>
-        ${metrics.map((v, i) => html`<option value=${i ? String(i - 1) : 'weighted'} selected=${metric === (i ? String(i - 1) : 'weighted')}>${v} sets</option>`)}
-      </select>
-      <select class="select" aria-label="Period" onChange=${(e) => period(+e.target.value)}>
-        ${[7, 14, 30, 90, 0].map((n) => html`<option value=${n} selected=${days === n}>${n ? 'Last ' + n + ' days' : 'All time'}</option>`)}
-      </select>
+    <div class="muscle-controls">
+      ${S.settings.duoEnabled && html`<${Seg}
+        options=${['p1', 'p2'].map((value) => ({ label: profileLabel(value), value }))}
+        value=${pid}
+        onChange=${id => { choice.clear(); user(id); }}
+      />`}
+      <div class="muscle-filters">
+        <label>
+          <select aria-label="Set type" class="select" onChange=${(e) => choose(e.target.value)}>
+            ${metrics.map((v, i) => html`<option value=${i ? String(i - 1) : 'weighted'} selected=${metric === (i ? String(i - 1) : 'weighted')}>${v} sets</option>`)}
+          </select>
+          <${Icon} name="chevronDown" size=${16} />
+        </label>
+        <label>
+          <select class="select" aria-label="Period" onChange=${(e) => period(+e.target.value)}>
+            ${[7, 14, 30, 90, 0].map((n) => html`<option value=${n} selected=${days === n}>${n ? 'Last ' + n + ' days' : 'All time'}</option>`)}
+          </select>
+          <${Icon} name="chevronDown" size=${16} />
+        </label>
+      </div>
     </div>
     <section class="plot muscle-plot">
       <${Body} browse choice=${choice} color=${color} />

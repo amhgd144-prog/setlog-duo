@@ -20,6 +20,9 @@ class Element {
     await new Promise(resolve => setImmediate(resolve));
   }
   find(fn){return [...(fn(this)?[this]:[]),...this.childNodes.flatMap(n=>n.find(fn))]}
+  querySelector(selector) {
+    return selector.startsWith('.') ? this.cls(selector.slice(1))[0] : this.find(n=>n.localName===selector)[0];
+  }
   cls(name){return this.find(n=>n.attrs.class?.split(' ').includes(name))}
 }
 globalThis.document={documentElement:{},createElementNS:(_,name)=>new Element(name),createElement:n=>new Element(n),createTextNode:t=>new Element(null,String(t))};
@@ -54,6 +57,25 @@ function renderProgress(newUI, duoEnabled, workouts) {
   render(h(ProgressTab,{}),root);
   return root;
 }
+
+test('Progress scrolls its heading and keeps the muscle controls available in Solo and Duo', async () => {
+  for (const duo of [false, true]) {
+    const root = renderProgress(true, duo, []);
+    const heading = root.cls('scroll')[0].cls('page-heading')[0];
+    assert.match(heading.text, /Progress.*Exercises.*Muscles/);
+    const tabs = heading.find(n => n.attrs.role === 'tab');
+    await tabs[1].fire('click');
+    const controls = root.cls('muscle-controls')[0];
+    assert.equal(controls.cls('seg').length, duo ? 1 : 0);
+    assert.deepEqual(controls.find(n => n.localName === 'select').map(n => n.attrs['aria-label']), ['Set type', 'Period']);
+    const map = root.cls('muscle-plot')[0];
+    assert.match(map.text, /Both.*Front.*Back/);
+    assert.equal(map.cls('map-tools')[0].find(n => n.localName === 'button').length, 3);
+    await tabs[0].fire('click');
+    assert.equal(root.cls('muscle-plot').length, 0);
+    render(null, root);
+  }
+});
 
 for (const newUI of [false,true]) {
   test('legacy newUI=' + newUI + ' always renders the same comparison chart and History links', async () => {
@@ -184,6 +206,7 @@ test('all six tabs render their shared layout variants with a hidden partner', a
     render(h(Tab,{}),root);
     assert.equal(root.cls('journal-'+variant).length,1,tab);
     assert.equal(root.cls('page-heading').length,1,tab);
+    assert.equal(root.cls('scroll')[0].cls('page-heading').length,tab === 'progress' ? 1 : 0,tab);
     assert.equal(root.cls('profile-switch').length,0,tab);
     render(null,root);
   }

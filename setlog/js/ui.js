@@ -364,26 +364,28 @@ export function NavBar({
 
 /** A screen with its own scroll area; the nav bar gets a hairline once scrolled. */
 export function Screen({
-  nav: navProps = {}, large = null, variant = '', children, bottom = null, scrollKey,
+  nav: navProps = {}, large = null, variant = '', children, bottom = null, scrollKey, scrollHeading = false,
 }) {
   const ref = useRef();
   const [scrolled, setScrolled] = useState(false);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return undefined;
+    if (!el || scrollHeading) return undefined;
     const on = () => { setScrolled(el.scrollTop > 4); };
     el.addEventListener('scroll', on, { passive: true });
     return () => el.removeEventListener('scroll', on);
-  }, []);
+  }, [scrollHeading]);
   useEffect(() => { if (scrollKey !== undefined && ref.current) ref.current.scrollTop = 0; }, [scrollKey]);
-  return html`<div class=${variant ? 'screen ' + variant : 'screen'}>
-    ${large ? html`<header class=${'nav page-heading' + (scrolled ? ' solid' : '')}>
+  const heading = large ? html`<header class=${'nav page-heading' + (scrolled ? ' solid' : '')}>
       <div class="nav-inner">
         <h1 class="large-title">${large}</h1>
         ${navProps.left}${navProps.right}
       </div>
-    </header>` : html`<${NavBar} ...${navProps} solid=${scrolled || navProps.solid} />`}
+    </header>` : html`<${NavBar} ...${navProps} solid=${scrolled || navProps.solid} />`;
+  return html`<div class=${variant ? 'screen ' + variant : 'screen'}>
+    ${!scrollHeading && heading}
     <div class="scroll" ref=${ref}><div class="page">
+      ${scrollHeading && heading}
       ${children}
     </div></div>
     ${bottom}

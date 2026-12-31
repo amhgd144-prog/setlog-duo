@@ -4,6 +4,10 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 For development start with [AGENTS.md](AGENTS.md). Use this history for the relevant change only. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2027-01-01 | Setlog 2.0.38
+
+Progress now scrolls its title and view switch together. Compact profile, filter and zoom controls bring the map about 117 px higher at 360 px in Duo. Updated ui.js, screens/progress.js, screens/muscles.js, css/journal.css, store.js, sw.js, Pages copies and tests/exercise-time-ui.test.mjs. All 145 tests passed. Edge emulation covered 320-800 px, all themes, Solo, Duo, zoom, filters and preview cancellation. Physical phone and installed upgrade untested.
+
 ## 2027-01-01 | Setlog 2.0.37
 
 Added optional weekly color targets per profile in screens/muscles.js and core/muscles.js. Saved weeklySetTarget_p1/p2 in existing settings. Updated store.js, sw.js, Pages copies, calculation and feature notes and tests/muscles.test.mjs. All 144 tests passed. Edge at 320px verified Duo settings, period scaling, Auto and offline reload. Physical phone and installed upgrade untested.

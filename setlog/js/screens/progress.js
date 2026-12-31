@@ -19,8 +19,8 @@ export function ProgressTab(){
  const [view,switchTo]=useState('Exercises');
  useStore('nav','settings');
  if(nav.tab!=='progress')return null;
- return html`<${Screen} large="Progress" variant="journal-progress">
- <div style="margin-bottom:6px"><${Seg} options=${['Exercises','Muscles'].map(value=>({value,label:value}))} value=${view} onChange=${switchTo}/></div>
+ const tabs=html`<${Seg} options=${['Exercises','Muscles'].map(value=>({value,label:value}))} value=${view} onChange=${switchTo}/>`;
+ return html`<${Screen} large="Progress" variant="journal-progress" scrollHeading nav=${{right:tabs}}>
  <div hidden=${view!=='Exercises'}><${ExerciseGraph} visible=${view==='Exercises'}/></div>
  ${view==='Muscles'&&html`<${Muscles}/>`}<//>`;
 }
