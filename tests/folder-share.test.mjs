@@ -4,7 +4,7 @@ import { inflateSync, deflateSync } from 'node:zlib';
 import { encodeFolder, isShareHash } from '../setlog/js/core/share.js';
 import { parseSharedFolder, parseSharedTemplate } from '../setlog/js/io.js';
 import { SEED_EXERCISES } from '../setlog/js/seed.js';
-import { S, alreadyImportedFolder, importTemplateFolder } from '../setlog/js/store.js';
+import { S } from '../setlog/js/store.js';
 
 const folder = 'هفته اول 🏋️';
 const bench = SEED_EXERCISES[0];
@@ -19,45 +19,6 @@ const plan = {
   ],
 };
 const link = async templates => '#folder=' + await encodeFolder(folder, templates, catalog);
-
-test('opening your own four-plan share cannot create a second folder or unfiled copies', async () => {
-  S.exercises = catalog;
-  S.templates = Array.from({ length: 4 }, (_, i) => ({ ...plan, id: 'original-' + i, name: 'Day ' + i }));
-  S.templates.push({ ...plan, archived: true });
-  S.meta.folders = [];
-  const original = structuredClone(S);
-  const hash = await link([...S.templates].reverse());
-  const preview = await parseSharedFolder(hash);
-  assert.equal(alreadyImportedFolder(preview), folder);
-  await assert.rejects(importTemplateFolder(preview), /unavailable/);
-  assert.deepEqual(S, original);
-
-  // A different plan can occupy the original name. Recognize a past numbered
-  // import on a subsequent file or link open, even with remapped superset IDs.
-  S.templates = S.templates.map(t => ({ ...t, folder: folder + ' (2)' }));
-  S.templates.push({ ...plan, name: 'Different' });
-  const again = await parseSharedFolder('https://example.test/' + hash);
-  assert.equal(alreadyImportedFolder(again), folder + ' (2)');
-  await assert.rejects(importTemplateFolder(again), /unavailable/);
-});
-
-test('a name collision alone never blocks a changed or partially matching folder', async () => {
-  S.exercises = catalog;
-  S.meta.folders = [];
-  S.templates = [plan, { ...plan, id: 'other', name: 'Pull' }];
-  const preview = await parseSharedFolder(await link(S.templates));
-  assert.equal(preview.name, folder + ' (2)');
-  for (const change of [
-    p => p.pop(), p => p.push(p[0]), p => { p[1] = p[0]; }, p => { p[0].notes += '!'; },
-    p => p[0].exercises.reverse(), p => { p[0].exercises[0].supersetId = null; },
-    p => { delete p[0].exercises[1].restSec; }, p => { p[0].exercises[1].focus = 'volume'; },
-    p => { p[0].exercises[1].sets[0].w += 0.00001; }, p => { p[0].exercises[1].sets[0].rpe = 8; },
-  ]) {
-    const changed = structuredClone(preview);
-    change(changed.templates);
-    assert.equal(alreadyImportedFolder(changed), null, String(change));
-  }
-});
 
 test('one link carries only this folder’s live plans and planned values', async () => {
   const hash = await link([plan, { ...plan, name: 'Pull' },

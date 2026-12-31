@@ -225,5 +225,5 @@ export async function parseSharedFolder(text) {
       return sharedEntry(x, id);
     }),
   }));
-  return { name, sourceName: folder.name, templates, newExercises };
+  return { name, templates, newExercises };
 }

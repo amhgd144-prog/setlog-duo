@@ -18,7 +18,6 @@ import {
   entryToDraft, newEntryDraft, draftEntries, remapSupersets, convertDraftUnits,
 } from './core/drafts.js';
 import { applyWorkoutToTemplate, cleanTemplateExercises } from './core/templates.js';
-import { existingSharedFolder } from './core/share.js';
 import { suggestTemplate as suggestFrom } from './core/suggest.js';
 import { previousSetsFrom, bodyweightFrom } from './core/sessions.js';
 import {
@@ -34,7 +33,7 @@ export {
   validProfileId,
 } from './core/duo.js';
 
-export const APP_VERSION = '2.0.40';
+export const APP_VERSION = '2.0.38';
 
 export const DEFAULT_SETTINGS = {
   unit: 'kg',
@@ -668,15 +667,8 @@ export function copyTemplate(src, patch = {}) {
   return t;
 }
 
-export function alreadyImportedFolder({ name, sourceName = name, templates }) {
-  return existingSharedFolder(sourceName, templates, S.templates);
-}
-
-export async function importTemplateFolder(folder) {
-  const { name, templates, newExercises } = folder;
-  if (S.storage !== 'ok' || !name?.trim() || !templates.length || templateFolders().includes(name) || alreadyImportedFolder(folder)) {
-    throw new Error('Folder unavailable');
-  }
+export async function importTemplateFolder({ name, templates, newExercises }) {
+  if (S.storage !== 'ok' || templateFolders().includes(name)) throw new Error('Folder unavailable');
   const now = Date.now();
   const additions = templates.map(t => ({
     id: uid(), name: t.name, folder: name, notes: t.notes,

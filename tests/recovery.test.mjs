@@ -53,18 +53,12 @@ Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
 globalThis.indexedDB = { open() {
   const request = { result: { transaction(names) {
     const next = structuredClone(records);
-    const reads = [];
     let aborted = false;
     const tx = {
       abort() { aborted = true; },
       objectStore(name) {
         assert.ok(names.includes(name));
         return {
-          getAll() {
-            const read = { result: [...next[name].values()] };
-            reads.push(read);
-            return read;
-          },
           add(value) {
             if (next[name].has(value.id) || (fail && name === 'templates' && value.name === 'Day 2')) throw Error('add failed');
             next[name].set(value.id, structuredClone(value));
@@ -78,12 +72,7 @@ globalThis.indexedDB = { open() {
         };
       },
     };
-    queueMicrotask(() => {
-      for (const read of reads) read.onsuccess?.();
-      if (aborted) return tx.onabort();
-      records = next;
-      tx.oncomplete();
-    });
+    queueMicrotask(() => { if (!aborted) { records = next; tx.oncomplete(); } });
     return tx;
   } } };
   queueMicrotask(() => request.onsuccess());
@@ -256,11 +245,6 @@ test('a failed folder import leaves no partial templates or new exercises and re
     assert.equal(t.exercises[0].supersetId, t.exercises[1].supersetId);
   }
   await assert.rejects(m.importTemplateFolder(folder), /unavailable/);
-  // Another window already committed this folder after our preview.
-  m.S.templates = [];
-  await assert.rejects(m.importTemplateFolder({ ...folder, newExercises: [] }), /aborted/);
-  assert.equal(m.S.templates.length, 0);
-  m.S.templates = templates;
   assert.equal(records.templates.size, 2);
   assert.equal(parseBackup(makeBackup(m.snapshot(), m.APP_VERSION)).data.templates.length, 2);
   await m.discardActive();

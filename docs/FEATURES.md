@@ -4,9 +4,7 @@
 
 On **Workout**, tap **⋯** beside a named folder and choose **Share folder**. Check the list, then tap **Share link**. The app uses the share sheet or copies one link. For large plans, **Share file** sends or downloads a single Setlog-folder.txt file. Empty folders and folders with only archived templates have no share action.
 
-The recipient needs Setlog 2.0.36 or later. Open the link or go to **Workout > Templates > ⋯ > Add shared template or folder** in the app you normally use. Paste the link and tap **Preview**, or tap **Open folder file** and select the file. Check the name and template list, then tap **Add folder**. Back or Cancel leaves the library unchanged. Both profiles can use the imported templates.
-
-From 2.0.40, if the same active plans already exist under that folder name or a numbered copy, Setlog tells you where they are and skips the import. When the contents differ, you can still add a separate folder such as Week 1 (2).
+The recipient needs Setlog 2.0.36 or later. Open the link or go to **Workout > Templates > ⋯ > Add shared template or folder** in the app you normally use. Paste the link and tap **Preview**, or tap **Open folder file** and select the file. Check the name and template list, then tap **Add folder**. Back or Cancel leaves the library unchanged. If Week 1 exists, Setlog offers Week 1 (2). Both profiles can use the imported templates.
 
 Only active templates in the selected folder are included. Anyone with the link or file can read the planned sets, targets and notes. Check template and exercise instructions for personal details before sending. History, profiles, pinned library notes and active workouts stay private. The plan is a copy. Later edits stay on each device.
 
