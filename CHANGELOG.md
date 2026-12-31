@@ -4,6 +4,11 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 For development start with [AGENTS.md](AGENTS.md). Use this history for the relevant change only. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-31 | Introduce Setlog Duo on GitHub (runtime unchanged at 2.0.36)
+
+- Reworked the root README.md around a first workout, Solo and Duo, progress, sharing, installation and backups. Added docs/readme-workout.png, docs/readme-duo.png and docs/readme-muscles.png from the local app with sample data.
+- Reviewed the mobile screenshots and checked local links and headings. Live GitHub rendering and device installation were not tested.
+
 ## 2026-12-31 | Clean up after local tests (runtime unchanged at 2.0.36)
 
 - AGENTS.md and docs/TESTING.md direct future runs to isolate scratch files under the OS temp directory, stop their own helpers and verify cleanup even on failure.
