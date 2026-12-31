@@ -1,5 +1,11 @@
 # Release checks
 
+## Template folders (2.0.36)
+
+Run the full suite including tests/folder-share.test.mjs and tests/recovery.test.mjs. Use a disposable profile. Put three templates and an archived one in a folder. Check Share folder lists three and sends one link. Open it, cancel with Back, then paste and confirm. Expect a numbered copy with a shared custom exercise created once. Try a truncated link, a single template, a folder with long notes and an empty folder. Check the file path, a fresh launch from a link and offline reload.
+
+On 2026-12-31 mobile Edge checks at 320px Light and 360px Dark passed with synthetic plans, simulated share and clipboard targets and an injected 12-template file. The three-template link measured 798 characters on loopback. At 412px a fresh profile opened a folder link, saved the three templates after confirmation and started Duo from one. At 390px the worker update from 2.0.35, folder import and offline reload preserved both Duo lanes and running timers. Reused one new definition across two imported templates. Physical Android, installed PWA updates, native file selection and actual receiving apps remain unverified.
+
 ## Android Back (2.0.35)
 
 Run `node --test tests/navigation.test.mjs` and the full suite. Start from another site. Open Profile > Settings > History and back through all three. Mix on-screen arrows with Back. Cancel a shared template link. Navigate from a muscle preview through rankings to exercise info and back. Change a template, a past workout and a new exercise. Back should ask, another Back should preserve the edit and explicit Discard should leave the editor.

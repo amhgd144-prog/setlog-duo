@@ -59,6 +59,10 @@ globalThis.indexedDB = { open() {
       objectStore(name) {
         assert.ok(names.includes(name));
         return {
+          add(value) {
+            if (next[name].has(value.id) || (fail && name === 'templates' && value.name === 'Day 2')) throw Error('add failed');
+            next[name].set(value.id, structuredClone(value));
+          },
           put(value, key = value.id) {
             if (fail && name === 'workouts' && value.profileId === 'p2') throw Error('write failed');
             next[name].set(key, structuredClone(value));
@@ -207,5 +211,41 @@ test('shared theme changes keep both running lanes and timers intact', async () 
     assert.deepEqual(m.S.active, expected);
     assert.deepEqual(records.kv.get('active'), expected);
   }
+  await m.discardActive();
+});
+
+test('a failed folder import leaves no partial templates or new exercises and retry preserves Duo', async () => {
+  const ex = { id: 'c-hold', name: 'Hold', category: 'duration', bodyPart: 'arms' };
+  const entry = { exerciseId: ex.id, sets: [{ type: 'normal', t: 10 }], supersetId: 'g1' };
+  const folder = { name: 'Split', newExercises: [ex], templates: ['Day 1', 'Day 2'].map(name => ({
+    name, notes: 'A', exercises: [entry, entry],
+  })) };
+  const active = m.startWorkout({ mode: 'duo' });
+  m.addEntries(active, ['bench']);
+  active.exercises[0].byProfile.p2.sets[0].r = '7';
+  await m.flushActive();
+  const before = structuredClone(records);
+  fail = true;
+  await assert.rejects(m.importTemplateFolder(folder), /add failed/);
+  fail = false;
+  assert.deepEqual(records, before);
+  assert.equal(m.S.exercises.has(ex.id), false);
+  assert.equal(m.S.templates.length, 0);
+  await m.importTemplateFolder(folder);
+  assert.deepEqual(records.kv, before.kv);
+  assert.deepEqual(records.workouts, before.workouts);
+  assert.equal(m.S.active, active);
+  assert.deepEqual(records.exercises.get(ex.id), ex);
+  const templates = [...records.templates.values()];
+  assert.deepEqual(templates, m.S.templates);
+  assert.equal(templates.length, 2);
+  assert.notEqual(templates[0].exercises[0].supersetId, templates[1].exercises[0].supersetId);
+  for (const t of templates) {
+    assert.equal(t.folder, folder.name);
+    assert.equal(t.exercises[0].supersetId, t.exercises[1].supersetId);
+  }
+  await assert.rejects(m.importTemplateFolder(folder), /unavailable/);
+  assert.equal(records.templates.size, 2);
+  assert.equal(parseBackup(makeBackup(m.snapshot(), m.APP_VERSION)).data.templates.length, 2);
   await m.discardActive();
 });

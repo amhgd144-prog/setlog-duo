@@ -477,6 +477,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 0.85; 
 .folder-head .closed svg { transform: rotate(-90deg); }
 .folder-head .folder-more { width: 34px; height: 30px; }
 .folder-head .folder-more svg { width: 20px; height: 20px; }
+.folder-preview { overflow: auto; overflow-wrap: anywhere; max-height: 35vh; }
+.folder-preview > div { padding: 8px 0; border-top: 1px solid var(--line); }
+.folder-head button, .action-title, .dialog:has(.folder-preview) h3 { overflow-wrap: anywhere; }
 .btn.icon-only { width: 38px; padding: 0; }
 
 /* ---------- workout editor ---------- */

@@ -33,7 +33,7 @@ export {
   validProfileId,
 } from './core/duo.js';
 
-export const APP_VERSION = '2.0.35';
+export const APP_VERSION = '2.0.36';
 
 export const DEFAULT_SETTINGS = {
   unit: 'kg',
@@ -666,6 +666,20 @@ export function copyTemplate(src, patch = {}) {
   saveTemplate(t);
   return t;
 }
+
+export async function importTemplateFolder({ name, templates, newExercises }) {
+  if (S.storage !== 'ok' || templateFolders().includes(name)) throw new Error('Folder unavailable');
+  const now = Date.now();
+  const additions = templates.map(t => ({
+    id: uid(), name: t.name, folder: name, notes: t.notes,
+    exercises: cleanTemplateExercises(t.exercises), createdAt: now, updatedAt: now,
+  }));
+  await db.addTemplateFolder(additions, newExercises);
+  for (const ex of newExercises) S.exercises.set(ex.id, ex);
+  S.templates.push(...additions);
+  emit('templates', 'exercises');
+}
+
 /** Folder names: the ones templates use plus empty ones created with "New folder". */
 export function templateFolders() {
   const names = [...S.templates.map((t) => t.folder || ''), ...(S.meta.folders || [])];

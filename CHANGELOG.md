@@ -4,6 +4,12 @@ Use this file to find when a change happened and where to inspect it. For curren
 
 Start with `git status --short` and `git log -5 --oneline`. A version in a file does not establish deployment. Use `git show <hash>` for the exact patch and `git log --follow -- <path>` for later edits. Module paths below start at `setlog/js/` unless stated otherwise.
 
+## 2026-12-31 | 2.0.36 | Share a template folder
+
+- Share a named folder's active templates as one compressed link or one text file for large plans. Preview the templates before sending or adding. Import missing exercises and new templates together. Preserve existing folders with numbered copies and keep single-template links, backups and active workouts compatible.
+- Mirrored setlog/js/{app,core/share,db,io,screens/workout,store,ui}.js, setlog/css/app.css and setlog/sw.js to Pages. Updated tests/{duo,folder-share,recovery}.test.mjs, README.md and docs/{AGENT_GUIDE,CHANGELOG,DATA_MODEL,FEATURES,TESTING,WORKOUT_UI}.md. Used a separate index based on local 2.0.35 (4029bc8) to preserve ui/refresh.
+- npm unavailable. Node 24 ran the package command directly. All 142 tests passed and 72 runtime paths matched byte for byte. [Mobile Edge checks](docs/TESTING.md#template-folders-2036) covered link and file flows, Back, offline import and a worker update with active Duo. Disposable data and scripts stayed outside Git. Native sharing, physical Android, installed PWA updates and publication unverified.
+
 ## 2026-12-31 | 2.0.35 | Android Back navigation
 
 - Handle browser and Android Back centrally. Close the current overlay, minimize the workout, return through nested screens and revisit recent tabs. Keep Workout home free to exit. Preserve active Solo and Duo drafts and timers. Check for unsaved template, history and exercise edits. History stores only navigation depth. No changes to the database or backup formats.

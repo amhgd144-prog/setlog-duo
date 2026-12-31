@@ -2,6 +2,10 @@
 
 Run `node scripts/context.mjs ui` for this guide. Read the project instructions and current change history before editing. Paths in the tables start at `setlog/js/`.
 
+## Template sharing (2.0.36)
+
+In screens/workout.js, folderMenu receives the visible sorted templates and an archived count for removal. Only visible members enter shareFolder. Both link types go through offerSharedLink from the Templates menu and app.js. Keep isShareHash in sync with ui.js so opening a link in the running app consumes only one Back step. The folder preview can be dismissed without writing. See [exchange rules](DATA_MODEL.md#template-folder-exchange-2036).
+
 ## Android Back (2.0.35)
 
 The app shell calls `installBackNavigation` in ui.js once. Browser entries contain only `setlogDepth`. Navigation, modal and inline dismissal events update that depth together. An in-app close uses history.go and consumes its own popstate. The handler also removes stale steps on reload or Forward. Keep destructive confirmations on the common modal stack so one Back cannot cancel the question and close the underlying workout.

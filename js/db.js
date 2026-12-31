@@ -81,6 +81,11 @@ export const putMany = (store, arr) => run([store], 'readwrite', (t) => {
   const os = t.objectStore(store);
   for (const o of arr) os.put(o);
 });
+// A shared folder and its missing definitions must arrive together.
+export const addTemplateFolder = (templates, exercises) => run(['templates', 'exercises'], 'readwrite', t => {
+  for (const ex of exercises) t.objectStore('exercises').add(ex);
+  for (const template of templates) t.objectStore('templates').add(template);
+});
 export const del = (store, id) => run([store], 'readwrite', (t) => { t.objectStore(store).delete(id); });
 export const kvSet = (key, value) => run(['kv'], 'readwrite', (t) => {
   if (value === undefined || value === null) t.objectStore('kv').delete(key);

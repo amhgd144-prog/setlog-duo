@@ -10,7 +10,8 @@ import {
   nav, TABS, setTab, ModalHost, ToastHost, toast, installBackNavigation,
 } from './ui.js';
 import { WorkoutSheet, MiniBar } from './sheet.js';
-import { WorkoutTab, TemplateEditScreen, offerSharedTemplate } from './screens/workout.js';
+import { WorkoutTab, TemplateEditScreen, offerSharedLink } from './screens/workout.js';
+import { isShareHash } from './core/share.js';
 import { ProgressTab } from './screens/progress.js';
 import { HistoryTab, WorkoutDetailScreen, WorkoutEditScreen } from './screens/history.js';
 import { ExercisesTab, ExerciseDetailScreen } from './screens/exercises.js';
@@ -211,12 +212,12 @@ subscribe(['settings'], applyTheme);
 if (!window.SETLOG_PREVIEW) installBackNavigation();
 render(html`<${ErrorBoundary}><${Shell} /><//>`, document.getElementById('app'));
 registerSW();
-// a shared template link: …/setlog/#template=…
+// Shared content stays in the URL fragment only until the preview opens.
 function checkSharedLink() {
-  if (!/template=/.test(location.hash)) return;
+  if (!isShareHash(location.hash)) return;
   const h = location.hash;
   history.replaceState(history.state, '', location.pathname + location.search);
-  offerSharedTemplate(h);
+  offerSharedLink(h);
 }
 window.addEventListener('hashchange', () => { if (S.ready) checkSharedLink(); });
 

@@ -1,5 +1,9 @@
 # Changes
 
+## 2.0.36
+
+Send a folder of active templates in one link or file. Preview the plan before adding it. Setlog keeps existing folders intact and creates missing exercises once.
+
 ## 2.0.35
 
 Android Back now closes one dialog or screen at a time, minimizes a running workout and returns through recent tabs. Back asks before discarding edits to a template, past workout or exercise.

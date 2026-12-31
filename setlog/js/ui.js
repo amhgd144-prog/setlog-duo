@@ -8,6 +8,7 @@ import {
   S, emit, subscribe, useStore, profiles, getWorkout, setActiveProfile, profileLabel, profileInitial, getProfile, flushActive,
 } from './store.js';
 import { uid } from './util.js';
+import { isShareHash } from './core/share.js';
 
 // ---------- navigation ----------
 export const TABS = ['profile', 'history', 'workout', 'progress', 'exercises', 'measure'];
@@ -201,7 +202,7 @@ export function installBackNavigation(browser = window) {
   function traverse() {
     // A shared link opened inside this document already added an entry.
     // Reuse it for the import prompt instead of leaving a blank step below it.
-    if (browser.location.hash.includes('template=')) {
+    if (isShareHash(browser.location.hash)) {
       history.replaceState({ setlogDepth: ++depth }, '');
       schedule();
       return;
@@ -259,6 +260,8 @@ function PromptDialog({ props, close }) {
       : html`<input ref=${ref} class="input" id="prompt-input" value=${v} placeholder=${props.placeholder || ''}
           inputmode=${props.inputMode || 'text'} type=${props.type || 'text'} enterkeyhint="done" autocomplete="off"
           onInput=${(e) => setV(e.target.value)} />`}
+    ${props.alternate && html`<button type="button" class="btn btn-tinted"
+      onClick=${() => close(props.alternate.value)}>${props.alternate.label}</button>`}
     <div class="btns two">
       <button type="button" class="btn" onClick=${() => close(undefined)}>${tr('Cancel')}</button>
       <button type="submit" class="btn btn-primary">${props.ok || tr('Save')}</button>

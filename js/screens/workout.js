@@ -3,7 +3,7 @@ import { html, useState, useRef, useMemo } from '../lib.js';
 import { Icon } from '../icons.js';
 import {
   S, useStore, setSetting, getTemplate, saveTemplate, deleteTemplate, copyTemplate, templateFolders, getWorkout,
-  addFolder, renameFolder, removeFolder, setTemplateArchived, suggestTemplate, applyExercisePatches,
+  addFolder, importTemplateFolder, renameFolder, removeFolder, setTemplateArchived, suggestTemplate, applyExercisePatches,
   workoutsFor, profileLabel, isDuoActive, countActiveProgress,
 } from '../store.js';
 import { EXAMPLE_TEMPLATES } from '../seed.js';
@@ -23,7 +23,7 @@ import {
 } from '../util.js';
 import { tr, getLang } from '../i18n.js';
 import {
-  shareText, templateShareText, parseSharedTemplate, addSharedTemplate,
+  shareText, saveFile, pickFile, folderShareLink, parseSharedFolder, templateShareText, parseSharedTemplate, addSharedTemplate,
 } from '../io.js';
 import { setText } from '../format.js';
 import { usesWeight } from '../calc.js';
@@ -116,14 +116,49 @@ export async function templateMenu(t) {
   return c;
 }
 
-async function folderMenu(name, count) {
+function folderPreview(templates) {
+  return html`<div class="folder-preview">
+    ${templates.map(t => html`<div>
+      <strong>${t.name}</strong>
+      <div class="small muted">${plural(t.exercises.length, 'exercise')}</div>
+    </div>`)}
+  </div>`;
+}
+
+async function shareFolder(name, list) {
+  try {
+    const link = await folderShareLink(name, list);
+    if (!link) { toast('Could not share this folder. Check its size and exercises.'); return; }
+    // Leave room for a message in apps with short text limits.
+    const file = link.length > 3500;
+    const ok = await confirmDialog({
+      title: `Share "${name}"?`,
+      message: `${plural(list.length, 'template')} with notes and targets. `
+        + (file ? 'This plan is large, so it will be sent as one text file.' : 'Anyone with the link can read the plan.'),
+      extra: folderPreview(list),
+      ok: file ? 'Share file' : 'Share link',
+    });
+    if (!ok) return;
+    const result = file
+      ? await saveFile('Setlog-folder.txt', link, 'text/plain')
+      : await shareText(link, name);
+    if (result === 'copied') toast('Folder link copied');
+    if (result === 'downloaded') toast('Folder downloaded. Send Setlog-folder.txt.');
+    if (result === 'failed') toast('Could not share the folder');
+  } catch { toast('Could not share the folder'); }
+}
+
+async function folderMenu(name, list, archivedCount) {
+  const count = list.length + archivedCount;
   const c = await actionSheet({
     title: name,
     actions: [
+      list.length > 0 && { label: 'Share folder', value: 'share', icon: 'share' },
       { label: tr('Rename folder'), value: 'rename', icon: 'edit' },
       { label: tr('Remove folder'), value: 'remove', destructive: true, icon: 'trash' },
     ],
   });
+  if (c === 'share') await shareFolder(name, list);
   if (c === 'rename') {
     const v = await promptDialog({ title: tr('Rename folder'), value: name });
     if (v && v.trim() && v.trim() !== name) {
@@ -157,7 +192,7 @@ async function templatesMenu() {
       { label: tr('Sort by name'), value: 'sort-name', checked: sort === 'name' },
       { label: tr('Sort by last used'), value: 'sort-recent', checked: sort === 'recent' },
       { label: tr('New folder'), value: 'folder', icon: 'folder' },
-      { label: tr('Add shared template'), value: 'shared', icon: 'download' },
+      { label: 'Add shared template or folder', value: 'shared', icon: 'download' },
       { label: showExamples ? tr('Hide examples') : tr('Show examples'), value: 'examples', icon: 'list' },
     ],
   });
@@ -166,15 +201,45 @@ async function templatesMenu() {
   if (c === 'folder') await newFolder();
   if (c === 'examples') setSetting('showExamples', !showExamples);
   if (c === 'shared') {
+    const file = Symbol('folder file');
     const v = await promptDialog({
-      title: tr('Add a shared template'), message: tr('Paste the link someone sent you.'), placeholder: 'https://…#template=…', multiline: true, ok: tr('Add'),
+      title: 'Add shared template or folder', message: 'Paste the link someone sent you.',
+      placeholder: 'https://…', multiline: true, ok: 'Preview',
+      alternate: { label: 'Open folder file', value: file },
     });
     if (v === null) return;
-    if (!(await offerSharedTemplate(v))) toast(tr('That doesn’t look like a Setlog template link'));
+    if (v === file) {
+      const picked = await pickFile('.txt,text/plain', 2 * 1024 * 1024);
+      if (picked?.text.includes('#folder=')) await offerSharedLink(picked.text);
+      else if (picked) toast('Choose a Setlog folder file');
+    } else await offerSharedLink(v);
   }
 }
 
-export async function offerSharedTemplate(text) {
+export async function offerSharedLink(text) {
+  if (!text.includes('#folder=')) {
+    if (!await offerSharedTemplate(text)) toast('Invalid template or folder link');
+    return;
+  }
+  const folder = await parseSharedFolder(text);
+  if (!folder) { toast('Invalid or incomplete folder link'); return; }
+  const { name, templates, newExercises } = folder;
+  const ok = await confirmDialog({
+    title: `Add "${name}"?`,
+    message: `${plural(templates.length, 'template')} in a new folder.`
+      + (newExercises.length ? ` Setlog will also create ${plural(newExercises.length, 'exercise')}.` : ''),
+    extra: html`${folderPreview(templates)}
+      ${isIOS() && !isStandalone() && html`<p class="small">Using Setlog from your Home Screen? Paste the link there under Templates to save it in the app.</p>`}`,
+    ok: 'Add folder',
+  });
+  if (!ok) return;
+  try { await importTemplateFolder(folder); }
+  catch { toast('Could not save the folder. Nothing was added.'); return; }
+  setTab('workout');
+  toast(`Added "${name}"`);
+}
+
+async function offerSharedTemplate(text) {
   const p = parseSharedTemplate(text);
   if (!p) return false;
   const inBrowserOnIOS = isIOS() && !isStandalone();
@@ -291,7 +356,7 @@ export function WorkoutTab() {
         ${(f || order.length > 1 || archived.length > 0) && html`<div class="folder-head"><button class=${closed[f] ? 'closed' : ''}
           onClick=${() => toggle(f)}><${Icon} name="chevronDown" />${f || tr('My templates')}
           <span class="muted small">(${list.length})</span></button>
-          ${f && html`<button class="icon-btn accent folder-more" onClick=${() => folderMenu(f, list.length + archivedIn(f))} aria-label=${tr('Options for folder {name}', { name: f })}><${Icon} name="more" /></button>`}</div>`}
+          ${f && html`<button class="icon-btn accent folder-more" onClick=${() => folderMenu(f, list, archivedIn(f))} aria-label=${tr('Options for folder {name}', { name: f })}><${Icon} name="more" /></button>`}</div>`}
         ${!closed[f] && (list.length ? grid(list) : html`<p class="footnote" style="margin-top:0">${archivedIn(f)
           ? (archivedIn(f) === 1 ? tr('Its template is archived. Find it under Archived below.') : tr('Its {n} templates are archived. Find them under Archived below.', { n: archivedIn(f) }))
           : tr('Empty. Use ⋯ → Move to folder on a template to put it here.')}</p>`)}

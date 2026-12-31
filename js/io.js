@@ -2,15 +2,15 @@
 // formats from core/ (Strong CSV, backups, template links) wired to the app's data.
 import { tr } from './i18n.js';
 import {
-  S, snapshot, findExerciseByName, APP_VERSION, addExercise, copyTemplate, workoutsFor, profileLabel,
+  S, snapshot, findExerciseByName, APP_VERSION, addExercise, copyTemplate, templateFolders, workoutsFor, profileLabel,
 } from './store.js';
 import { SEED_EXERCISES, CATEGORIES, BODY_PARTS } from './seed.js';
 import { setText, setLabels } from './format.js';
 import { usesWeight } from './calc.js';
-import { plural } from './util.js';
+import { plural, uid } from './util.js';
 import * as csv from './core/csv.js';
 import * as backup from './core/backup.js';
-import { encodeTemplate, decodeTemplate } from './core/share.js';
+import { encodeTemplate, decodeTemplate, encodeFolder, decodeFolder } from './core/share.js';
 
 export {
   detectDelimiter, parseCSV, parseDuration, strongDuration,
@@ -106,18 +106,20 @@ export async function saveFile(filename, content, mime) {
   return 'downloaded';
 }
 
-export function pickFile(accept) {
+export function pickFile(accept, maxBytes = Infinity) {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = accept;
     input.style.position = 'fixed';
     input.style.left = '-1000px';
+    input.addEventListener('cancel', () => { input.remove(); resolve(null); });
     input.addEventListener('change', async () => {
       const f = input.files && input.files[0];
       input.remove();
       if (!f) { resolve(null); return; }
-      resolve({ name: f.name, text: await f.text() });
+      const text = f.size > maxBytes ? '' : await f.text().catch(() => '');
+      resolve({ name: f.name, text });
     });
     document.body.appendChild(input);
     input.click();
@@ -140,9 +142,14 @@ export const dateStamp = () => {
 };
 
 // ---------- sharing templates ----------
+const shareBase = () => `${location.origin}${location.pathname.replace(/index\.html$/, '')}`;
 export function templateShareLink(t) {
-  const base = `${location.origin}${location.pathname.replace(/index\.html$/, '')}`;
-  return `${base}#template=${encodeTemplate(t, S.exercises)}`;
+  return `${shareBase()}#template=${encodeTemplate(t, S.exercises)}`;
+}
+
+export async function folderShareLink(name, templates) {
+  const code = await encodeFolder(name, templates, S.exercises);
+  return code && shareBase() + '#folder=' + code;
 }
 
 export function templateShareText(t) {
@@ -164,9 +171,11 @@ export function templateShareText(t) {
   return lines.join('\n');
 }
 
+const shareOptions = { categories: CATEGORIES.map(c => c.id), bodyParts: BODY_PARTS.map(b => b.id) };
+
 /** Read a shared template out of a link (or any text containing one). Returns null if there's none. */
 export function parseSharedTemplate(text) {
-  const p = decodeTemplate(text, { categories: CATEGORIES.map((c) => c.id), bodyParts: BODY_PARTS.map((b) => b.id) });
+  const p = decodeTemplate(text, shareOptions);
   if (!p) return null;
   const newExercises = p.exercises.filter((x) => !(x.id && S.exercises.has(x.id)) && !findExerciseByName(x.name)).map((x) => x.name);
   return { ...p, newExercises: [...new Set(newExercises)] };
@@ -177,12 +186,44 @@ export function addSharedTemplate(p) {
   const exercises = p.exercises.map((x) => {
     let id = x.id && S.exercises.has(x.id) ? x.id : findExerciseByName(x.name)?.id;
     if (!id) id = addExercise({ name: x.name, category: x.category, bodyPart: x.bodyPart }).id;
-    const e = { exerciseId: id, sets: x.sets };
-    if (x.restSec !== null) e.restSec = x.restSec;
-    if (x.notes) e.notes = x.notes;
-    if (x.group !== null) e.supersetId = `g${x.group}`;
-    if (x.focus) e.focus = x.focus;
-    return e;
+    return sharedEntry(x, id);
   });
   return copyTemplate({ name: p.name, notes: p.notes, exercises });
+}
+
+function sharedEntry(x, id) {
+  const e = { exerciseId: id, sets: x.sets };
+  if (x.restSec !== null) e.restSec = x.restSec;
+  if (x.notes) e.notes = x.notes;
+  if (x.group !== null) e.supersetId = `g${x.group}`;
+  if (x.focus) e.focus = x.focus;
+  return e;
+}
+
+// Prepare a preview without modifying the catalog. A name match must also
+// use the same logging format. Reuse pending definitions across the folder.
+export async function parseSharedFolder(text) {
+  const folder = await decodeFolder(text, shareOptions);
+  if (!folder) return null;
+  const used = new Set(templateFolders());
+  let name = folder.name;
+  for (let n = 2; used.has(name); n++) name = `${folder.name} (${n})`;
+  const key = x => x.category + ':' + x.name.trim().toLowerCase().replace(/\s+/g, ' ');
+  const catalog = new Map();
+  for (const ex of S.exercises.values()) catalog.set(key(ex), ex.id);
+  const newExercises = [];
+  const templates = folder.templates.map(t => ({
+    ...t,
+    exercises: t.exercises.map(x => {
+      const local = S.exercises.get(x.id);
+      let id = local?.category === x.category ? x.id : catalog.get(key(x));
+      if (!id) {
+        id = 'c-' + uid();
+        catalog.set(key(x), id);
+        newExercises.push({ id, name: x.name, category: x.category, bodyPart: x.bodyPart, notes: '', createdAt: Date.now() });
+      }
+      return sharedEntry(x, id);
+    }),
+  }));
+  return { name, templates, newExercises };
 }

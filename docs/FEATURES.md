@@ -1,5 +1,13 @@
 # Shipped behavior
 
+## Sharing template folders
+
+On **Workout**, tap **⋯** beside a named folder and choose **Share folder**. Check the list, then tap **Share link**. The app uses the share sheet or copies one link. For large plans, **Share file** sends or downloads a single Setlog-folder.txt file. Empty folders and folders with only archived templates have no share action.
+
+The recipient needs Setlog 2.0.36 or later. Open the link or go to **Workout > Templates > ⋯ > Add shared template or folder** in the app you normally use. Paste the link and tap **Preview**, or tap **Open folder file** and select the file. Check the name and template list, then tap **Add folder**. Back or Cancel leaves the library unchanged. If Week 1 exists, Setlog offers Week 1 (2). Both profiles can use the imported templates.
+
+Only active templates in the selected folder are included. Anyone with the link or file can read the planned sets, targets and notes. Check template and exercise instructions for personal details before sending. History, profiles, pinned library notes and active workouts stay private. The plan is a copy. Later edits stay on each device.
+
 ## Android Back
 
 The Back button, back gesture and browser Back close the topmost dialog or picker first. In Add exercises, Back from Review keeps the selection. Back from the picker cancels it. Back also clears a pending muscle preview or closes the Progress exercise dropdown. Leaving a changed template, past workout or exercise form with Back asks before discarding. Pressing Back on the question keeps the edits.
